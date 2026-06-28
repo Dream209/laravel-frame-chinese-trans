@@ -1,5 +1,9 @@
 <?php declare(strict_types=1);
 
+/**
+ * PhpParser，compatibility
+ */
+
 namespace PhpParser;
 
 if (!\function_exists('PhpParser\defineCompatibilityTokens')) {
@@ -22,9 +26,6 @@ if (!\function_exists('PhpParser\defineCompatibilityTokens')) {
             'T_PUBLIC_SET',
             'T_PROTECTED_SET',
             'T_PRIVATE_SET',
-            // PHP 8.5
-            'T_PIPE',
-            'T_VOID_CAST',
         ];
 
         // PHP-Parser might be used together with another library that also emulates some or all

@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，适配器，Php单元，风格
+ */
 
 declare(strict_types=1);
 
@@ -26,10 +29,11 @@ final class Style
 
     /**
      * Style constructor.
+	 * 风格的构造函数
      */
     public function __construct(ConsoleOutputInterface $output)
     {
-        if (! $output instanceof ConsoleOutput) {
+        if (!$output instanceof ConsoleOutput) {
             throw new ShouldNotHappen();
         }
 
@@ -38,6 +42,7 @@ final class Style
 
     /**
      * Prints the content.
+	 * 打印内容
      */
     public function write(string $content): void
     {
@@ -58,7 +63,7 @@ final class Style
             return;
         }
 
-        if (! $state->headerPrinted) {
+        if (!$state->headerPrinted) {
             $this->output->writeln($this->titleLineFrom(
                 $state->getTestCaseTitle() === 'FAIL' ? 'white' : 'black',
                 $state->getTestCaseTitleColor(),
@@ -92,12 +97,12 @@ final class Style
             return $testResult->type === TestResult::FAIL;
         });
 
-        if (! $onFailure) {
+        if (!$onFailure) {
             $this->output->writeln(['', "  \e[2m---\e[22m", '']);
         }
 
         array_map(function (TestResult $testResult) use ($onFailure) {
-            if (! $onFailure) {
+            if (!$onFailure) {
                 $this->output->write(sprintf(
                     '  <fg=red;options=bold>• %s </>> <fg=red;options=bold>%s</>',
                     $testResult->testCaseName,
@@ -105,7 +110,7 @@ final class Style
                 ));
             }
 
-            if (! $testResult->throwable instanceof Throwable) {
+            if (!$testResult->throwable instanceof Throwable) {
                 throw new ShouldNotHappen();
             }
 
@@ -115,13 +120,14 @@ final class Style
 
     /**
      * Writes the final recap.
+	 * 写最后的总结
      */
     public function writeRecap(State $state, Timer $timer = null): void
     {
         $types = [TestResult::FAIL, TestResult::WARN, TestResult::RISKY, TestResult::INCOMPLETE, TestResult::SKIPPED, TestResult::PASS];
         foreach ($types as $type) {
             if (($countTests = $state->countTestsInTestSuiteBy($type)) !== 0) {
-                $color = TestResult::makeColor($type);
+                $color   = TestResult::makeColor($type);
                 $tests[] = "<fg=$color;options=bold>$countTests $type</>";
             }
         }
@@ -131,7 +137,7 @@ final class Style
             $tests[] = "\e[2m$pending pending\e[22m";
         }
 
-        if (! empty($tests)) {
+        if (!empty($tests)) {
             $this->output->write([
                 "\n",
                 sprintf(
@@ -144,12 +150,12 @@ final class Style
         if ($timer !== null) {
             $timeElapsed = number_format($timer->result(), 2, '.', '');
             $this->output->writeln([
-                '',
-                sprintf(
-                    '  <fg=white;options=bold>Time:   </><fg=default>%ss</>',
-                    $timeElapsed
-                ),
-            ]
+                    '',
+                    sprintf(
+                        '  <fg=white;options=bold>Time:   </><fg=default>%ss</>',
+                        $timeElapsed
+                    ),
+                ]
             );
         }
 
@@ -158,6 +164,7 @@ final class Style
 
     /**
      * Displays a warning message.
+	 * 显示警告消息
      */
     public function writeWarning(string $message): void
     {
@@ -178,11 +185,8 @@ final class Style
         }
 
         $writer->ignoreFilesIn([
-            '/vendor\/bin\/pest/',
-            '/bin\/pest/',
             '/vendor\/pestphp\/pest/',
             '/vendor\/phpspec\/prophecy-phpunit/',
-            '/vendor\/phpspec\/prophecy/',
             '/vendor\/phpunit\/phpunit\/src/',
             '/vendor\/mockery\/mockery/',
             '/vendor\/laravel\/dusk/',
@@ -199,7 +203,6 @@ final class Style
             '/bin\/phpunit/',
             '/vendor\/coduo\/php-matcher\/src\/PHPUnit/',
             '/vendor\/sulu\/sulu\/src\/Sulu\/Bundle\/TestBundle\/Testing/',
-            '/vendor\/webmozart\/assert/',
         ]);
 
         if ($throwable instanceof ExceptionWrapper && $throwable->getOriginalException() !== null) {
@@ -211,20 +214,20 @@ final class Style
         $writer->write($inspector);
 
         if ($throwable instanceof ExpectationFailedException && $comparisionFailure = $throwable->getComparisonFailure()) {
-            $diff = $comparisionFailure->getDiff();
+            $diff  = $comparisionFailure->getDiff();
             $lines = explode(PHP_EOL, $diff);
-            $diff = '';
+            $diff  = '';
             foreach ($lines as $line) {
                 if (0 === strpos($line, '-')) {
-                    $line = '<fg=red>'.$line.'</>';
+                    $line = '<fg=red>' . $line . '</>';
                 } elseif (0 === strpos($line, '+')) {
-                    $line = '<fg=green>'.$line.'</>';
+                    $line = '<fg=green>' . $line . '</>';
                 }
 
-                $diff .= $line.PHP_EOL;
+                $diff .= $line . PHP_EOL;
             }
 
-            $diff = trim((string) preg_replace("/\r|\n/", "\n  ", $diff));
+            $diff  = trim((string) preg_replace("/\r|\n/", "\n  ", $diff));
 
             $this->output->write("  $diff");
         }
@@ -234,6 +237,7 @@ final class Style
 
     /**
      * Returns the title contents.
+	 * 返回标题内容
      */
     private function titleLineFrom(string $fg, string $bg, string $title, string $testCaseName): string
     {
@@ -248,10 +252,11 @@ final class Style
 
     /**
      * Returns the test contents.
+	 * 返回测试内容
      */
     private function testLineFrom(string $fg, string $icon, string $description, string $warning = null): string
     {
-        if (! empty($warning)) {
+        if (!empty($warning)) {
             $warning = sprintf(
                 ' → %s',
                 $warning

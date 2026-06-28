@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，验证，未被攻破的验证程序
+ * Illuminate，验证，未被攻破的验证者
  */
 
 namespace Illuminate\Validation;
@@ -13,6 +13,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 {
     /**
      * The HTTP factory instance.
+	 * HTTP工厂实例
      *
      * @var \Illuminate\Http\Client\Factory
      */
@@ -20,6 +21,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 
     /**
      * The number of seconds the request can run before timing out.
+	 * 请求在超时之前可以运行的秒数
      *
      * @var int
      */
@@ -27,6 +29,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 
     /**
      * Create a new uncompromised verifier.
+	 * 创建一个新的未妥协的验证器
      *
      * @param  \Illuminate\Http\Client\Factory  $factory
      * @param  int|null  $timeout
@@ -40,6 +43,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 
     /**
      * Verify that the given data has not been compromised in public breaches.
+	 * 验证给定的数据没有在公开泄露中被泄露
      *
      * @param  array  $data
      * @return bool
@@ -65,6 +69,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 
     /**
      * Get the hash and its first 5 chars.
+	 * 获取哈希值及其前5个字符
      *
      * @param  string  $value
      * @return array
@@ -80,6 +85,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
 
     /**
      * Search by the given hash prefix and returns all occurrences of leaked passwords.
+	 * 按给定的哈希前缀进行搜索，并返回所有出现的泄露密码。
      *
      * @param  string  $hashPrefix
      * @return \Illuminate\Support\Collection
@@ -101,7 +107,7 @@ class NotPwnedVerifier implements UncompromisedVerifier
             : '';
 
         return Str::of($body)->trim()->explode("\n")->filter(function ($line) {
-            return str_contains($line, ':');
+            return Str::contains($line, ':');
         });
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，队列服务提供者
+ */
 
 namespace Illuminate\Queue;
 
@@ -26,6 +29,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the service provider.
+	 * 注册服务提供者
      *
      * @return void
      */
@@ -42,6 +46,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Configure serializable closures uses.
+	 * 配置可序列化的闭包使用
      *
      * @return void
      */
@@ -66,6 +71,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the queue manager.
+	 * 注册队列管理器
      *
      * @return void
      */
@@ -75,6 +81,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
             // Once we have an instance of the queue manager, we will register the various
             // resolvers for the queue connectors. These connectors are responsible for
             // creating the classes that accept queue configs and instantiate queues.
+			// 一旦我们有了队列管理器的实例，我们将登记各种队列连接器的解析器。
             return tap(new QueueManager($app), function ($manager) {
                 $this->registerConnectors($manager);
             });
@@ -83,6 +90,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the default queue connection binding.
+	 * 注册默认队列连接绑定
      *
      * @return void
      */
@@ -95,6 +103,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the connectors on the queue manager.
+	 * 在队列管理器上注册连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -108,6 +117,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Null queue connector.
+	 * 注册空队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -121,6 +131,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Sync queue connector.
+	 * 注册同步队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -134,6 +145,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the database queue connector.
+	 * 注册数据库队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -147,6 +159,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Redis queue connector.
+	 * 注册Redis队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -160,6 +173,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Beanstalkd queue connector.
+	 * 注册beanstald队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -173,6 +187,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Amazon SQS queue connector.
+	 * 注册Amazon SQS队列连接器
      *
      * @param  \Illuminate\Queue\QueueManager  $manager
      * @return void
@@ -186,6 +201,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the queue worker.
+	 * 注册队列工作者
      *
      * @return void
      */
@@ -199,13 +215,6 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
             $resetScope = function () use ($app) {
                 if (method_exists($app['log']->driver(), 'withoutContext')) {
                     $app['log']->withoutContext();
-                }
-
-                if (method_exists($app['db'], 'getConnections')) {
-                    foreach ($app['db']->getConnections() as $connection) {
-                        $connection->resetTotalQueryDuration();
-                        $connection->allowQueryDurationHandlersToRunAgain();
-                    }
                 }
 
                 $app->forgetScopedInstances();
@@ -225,6 +234,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the queue listener.
+	 * 注册队列监听者
      *
      * @return void
      */
@@ -237,6 +247,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the failed job services.
+	 * 注册失败的作业服务
      *
      * @return void
      */
@@ -264,6 +275,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Create a new database failed job provider.
+	 * 创建新的数据库失败作业提供程序
      *
      * @param  array  $config
      * @return \Illuminate\Queue\Failed\DatabaseFailedJobProvider
@@ -277,6 +289,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Create a new database failed job provider that uses UUIDs as IDs.
+	 * 创建一个使用uuid作为id的新的数据库失败作业提供程序
      *
      * @param  array  $config
      * @return \Illuminate\Queue\Failed\DatabaseUuidFailedJobProvider
@@ -290,6 +303,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Create a new DynamoDb failed job provider.
+	 * 创建一个新的DynamoDb失败作业提供程序
      *
      * @param  array  $config
      * @return \Illuminate\Queue\Failed\DynamoDbFailedJobProvider
@@ -317,6 +331,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Get the services provided by the provider.
+	 * 得到提供者提供的服务
      *
      * @return array
      */

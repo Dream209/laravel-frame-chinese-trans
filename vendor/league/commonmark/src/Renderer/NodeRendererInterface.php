@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，渲染器，节点渲染器接口
+ */
 
 declare(strict_types=1);
 

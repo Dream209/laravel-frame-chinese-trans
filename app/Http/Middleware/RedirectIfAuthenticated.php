@@ -1,6 +1,6 @@
 <?php
 /**
- * App, Http, 中间件, 认证后重定向
+ * app，Http，中间件，认证后重定向
  */
 
 namespace App\Http\Middleware;

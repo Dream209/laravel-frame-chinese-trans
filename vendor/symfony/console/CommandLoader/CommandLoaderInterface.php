@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，命令加载，命令加载接口
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -21,18 +24,24 @@ interface CommandLoaderInterface
 {
     /**
      * Loads a command.
+	 * 加载命令
+     *
+     * @return Command
      *
      * @throws CommandNotFoundException
      */
-    public function get(string $name): Command;
+    public function get(string $name);
 
     /**
      * Checks if a command exists.
+	 * 检查命令是否存在
+     *
+     * @return bool
      */
-    public function has(string $name): bool;
+    public function has(string $name);
 
     /**
      * @return string[]
      */
-    public function getNames(): array;
+    public function getNames();
 }

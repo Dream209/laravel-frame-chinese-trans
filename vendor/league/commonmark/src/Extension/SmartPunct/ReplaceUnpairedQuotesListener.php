@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，智能Punct，替换未配对引号监听器
+ */
 
 declare(strict_types=1);
 
@@ -20,6 +23,7 @@ use League\CommonMark\Node\Query;
 
 /**
  * Identifies any lingering Quote nodes that were missing pairs and converts them into Text nodes
+ * 识别缺少对的任何遗留引用节点，并将其转换为文本节点。
  */
 final class ReplaceUnpairedQuotesListener
 {

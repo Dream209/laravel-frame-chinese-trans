@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，载入程序，载入程序
+ */
 
 declare(strict_types=1);
 
@@ -12,6 +15,7 @@ final class Loader implements LoaderInterface
 {
     /**
      * Load the given entries into the repository.
+	 * 将给定的条目加载到存储库中。
      *
      * We'll substitute any nested variables, and send each variable to the
      * repository, with the effect of actually mutating the environment.
@@ -19,11 +23,10 @@ final class Loader implements LoaderInterface
      * @param \Dotenv\Repository\RepositoryInterface $repository
      * @param \Dotenv\Parser\Entry[]                 $entries
      *
-     * @return array<string, string|null>
+     * @return array<string,string|null>
      */
     public function load(RepositoryInterface $repository, array $entries)
     {
-        /** @var array<string, string|null> */
         return \array_reduce($entries, static function (array $vars, Entry $entry) use ($repository) {
             $name = $entry->getName();
 

@@ -1,13 +1,14 @@
 <?php
+/**
+ * Illuminate，通知，事件，创建广播通知
+ */
 
 namespace Illuminate\Notifications\Events;
 
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Arr;
 
 class BroadcastNotificationCreated implements ShouldBroadcast
 {
@@ -15,6 +16,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * The notifiable entity who received the notification.
+	 * 收到通知的应通知实体
      *
      * @var mixed
      */
@@ -22,6 +24,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * The notification instance.
+	 * 通知实例
      *
      * @var \Illuminate\Notifications\Notification
      */
@@ -29,6 +32,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * The notification data.
+	 * 通知数据
      *
      * @var array
      */
@@ -36,6 +40,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * Create a new event instance.
+	 * 创建新的事件实例
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -51,17 +56,13 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * Get the channels the event should broadcast on.
+	 * 得到该事件应该播放的通道
      *
      * @return array
      */
     public function broadcastOn()
     {
-        if ($this->notifiable instanceof AnonymousNotifiable &&
-            $this->notifiable->routeNotificationFor('broadcast')) {
-            $channels = Arr::wrap($this->notifiable->routeNotificationFor('broadcast'));
-        } else {
-            $channels = $this->notification->broadcastOn();
-        }
+        $channels = $this->notification->broadcastOn();
 
         if (! empty($channels)) {
             return $channels;
@@ -78,6 +79,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * Get the broadcast channel name for the event.
+	 * 得到事件的广播通道名称
      *
      * @return array|string
      */
@@ -94,6 +96,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * Get the data that should be sent with the broadcasted event.
+	 * 得到应该随广播事件一起发送的数据
      *
      * @return array
      */
@@ -111,6 +114,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
 
     /**
      * Get the type of the notification being broadcast.
+	 * 得到正在广播的通知的类型
      *
      * @return string
      */

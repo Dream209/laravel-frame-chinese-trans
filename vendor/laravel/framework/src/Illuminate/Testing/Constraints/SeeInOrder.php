@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，测试，约束，请参阅顺序
+ */
 
 namespace Illuminate\Testing\Constraints;
 
@@ -9,6 +12,7 @@ class SeeInOrder extends Constraint
 {
     /**
      * The string under validation.
+	 * 正在验证的字符串
      *
      * @var string
      */
@@ -16,6 +20,7 @@ class SeeInOrder extends Constraint
 
     /**
      * The last value that failed to pass validation.
+	 * 最后一个未能通过验证的值
      *
      * @var string
      */
@@ -23,6 +28,7 @@ class SeeInOrder extends Constraint
 
     /**
      * Create a new constraint instance.
+	 * 创建约束实例
      *
      * @param  string  $content
      * @return void
@@ -34,6 +40,7 @@ class SeeInOrder extends Constraint
 
     /**
      * Determine if the rule passes validation.
+	 * 确定规则是否通过验证
      *
      * @param  array  $values
      * @return bool
@@ -63,6 +70,7 @@ class SeeInOrder extends Constraint
 
     /**
      * Get the description of the failure.
+	 * 获取故障的描述
      *
      * @param  array  $values
      * @return string
@@ -78,6 +86,7 @@ class SeeInOrder extends Constraint
 
     /**
      * Get a string representation of the object.
+	 * 获取对象的字符串表示形式
      *
      * @return string
      */

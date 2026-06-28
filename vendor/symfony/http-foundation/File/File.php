@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，文件，文件
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,6 +20,7 @@ use Symfony\Component\Mime\MimeTypes;
 
 /**
  * A file in the file system.
+ * 文件系统中的文件。
  *
  * @author Bernhard Schussek <bschussek@gmail.com>
  */
@@ -24,6 +28,7 @@ class File extends \SplFileInfo
 {
     /**
      * Constructs a new file from the given path.
+	 * 从给定路径构造一个新文件
      *
      * @param string $path      The path to the file
      * @param bool   $checkPath Whether to check the path or not
@@ -41,16 +46,19 @@ class File extends \SplFileInfo
 
     /**
      * Returns the extension based on the mime type.
+	 * 返回基于mime类型的扩展名
      *
      * If the mime type is unknown, returns null.
      *
      * This method uses the mime type as guessed by getMimeType()
      * to guess the file extension.
      *
+     * @return string|null
+     *
      * @see MimeTypes
      * @see getMimeType()
      */
-    public function guessExtension(): ?string
+    public function guessExtension()
     {
         if (!class_exists(MimeTypes::class)) {
             throw new \LogicException('You cannot guess the extension as the Mime component is not installed. Try running "composer require symfony/mime".');
@@ -61,14 +69,17 @@ class File extends \SplFileInfo
 
     /**
      * Returns the mime type of the file.
+	 * 返回文件的mime类型
      *
      * The mime type is guessed using a MimeTypeGuesserInterface instance,
      * which uses finfo_file() then the "file" system binary,
      * depending on which of those are available.
      *
+     * @return string|null
+     *
      * @see MimeTypes
      */
-    public function getMimeType(): ?string
+    public function getMimeType()
     {
         if (!class_exists(MimeTypes::class)) {
             throw new \LogicException('You cannot guess the mime type as the Mime component is not installed. Try running "composer require symfony/mime".');
@@ -79,10 +90,13 @@ class File extends \SplFileInfo
 
     /**
      * Moves the file to a new location.
+	 * 将文件移动到新位置
+     *
+     * @return self
      *
      * @throws FileException if the target file could not be created
      */
-    public function move(string $directory, ?string $name = null): self
+    public function move(string $directory, ?string $name = null)
     {
         $target = $this->getTargetFile($directory, $name);
 
@@ -93,7 +107,7 @@ class File extends \SplFileInfo
             restore_error_handler();
         }
         if (!$renamed) {
-            throw new FileException(\sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error)));
+            throw new FileException(sprintf('Could not move the file "%s" to "%s" (%s).', $this->getPathname(), $target, strip_tags($error)));
         }
 
         @chmod($target, 0666 & ~umask());
@@ -106,20 +120,23 @@ class File extends \SplFileInfo
         $content = file_get_contents($this->getPathname());
 
         if (false === $content) {
-            throw new FileException(\sprintf('Could not get the content of the file "%s".', $this->getPathname()));
+            throw new FileException(sprintf('Could not get the content of the file "%s".', $this->getPathname()));
         }
 
         return $content;
     }
 
-    protected function getTargetFile(string $directory, ?string $name = null): self
+    /**
+     * @return self
+     */
+    protected function getTargetFile(string $directory, ?string $name = null)
     {
         if (!is_dir($directory)) {
             if (false === @mkdir($directory, 0777, true) && !is_dir($directory)) {
-                throw new FileException(\sprintf('Unable to create the "%s" directory.', $directory));
+                throw new FileException(sprintf('Unable to create the "%s" directory.', $directory));
             }
         } elseif (!is_writable($directory)) {
-            throw new FileException(\sprintf('Unable to write in the "%s" directory.', $directory));
+            throw new FileException(sprintf('Unable to write in the "%s" directory.', $directory));
         }
 
         $target = rtrim($directory, '/\\').\DIRECTORY_SEPARATOR.(null === $name ? $this->getBasename() : $this->getName($name));
@@ -129,8 +146,11 @@ class File extends \SplFileInfo
 
     /**
      * Returns locale independent base name of the given path.
+	 * 返回给定路径的独立于区域设置的基名
+     *
+     * @return string
      */
-    protected function getName(string $name): string
+    protected function getName(string $name)
     {
         $originalName = str_replace('\\', '/', $name);
         $pos = strrpos($originalName, '/');

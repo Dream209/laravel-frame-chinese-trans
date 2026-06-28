@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，碎片，HInclude 片段渲染器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,21 +16,22 @@ namespace Symfony\Component\HttpKernel\Fragment;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
+use Symfony\Component\HttpKernel\UriSigner;
 use Twig\Environment;
 
 /**
  * Implements the Hinclude rendering strategy.
+ * 实现Hinclude呈现策略。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class HIncludeFragmentRenderer extends RoutableFragmentRenderer
 {
-    private ?string $globalDefaultTemplate;
-    private ?UriSigner $signer;
-    private ?Environment $twig;
-    private string $charset;
+    private $globalDefaultTemplate;
+    private $signer;
+    private $twig;
+    private $charset;
 
     /**
      * @param string|null $globalDefaultTemplate The global default content (it can be a template name or the content)
@@ -42,20 +46,25 @@ class HIncludeFragmentRenderer extends RoutableFragmentRenderer
 
     /**
      * Checks if a templating engine has been set.
+	 * 检查是否设置了模板引擎
+     *
+     * @return bool
      */
-    public function hasTemplating(): bool
+    public function hasTemplating()
     {
         return null !== $this->twig;
     }
 
     /**
+     * {@inheritdoc}
+     *
      * Additional available options:
      *
      *  * default:    The default content (it can be a template name or the content)
      *  * id:         An optional hx:include tag id attribute
      *  * attributes: An optional array of hx:include tag attributes
      */
-    public function render(string|ControllerReference $uri, Request $request, array $options = []): Response
+    public function render($uri, Request $request, array $options = [])
     {
         if ($uri instanceof ControllerReference) {
             $uri = (new FragmentUriGenerator($this->fragmentPath, $this->signer))->generate($uri, $request);
@@ -79,7 +88,7 @@ class HIncludeFragmentRenderer extends RoutableFragmentRenderer
         if (\count($attributes) > 0) {
             $flags = \ENT_QUOTES | \ENT_SUBSTITUTE;
             foreach ($attributes as $attribute => $value) {
-                $renderedAttributes .= \sprintf(
+                $renderedAttributes .= sprintf(
                     ' %s="%s"',
                     htmlspecialchars($attribute, $flags, $this->charset, false),
                     htmlspecialchars($value, $flags, $this->charset, false)
@@ -87,10 +96,13 @@ class HIncludeFragmentRenderer extends RoutableFragmentRenderer
             }
         }
 
-        return new Response(\sprintf('<hx:include src="%s"%s>%s</hx:include>', $uri, $renderedAttributes, $content));
+        return new Response(sprintf('<hx:include src="%s"%s>%s</hx:include>', $uri, $renderedAttributes, $content));
     }
 
-    public function getName(): string
+    /**
+     * {@inheritdoc}
+     */
+    public function getName()
     {
         return 'hinclude';
     }

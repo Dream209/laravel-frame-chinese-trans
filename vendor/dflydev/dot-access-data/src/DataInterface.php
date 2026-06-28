@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dflydev，DotAccessData，数据接口
+ */
 
 declare(strict_types=1);
 
@@ -24,6 +27,7 @@ interface DataInterface
 
     /**
      * Append a value to a key (assumes key refers to an array value)
+	 * 向键追加一个值(假设键指向一个数组值)
      *
      * If the key does not yet exist it will be created.
      * If the key references a non-array it's existing contents will be added into a new array before appending the new value.
@@ -37,6 +41,7 @@ interface DataInterface
 
     /**
      * Set a value for a key
+	 * 设置键的值
      *
      * If the key does not yet exist it will be created.
      *
@@ -50,6 +55,7 @@ interface DataInterface
 
     /**
      * Remove a key
+	 * 移除键
      *
      * No exception will be thrown if the key does not exist
      *
@@ -61,6 +67,7 @@ interface DataInterface
 
     /**
      * Get the raw value for a key
+	 * 获取键的原始值
      *
      * If the key does not exist, an optional default value can be returned instead.
      * If no default is provided then an exception will be thrown instead.
@@ -79,6 +86,7 @@ interface DataInterface
 
     /**
      * Check if the key exists
+	 * 检查键是否存在
      *
      * @param string $key
      *
@@ -92,6 +100,7 @@ interface DataInterface
 
     /**
      * Get a data instance for a key
+	 * 为密钥获取一个数据实例
      *
      * @param string $key
      *
@@ -106,6 +115,7 @@ interface DataInterface
 
     /**
      * Import data into existing data
+	 * 将数据导入现有数据
      *
      * @param array<string, mixed>                     $data
      * @param self::PRESERVE|self::REPLACE|self::MERGE $mode
@@ -122,6 +132,7 @@ interface DataInterface
 
     /**
      * Export data as raw data
+	 * 导出数据为原始数据
      *
      * @return array<string, mixed>
      *

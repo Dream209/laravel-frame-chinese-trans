@@ -8,7 +8,6 @@ namespace Illuminate\Database\Concerns;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\MultipleRecordsFoundException;
-use Illuminate\Database\Query\Expression;
 use Illuminate\Database\RecordsNotFoundException;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
@@ -16,7 +15,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
-use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use InvalidArgumentException;
 use RuntimeException;
@@ -55,7 +53,7 @@ trait BuildsQueries
             // On each chunk result set, we will pass them to the callback and then let the
             // developer take care of everything within the callback, which allows us to
             // keep the memory low for spinning through large result sets for working.
-			// 对于每个数据块结果集，我们将把它们传递给回调函数并让开发人员负责回调所有内容。
+			// 对于每个数据块结果集，我们将它们传递给回调函数，然后让开发者负责回调中的一切。
             if ($callback($results, $page) === false) {
                 return false;
             }
@@ -122,9 +120,9 @@ trait BuildsQueries
      */
     public function chunkById($count, callable $callback, $column = null, $alias = null)
     {
-        $column ??= $this->defaultKeyName();
+        $column = $column ?? $this->defaultKeyName();
 
-        $alias ??= $column;
+        $alias = $alias ?? $column;
 
         $lastId = null;
 
@@ -148,12 +146,12 @@ trait BuildsQueries
             // On each chunk result set, we will pass them to the callback and then let the
             // developer take care of everything within the callback, which allows us to
             // keep the memory low for spinning through large result sets for working.
-			// 对于每个数据块结果集，我们将把它们传递给回调。
+			// 对于每个数据块结果集，我们将它们传递给回调函数，然后让开发者负责回调中的一切。
             if ($callback($results, $page) === false) {
                 return false;
             }
 
-            $lastId = data_get($results->last(), $alias);
+            $lastId = $results->last()->{$alias};
 
             if ($lastId === null) {
                 throw new RuntimeException("The chunkById operation was aborted because the [{$alias}] column is not present in the query result.");
@@ -272,9 +270,9 @@ trait BuildsQueries
             throw new InvalidArgumentException('The chunk size should be at least 1');
         }
 
-        $column ??= $this->defaultKeyName();
+        $column = $column ?? $this->defaultKeyName();
 
-        $alias ??= $column;
+        $alias = $alias ?? $column;
 
         return LazyCollection::make(function () use ($chunkSize, $column, $alias, $descending) {
             $lastId = null;
@@ -327,14 +325,12 @@ trait BuildsQueries
     {
         $result = $this->take(2)->get($columns);
 
-        $count = $result->count();
-
-        if ($count === 0) {
+        if ($result->isEmpty()) {
             throw new RecordsNotFoundException;
         }
 
-        if ($count > 1) {
-            throw new MultipleRecordsFoundException($count);
+        if ($result->count() > 1) {
+            throw new MultipleRecordsFoundException;
         }
 
         return $result->first();
@@ -345,7 +341,7 @@ trait BuildsQueries
 	 * 使用游标分页器对给定查询进行分页
      *
      * @param  int  $perPage
-     * @param  array|string  $columns
+     * @param  array  $columns
      * @param  string  $cursorName
      * @param  \Illuminate\Pagination\Cursor|string|null  $cursor
      * @return \Illuminate\Contracts\Pagination\CursorPaginator
@@ -365,10 +361,8 @@ trait BuildsQueries
                 $unionBuilders = isset($builder->unions) ? collect($builder->unions)->pluck('query') : collect();
 
                 if (! is_null($previousColumn)) {
-                    $originalColumn = $this->getOriginalColumnNameForCursorPagination($this, $previousColumn);
-
                     $builder->where(
-                        Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
+                        $this->getOriginalColumnNameForCursorPagination($this, $previousColumn),
                         '=',
                         $cursor->parameter($previousColumn)
                     );
@@ -387,10 +381,8 @@ trait BuildsQueries
                 $builder->where(function (self $builder) use ($addCursorConditions, $cursor, $orders, $i, $unionBuilders) {
                     ['column' => $column, 'direction' => $direction] = $orders[$i];
 
-                    $originalColumn = $this->getOriginalColumnNameForCursorPagination($this, $column);
-
                     $builder->where(
-                        Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
+                        $this->getOriginalColumnNameForCursorPagination($this, $column),
                         $direction === 'asc' ? '>' : '<',
                         $cursor->parameter($column)
                     );
@@ -447,12 +439,12 @@ trait BuildsQueries
 
         if (! is_null($columns)) {
             foreach ($columns as $column) {
-                if (($position = strripos($column, ' as ')) !== false) {
-                    $original = substr($column, 0, $position);
+                if (($position = stripos($column, ' as ')) !== false) {
+                    $as = substr($column, $position, 4);
 
-                    $alias = substr($column, $position + 4);
+                    [$original, $alias] = explode($as, $column);
 
-                    if ($parameter === $alias || $builder->getGrammar()->wrap($parameter) === $alias) {
+                    if ($parameter === $alias) {
                         return $original;
                     }
                 }
@@ -519,12 +511,10 @@ trait BuildsQueries
 	 * 将查询传递给给定的回调
      *
      * @param  callable  $callback
-     * @return $this
+     * @return $this|mixed
      */
     public function tap($callback)
     {
-        $callback($this);
-
-        return $this;
+        return $this->when(true, $callback);
     }
 }

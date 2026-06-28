@@ -1,37 +1,29 @@
 <?php
+/**
+ * Illuminate，队列，控制台，queue:restart 重置命令
+ */
 
 namespace Illuminate\Queue\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\InteractsWithTime;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'queue:restart')]
 class RestartCommand extends Command
 {
     use InteractsWithTime;
 
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'queue:restart';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'queue:restart';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -39,6 +31,7 @@ class RestartCommand extends Command
 
     /**
      * The cache store implementation.
+	 * 缓存存储实现
      *
      * @var \Illuminate\Contracts\Cache\Repository
      */
@@ -46,6 +39,7 @@ class RestartCommand extends Command
 
     /**
      * Create a new queue restart command.
+	 * 创建一个新的队列重启命令
      *
      * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @return void
@@ -59,6 +53,7 @@ class RestartCommand extends Command
 
     /**
      * Execute the console command.
+	 * 执行控制台命令
      *
      * @return void
      */
@@ -66,6 +61,6 @@ class RestartCommand extends Command
     {
         $this->cache->forever('illuminate:queue:restart', $this->currentTime());
 
-        $this->components->info('Broadcasting queue restart signal.');
+        $this->info('Broadcasting queue restart signal.');
     }
 }

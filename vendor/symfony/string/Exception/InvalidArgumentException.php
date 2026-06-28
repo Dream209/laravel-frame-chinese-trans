@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Contracts，String，异常，无效参数异常
+ */
 
 /*
  * This file is part of the Symfony package.

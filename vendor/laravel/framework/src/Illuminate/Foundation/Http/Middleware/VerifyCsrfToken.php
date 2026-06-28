@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 基础, Http, 中间件, 验证Csrf令牌
+ * Illuminate，基础，Http，中间件，检查维护模式
  */
 
 namespace Illuminate\Foundation\Http\Middleware;
@@ -22,6 +22,7 @@ class VerifyCsrfToken
 
     /**
      * The application instance.
+	 * 应用实例
      *
      * @var \Illuminate\Contracts\Foundation\Application
      */
@@ -29,6 +30,7 @@ class VerifyCsrfToken
 
     /**
      * The encrypter implementation.
+	 * 加密器实现
      *
      * @var \Illuminate\Contracts\Encryption\Encrypter
      */
@@ -36,13 +38,15 @@ class VerifyCsrfToken
 
     /**
      * The URIs that should be excluded from CSRF verification.
+	 * 应该从CSRF验证中排除的URI
      *
-     * @var array<int, string>
+     * @var array
      */
     protected $except = [];
 
     /**
      * Indicates whether the XSRF-TOKEN cookie should be set on the response.
+	 * 指示是否应该在响应上设置XSRF-TOKEN cookie
      *
      * @var bool
      */
@@ -50,6 +54,7 @@ class VerifyCsrfToken
 
     /**
      * Create a new middleware instance.
+	 * 创建新的中间件实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @param  \Illuminate\Contracts\Encryption\Encrypter  $encrypter
@@ -63,6 +68,7 @@ class VerifyCsrfToken
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -90,6 +96,7 @@ class VerifyCsrfToken
 
     /**
      * Determine if the HTTP request uses a ‘read’ verb.
+	 * 确定HTTP请求是否使用'read'谓词
      *
      * @param  \Illuminate\Http\Request  $request
      * @return bool
@@ -101,6 +108,7 @@ class VerifyCsrfToken
 
     /**
      * Determine if the application is running unit tests.
+	 * 确定应用程序是否正在运行单元测试
      *
      * @return bool
      */
@@ -111,6 +119,7 @@ class VerifyCsrfToken
 
     /**
      * Determine if the request has a URI that should pass through CSRF verification.
+	 * 确定请求是否具有应该通过CSRF验证的URI
      *
      * @param  \Illuminate\Http\Request  $request
      * @return bool
@@ -132,6 +141,7 @@ class VerifyCsrfToken
 
     /**
      * Determine if the session and input CSRF tokens match.
+	 * 确定会话和输入CSRF令牌是否匹配
      *
      * @param  \Illuminate\Http\Request  $request
      * @return bool
@@ -147,9 +157,10 @@ class VerifyCsrfToken
 
     /**
      * Get the CSRF token from the request.
+	 * 从请求中获取CSRF令牌
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return string|null
+     * @return string
      */
     protected function getTokenFromRequest($request)
     {
@@ -168,6 +179,7 @@ class VerifyCsrfToken
 
     /**
      * Determine if the cookie should be added to the response.
+	 * 确定是否应该将cookie添加到响应中
      *
      * @return bool
      */
@@ -178,6 +190,7 @@ class VerifyCsrfToken
 
     /**
      * Add the CSRF token to the response cookies.
+	 * 将CSRF令牌添加到响应cookie中
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Symfony\Component\HttpFoundation\Response  $response
@@ -191,35 +204,19 @@ class VerifyCsrfToken
             $response = $response->toResponse($request);
         }
 
-        $response->headers->setCookie($this->newCookie($request, $config));
+        $response->headers->setCookie(
+            new Cookie(
+                'XSRF-TOKEN', $request->session()->token(), $this->availableAt(60 * $config['lifetime']),
+                $config['path'], $config['domain'], $config['secure'], false, false, $config['same_site'] ?? null
+            )
+        );
 
         return $response;
     }
 
     /**
-     * Create a new "XSRF-TOKEN" cookie that contains the CSRF token.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  array  $config
-     * @return \Symfony\Component\HttpFoundation\Cookie
-     */
-    protected function newCookie($request, $config)
-    {
-        return new Cookie(
-            'XSRF-TOKEN',
-            $request->session()->token(),
-            $this->availableAt(60 * $config['lifetime']),
-            $config['path'],
-            $config['domain'],
-            $config['secure'],
-            false,
-            false,
-            $config['same_site'] ?? null
-        );
-    }
-
-    /**
      * Determine if the cookie contents should be serialized.
+	 * 确定是否应该序列化cookie内容
      *
      * @return bool
      */

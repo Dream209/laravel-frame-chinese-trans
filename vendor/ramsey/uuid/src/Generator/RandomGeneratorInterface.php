@@ -1,7 +1,11 @@
 <?php
+/**
+ * Ramsey，Uuid，生成器，随机生成器接口
+ */
 
 /**
  * This file is part of the ramsey/uuid library
+ * 这个文件是ramsey/uuid库的一部分
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
@@ -22,7 +26,7 @@ interface RandomGeneratorInterface
     /**
      * Generates a string of randomized binary data
      *
-     * @param int<1, max> $length The number of bytes to generate of random binary data
+     * @param int $length The number of bytes of random binary data to generate
      *
      * @return string A binary string
      */

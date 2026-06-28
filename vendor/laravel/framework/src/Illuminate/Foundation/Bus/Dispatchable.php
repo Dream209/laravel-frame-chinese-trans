@@ -5,7 +5,6 @@
 
 namespace Illuminate\Foundation\Bus;
 
-use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Fluent;
 
@@ -13,8 +12,8 @@ trait Dispatchable
 {
     /**
      * Dispatch the job with the given arguments.
+	 * 使用给定的参数调度任务
      *
-     * @param  mixed  ...$arguments
      * @return \Illuminate\Foundation\Bus\PendingDispatch
      */
     public static function dispatch(...$arguments)
@@ -24,54 +23,41 @@ trait Dispatchable
 
     /**
      * Dispatch the job with the given arguments if the given truth test passes.
+	 * 如果给定的真值测试通过，就用给定的参数调度任务。
      *
-     * @param  bool|\Closure  $boolean
+     * @param  bool  $boolean
      * @param  mixed  ...$arguments
      * @return \Illuminate\Foundation\Bus\PendingDispatch|\Illuminate\Support\Fluent
      */
     public static function dispatchIf($boolean, ...$arguments)
     {
-        if ($boolean instanceof Closure) {
-            $dispatchable = new static(...$arguments);
-
-            return value($boolean, $dispatchable)
-                ? new PendingDispatch($dispatchable)
-                : new Fluent;
-        }
-
-        return value($boolean)
+        return $boolean
             ? new PendingDispatch(new static(...$arguments))
             : new Fluent;
     }
 
     /**
      * Dispatch the job with the given arguments unless the given truth test passes.
+	 * 使用给定的参数调度作业，除非给定的真值测试通过。
      *
-     * @param  bool|\Closure  $boolean
+     * @param  bool  $boolean
      * @param  mixed  ...$arguments
      * @return \Illuminate\Foundation\Bus\PendingDispatch|\Illuminate\Support\Fluent
      */
     public static function dispatchUnless($boolean, ...$arguments)
     {
-        if ($boolean instanceof Closure) {
-            $dispatchable = new static(...$arguments);
-
-            return ! value($boolean, $dispatchable)
-                ? new PendingDispatch($dispatchable)
-                : new Fluent;
-        }
-
-        return ! value($boolean)
+        return ! $boolean
             ? new PendingDispatch(new static(...$arguments))
             : new Fluent;
     }
 
     /**
      * Dispatch a command to its appropriate handler in the current process.
+	 * 将命令分派给当前进程中相应的处理程序
      *
      * Queueable jobs will be dispatched to the "sync" queue.
+	 * 可排队作业将被分配到"同步"队列
      *
-     * @param  mixed  ...$arguments
      * @return mixed
      */
     public static function dispatchSync(...$arguments)
@@ -81,6 +67,7 @@ trait Dispatchable
 
     /**
      * Dispatch a command to its appropriate handler in the current process.
+	 * 将命令分派给当前进程中相应的处理程序
      *
      * @return mixed
      *
@@ -93,17 +80,18 @@ trait Dispatchable
 
     /**
      * Dispatch a command to its appropriate handler after the current process.
+	 * 在当前进程结束后，将命令分派给相应的处理程序。
      *
-     * @param  mixed  ...$arguments
      * @return mixed
      */
     public static function dispatchAfterResponse(...$arguments)
     {
-        return self::dispatch(...$arguments)->afterResponse();
+        return app(Dispatcher::class)->dispatchAfterResponse(new static(...$arguments));
     }
 
     /**
      * Set the jobs that should run if this job is successful.
+	 * 设置任务成功时应该运行的任务
      *
      * @param  array  $chain
      * @return \Illuminate\Foundation\Bus\PendingChain

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dflydev，DotAccessData，工具
+ */
 
 declare(strict_types=1);
 
@@ -17,6 +20,7 @@ class Util
 {
     /**
      * Test if array is an associative array
+	 * 测试array是否为关联数组
      *
      * Note that this function will return true if an array is empty. Meaning
      * empty arrays will be treated as if they are associative arrays.
@@ -34,6 +38,7 @@ class Util
 
     /**
      * Merge contents from one associtative array to another
+	 * 将内容从一个关联数组合并到另一个关联数组
      *
      * @param mixed $to
      * @param mixed $from

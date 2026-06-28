@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，Schema，元素，类型
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -9,6 +12,7 @@ declare(strict_types=1);
 
 namespace Nette\Schema\Elements;
 
+use Nette;
 use Nette\Schema\Context;
 use Nette\Schema\DynamicParameter;
 use Nette\Schema\Helpers;
@@ -18,15 +22,25 @@ use Nette\Schema\Schema;
 final class Type implements Schema
 {
 	use Base;
+	use Nette\SmartObject;
 
-	private string $type;
-	private ?Schema $itemsValue = null;
-	private ?Schema $itemsKey = null;
+	/** @var string */
+	private $type;
+
+	/** @var Schema|null for arrays */
+	private $itemsValue;
+
+	/** @var Schema|null for arrays */
+	private $itemsKey;
 
 	/** @var array{?float, ?float} */
-	private array $range = [null, null];
-	private ?string $pattern = null;
-	private bool $merge = true;
+	private $range = [null, null];
+
+	/** @var string|null */
+	private $pattern;
+
+	/** @var bool */
+	private $merge = true;
 
 
 	public function __construct(string $type)
@@ -73,9 +87,11 @@ final class Type implements Schema
 
 
 	/**
+	 * @param  string|Schema  $valueType
+	 * @param  string|Schema|null  $keyType
 	 * @internal  use arrayOf() or listOf()
 	 */
-	public function items(string|Schema $valueType = 'mixed', string|Schema|null $keyType = null): self
+	public function items($valueType = 'mixed', $keyType = null): self
 	{
 		$this->itemsValue = $valueType instanceof Schema
 			? $valueType
@@ -97,7 +113,7 @@ final class Type implements Schema
 	/********************* processing ****************d*g**/
 
 
-	public function normalize(mixed $value, Context $context): mixed
+	public function normalize($value, Context $context)
 	{
 		if ($prevent = (is_array($value) && isset($value[Helpers::PreventMerging]))) {
 			unset($value[Helpers::PreventMerging]);
@@ -128,7 +144,7 @@ final class Type implements Schema
 	}
 
 
-	public function merge(mixed $value, mixed $base): mixed
+	public function merge($value, $base)
 	{
 		if (is_array($value) && isset($value[Helpers::PreventMerging])) {
 			unset($value[Helpers::PreventMerging]);
@@ -155,7 +171,7 @@ final class Type implements Schema
 	}
 
 
-	public function complete(mixed $value, Context $context): mixed
+	public function complete($value, Context $context)
 	{
 		$merge = $this->merge;
 		if (is_array($value) && isset($value[Helpers::PreventMerging])) {

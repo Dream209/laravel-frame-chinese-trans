@@ -17,10 +17,10 @@ class RouteSignatureParameters
 	 * 提取路由动作的签名参数
      *
      * @param  array  $action
-     * @param  array  $conditions
+     * @param  string|null  $subClass
      * @return array
      */
-    public static function fromAction(array $action, $conditions = [])
+    public static function fromAction(array $action, $subClass = null)
     {
         $callback = RouteAction::containsSerializedClosure($action)
                         ? unserialize($action['uses'])->getClosure()
@@ -30,11 +30,9 @@ class RouteSignatureParameters
                         ? static::fromClassMethodString($callback)
                         : (new ReflectionFunction($callback))->getParameters();
 
-        return match (true) {
-            ! empty($conditions['subClass']) => array_filter($parameters, fn ($p) => Reflector::isParameterSubclassOf($p, $conditions['subClass'])),
-            ! empty($conditions['backedEnum']) => array_filter($parameters, fn ($p) => Reflector::isParameterBackedEnumWithStringBackingType($p)),
-            default => $parameters,
-        };
+        return is_null($subClass) ? $parameters : array_filter($parameters, function ($p) use ($subClass) {
+            return Reflector::isParameterSubclassOf($p, $subClass);
+        });
     }
 
     /**

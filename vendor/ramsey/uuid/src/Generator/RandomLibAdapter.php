@@ -1,7 +1,11 @@
 <?php
+/**
+ * Ramsey，Uuid，生成器，随机库适配器
+ */
 
 /**
  * This file is part of the ramsey/uuid library
+ * 这个文件是ramsey/uuid库的一部分
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
@@ -18,24 +22,25 @@ use RandomLib\Factory;
 use RandomLib\Generator;
 
 /**
- * RandomLibAdapter generates strings of random binary data using the paragonie/random-lib library
- *
- * @deprecated This class will be removed in 5.0.0. Use the default RandomBytesGenerator or implement your own generator
- *     that implements RandomGeneratorInterface.
+ * RandomLibAdapter generates strings of random binary data using the
+ * paragonie/random-lib library
  *
  * @link https://packagist.org/packages/paragonie/random-lib paragonie/random-lib
  */
 class RandomLibAdapter implements RandomGeneratorInterface
 {
-    private Generator $generator;
+    /**
+     * @var Generator
+     */
+    private $generator;
 
     /**
      * Constructs a RandomLibAdapter
      *
-     * By default, if no Generator is passed in, this creates a high-strength generator to use when generating random
-     * binary data.
+     * By default, if no Generator is passed in, this creates a high-strength
+     * generator to use when generating random binary data.
      *
-     * @param Generator | null $generator The generator to use when generating binary data
+     * @param Generator|null $generator The generator to use when generating binary data
      */
     public function __construct(?Generator $generator = null)
     {

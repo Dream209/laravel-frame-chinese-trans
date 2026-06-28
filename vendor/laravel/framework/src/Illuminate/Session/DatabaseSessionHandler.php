@@ -20,6 +20,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * The database connection instance.
+	 * 数据库连接实例
      *
      * @var \Illuminate\Database\ConnectionInterface
      */
@@ -27,6 +28,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * The name of the session table.
+	 * 会话表的名称
      *
      * @var string
      */
@@ -34,6 +36,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * The number of minutes the session should be valid.
+	 * 会话有效的分钟数
      *
      * @var int
      */
@@ -41,13 +44,15 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * The container instance.
+	 * 容器实例
      *
-     * @var \Illuminate\Contracts\Container\Container|null
+     * @var \Illuminate\Contracts\Container\Container
      */
     protected $container;
 
     /**
      * The existence state of the session.
+	 * 会话的存在状态
      *
      * @var bool
      */
@@ -55,6 +60,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Create a new database session handler instance.
+	 * 创建一个新的数据库会话处理程序实例
      *
      * @param  \Illuminate\Database\ConnectionInterface  $connection
      * @param  string  $table
@@ -75,7 +81,8 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
      *
      * @return bool
      */
-    public function open($savePath, $sessionName): bool
+    #[\ReturnTypeWillChange]
+    public function open($savePath, $sessionName)
     {
         return true;
     }
@@ -85,7 +92,8 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
      *
      * @return bool
      */
-    public function close(): bool
+    #[\ReturnTypeWillChange]
+    public function close()
     {
         return true;
     }
@@ -95,7 +103,8 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
      *
      * @return string|false
      */
-    public function read($sessionId): string|false
+    #[\ReturnTypeWillChange]
+    public function read($sessionId)
     {
         $session = (object) $this->getQuery()->find($sessionId);
 
@@ -116,6 +125,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Determine if the session is expired.
+	 * 确定会话是否过期
      *
      * @param  \stdClass  $session
      * @return bool
@@ -131,7 +141,8 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
      *
      * @return bool
      */
-    public function write($sessionId, $data): bool
+    #[\ReturnTypeWillChange]
+    public function write($sessionId, $data)
     {
         $payload = $this->getDefaultPayload($data);
 
@@ -150,6 +161,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Perform an insert operation on the session ID.
+	 * 对会话ID执行插入操作
      *
      * @param  string  $sessionId
      * @param  array<string, mixed>  $payload
@@ -166,6 +178,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Perform an update operation on the session ID.
+	 * 对会话ID进行更新操作
      *
      * @param  string  $sessionId
      * @param  array<string, mixed>  $payload
@@ -178,6 +191,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Get the default payload for the session.
+	 * 得到会话的默认有效负载
      *
      * @param  string  $data
      * @return array
@@ -201,6 +215,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Add the user information to the session payload.
+	 * 将用户信息添加到会话负载中
      *
      * @param  array  $payload
      * @return $this
@@ -216,6 +231,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Get the currently authenticated user's ID.
+	 * 得到当前经过身份验证的用户的ID
      *
      * @return mixed
      */
@@ -226,6 +242,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Add the request information to the session payload.
+	 * 将请求信息添加到会话有效负载
      *
      * @param  array  $payload
      * @return $this
@@ -244,8 +261,9 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Get the IP address for the current request.
+	 * 得到当前请求的IP地址
      *
-     * @return string|null
+     * @return string
      */
     protected function ipAddress()
     {
@@ -254,6 +272,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Get the user agent for the current request.
+	 * 得到当前请求的用户代理
      *
      * @return string
      */
@@ -267,7 +286,8 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
      *
      * @return bool
      */
-    public function destroy($sessionId): bool
+    #[\ReturnTypeWillChange]
+    public function destroy($sessionId)
     {
         $this->getQuery()->where('id', $sessionId)->delete();
 
@@ -277,15 +297,17 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
     /**
      * {@inheritdoc}
      *
-     * @return int
+     * @return int|false
      */
-    public function gc($lifetime): int
+    #[\ReturnTypeWillChange]
+    public function gc($lifetime)
     {
-        return $this->getQuery()->where('last_activity', '<=', $this->currentTime() - $lifetime)->delete();
+        $this->getQuery()->where('last_activity', '<=', $this->currentTime() - $lifetime)->delete();
     }
 
     /**
      * Get a fresh query builder instance for the table.
+	 * 得到表的新查询生成器实例
      *
      * @return \Illuminate\Database\Query\Builder
      */
@@ -296,6 +318,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Set the application instance used by the handler.
+	 * 设置处理程序使用的应用程序实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $container
      * @return $this
@@ -309,6 +332,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
 
     /**
      * Set the existence state for the session.
+	 * 设置会话的存在状态
      *
      * @param  bool  $value
      * @return $this

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，共用标志，解析器，块，隔离代码解析器
+ */
 
 declare(strict_types=1);
 
@@ -43,6 +46,7 @@ final class FencedCodeParser extends AbstractBlockContinueParser
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
     {
         // Check for closing code fence
+		// 检查是否关闭代码围栏
         if (! $cursor->isIndented() && $cursor->getNextNonSpaceCharacter() === $this->block->getChar()) {
             $match = RegexHelper::matchFirst('/^(?:`{3,}|~{3,})(?=[ \t]*$)/', $cursor->getLine(), $cursor->getNextNonSpacePosition());
             if ($match !== null && \strlen($match[0]) >= $this->block->getLength()) {

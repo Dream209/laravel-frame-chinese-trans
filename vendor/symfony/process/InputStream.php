@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Process，输入流
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +18,7 @@ use Symfony\Component\Process\Exception\RuntimeException;
 
 /**
  * Provides a way to continuously write to the input of a Process until the InputStream is closed.
+ * 提供一种持续写入进程输入的方法，直到InputStream关闭。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  *
@@ -22,43 +26,41 @@ use Symfony\Component\Process\Exception\RuntimeException;
  */
 class InputStream implements \IteratorAggregate
 {
-    private ?\Closure $onEmpty = null;
-    private array $input = [];
-    private bool $open = true;
+    /** @var callable|null */
+    private $onEmpty = null;
+    private $input = [];
+    private $open = true;
 
     /**
      * Sets a callback that is called when the write buffer becomes empty.
-     *
-     * @return void
+	 * 设置当写缓冲区变为空时调用的回调函数
      */
     public function onEmpty(?callable $onEmpty = null)
     {
-        $this->onEmpty = null !== $onEmpty ? $onEmpty(...) : null;
+        $this->onEmpty = $onEmpty;
     }
 
     /**
      * Appends an input to the write buffer.
+	 * 将输入追加到写缓冲区
      *
      * @param resource|string|int|float|bool|\Traversable|null $input The input to append as scalar,
      *                                                                stream resource or \Traversable
-     *
-     * @return void
      */
-    public function write(mixed $input)
+    public function write($input)
     {
         if (null === $input) {
             return;
         }
         if ($this->isClosed()) {
-            throw new RuntimeException(\sprintf('"%s" is closed.', static::class));
+            throw new RuntimeException(sprintf('"%s" is closed.', static::class));
         }
         $this->input[] = ProcessUtils::validateInput(__METHOD__, $input);
     }
 
     /**
      * Closes the write buffer.
-     *
-     * @return void
+	 * 关闭写缓冲区
      */
     public function close()
     {
@@ -67,15 +69,18 @@ class InputStream implements \IteratorAggregate
 
     /**
      * Tells whether the write buffer is closed or not.
-     *
-     * @return bool
+	 * 告诉写缓冲区是否关闭
      */
     public function isClosed()
     {
         return !$this->open;
     }
 
-    public function getIterator(): \Traversable
+    /**
+     * @return \Traversable<int, string>
+     */
+    #[\ReturnTypeWillChange]
+    public function getIterator()
     {
         $this->open = true;
 

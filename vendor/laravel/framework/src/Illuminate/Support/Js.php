@@ -1,11 +1,10 @@
 <?php
 /**
- * Illuminate, 支持, Js
+ * Illuminate，支持，JS
  */
 
 namespace Illuminate\Support;
 
-use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Support\Jsonable;
@@ -15,6 +14,7 @@ class Js implements Htmlable
 {
     /**
      * The JavaScript string.
+	 * JavaScript字符串
      *
      * @var string
      */
@@ -22,6 +22,7 @@ class Js implements Htmlable
 
     /**
      * Flags that should be used when encoding to JSON.
+	 * 编码为JSON时应该使用的标志
      *
      * @var int
      */
@@ -29,6 +30,7 @@ class Js implements Htmlable
 
     /**
      * Create a new class instance.
+	 * 创建一个新的类实例
      *
      * @param  mixed  $data
      * @param  int|null  $flags
@@ -44,6 +46,7 @@ class Js implements Htmlable
 
     /**
      * Create a new JavaScript string from the given data.
+	 * 根据给定的数据创建一个新的JavaScript字符串
      *
      * @param  mixed  $data
      * @param  int  $flags
@@ -59,6 +62,7 @@ class Js implements Htmlable
 
     /**
      * Convert the given data to a JavaScript expression.
+	 * 将给定的数据转换为JavaScript表达式
      *
      * @param  mixed  $data
      * @param  int  $flags
@@ -73,10 +77,6 @@ class Js implements Htmlable
             return $data->toHtml();
         }
 
-        if ($data instanceof BackedEnum) {
-            $data = $data->value;
-        }
-
         $json = $this->jsonEncode($data, $flags, $depth);
 
         if (is_string($data)) {
@@ -88,6 +88,7 @@ class Js implements Htmlable
 
     /**
      * Encode the given data as JSON.
+	 * 将给定的数据编码为JSON
      *
      * @param  mixed  $data
      * @param  int  $flags
@@ -111,6 +112,7 @@ class Js implements Htmlable
 
     /**
      * Convert the given JSON to a JavaScript expression.
+	 * 将给定的JSON转换为JavaScript表达式
      *
      * @param  string  $json
      * @param  int  $flags
@@ -120,7 +122,7 @@ class Js implements Htmlable
      */
     protected function convertJsonToJavaScriptExpression($json, $flags = 0)
     {
-        if ($json === '[]' || $json === '{}') {
+        if ('[]' === $json || '{}' === $json) {
             return $json;
         }
 
@@ -133,6 +135,7 @@ class Js implements Htmlable
 
     /**
      * Get the string representation of the data for use in HTML.
+	 * 获取在HTML中使用的数据的字符串表示形式
      *
      * @return string
      */
@@ -143,6 +146,7 @@ class Js implements Htmlable
 
     /**
      * Get the string representation of the data for use in HTML.
+	 * 获取在HTML中使用的数据的字符串表示形式
      *
      * @return string
      */

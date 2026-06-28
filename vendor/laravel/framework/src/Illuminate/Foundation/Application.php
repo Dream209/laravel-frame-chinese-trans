@@ -10,7 +10,6 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Contracts\Foundation\CachesRoutes;
-use Illuminate\Contracts\Foundation\MaintenanceMode as MaintenanceModeContract;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Events\EventServiceProvider;
 use Illuminate\Filesystem\Filesystem;
@@ -24,29 +23,25 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Env;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Support\Traits\Macroable;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
-use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 class Application extends Container implements ApplicationContract, CachesConfiguration, CachesRoutes, HttpKernelInterface
 {
-    use Macroable;
-
     /**
      * The Laravel framework version.
-	 * Laravel框架版本
+	 * 框架版本
      *
      * @var string
      */
-    const VERSION = '9.52.20';
+    const VERSION = '8.83.29';
 
     /**
      * The base path for the Laravel installation.
-	 * 框架安装的基本路径
+	 * 安装的基本路径
      *
      * @var string
      */
@@ -54,7 +49,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Indicates if the application has been bootstrapped before.
-	 * 指示应用程序以前是否引导过
+	 * 指明应用程序以前是否引导过
      *
      * @var bool
      */
@@ -62,6 +57,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Indicates if the application has "booted".
+	 * 指明应用程序是否已"启动"
      *
      * @var bool
      */
@@ -69,6 +65,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The array of booting callbacks.
+	 * 启动中回调函数数组
      *
      * @var callable[]
      */
@@ -76,6 +73,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The array of booted callbacks.
+	 * 已启动回调函数的数组
      *
      * @var callable[]
      */
@@ -83,6 +81,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The array of terminating callbacks.
+	 * 终止回调的数组
      *
      * @var callable[]
      */
@@ -90,6 +89,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * All of the registered service providers.
+	 * 所有已注册的服务提供者
      *
      * @var \Illuminate\Support\ServiceProvider[]
      */
@@ -97,6 +97,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The names of the loaded service providers.
+	 * 加载的服务提供者的名称
      *
      * @var array
      */
@@ -104,6 +105,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The deferred services and their providers.
+	 * 延迟的服务及其提供者
      *
      * @var array
      */
@@ -111,6 +113,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The custom application path defined by the developer.
+	 * 开发人员定义的自定义应用程序路径
      *
      * @var string
      */
@@ -118,6 +121,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The custom database path defined by the developer.
+	 * 开发人员定义的自定义数据库路径
      *
      * @var string
      */
@@ -125,6 +129,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The custom language file path defined by the developer.
+	 * 由开发人员定义的自定义语言文件路径
      *
      * @var string
      */
@@ -132,6 +137,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The custom storage path defined by the developer.
+	 * 开发人员定义的自定义存储路径
      *
      * @var string
      */
@@ -139,6 +145,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The custom environment path defined by the developer.
+	 * 开发人员定义的自定义环境路径
      *
      * @var string
      */
@@ -146,6 +153,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The environment file to load during bootstrapping.
+	 * 引导过程中要加载的环境文件
      *
      * @var string
      */
@@ -153,6 +161,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Indicates if the application is running in the console.
+	 * 指明应用程序是否在控制台中运行
      *
      * @var bool|null
      */
@@ -160,6 +169,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The application namespace.
+	 * 应用的命名空间
      *
      * @var string
      */
@@ -167,6 +177,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * The prefixes of absolute cache paths for use during normalization.
+	 * 在规范化过程中使用的绝对缓存路径的前缀
      *
      * @var string[]
      */
@@ -174,6 +185,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Create a new Illuminate application instance.
+	 * 创建一个新的Illuminate应用实例
      *
      * @param  string|null  $basePath
      * @return void
@@ -187,11 +199,11 @@ class Application extends Container implements ApplicationContract, CachesConfig
         $this->registerBaseBindings();
         $this->registerBaseServiceProviders();
         $this->registerCoreContainerAliases();
-        $this->registerLaravelCloudServices();
     }
 
     /**
      * Get the version number of the application.
+	 * 获取应用程序的版本号
      *
      * @return string
      */
@@ -202,6 +214,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register the basic bindings into the container.
+	 * 注册基本绑定到容器中
      *
      * @return void
      */
@@ -223,6 +236,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register all of the base service providers.
+	 * 注册所有的基本服务提供者
      *
      * @return void
      */
@@ -234,29 +248,8 @@ class Application extends Container implements ApplicationContract, CachesConfig
     }
 
     /**
-     * Register any services needed for Laravel Cloud.
-     *
-     * @return void
-     */
-    protected function registerLaravelCloudServices()
-    {
-        if (! laravel_cloud()) {
-            return;
-        }
-
-        $this['events']->listen(
-            'bootstrapping: *',
-            fn ($bootstrapper) => Cloud::bootstrapperBootstrapping($this, Str::after($bootstrapper, 'bootstrapping: '))
-        );
-
-        $this['events']->listen(
-            'bootstrapped: *',
-            fn ($bootstrapper) => Cloud::bootstrapperBootstrapped($this, Str::after($bootstrapper, 'bootstrapped: '))
-        );
-    }
-
-    /**
      * Run the given array of bootstrap classes.
+	 * 运行给定的引导类数组
      *
      * @param  string[]  $bootstrappers
      * @return void
@@ -276,6 +269,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a callback to run after loading the environment.
+	 * 注册一个回调，以便在加载环境后运行。
      *
      * @param  \Closure  $callback
      * @return void
@@ -289,6 +283,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a callback to run before a bootstrapper.
+	 * 注册一个回调，在引导程序之前运行。
      *
      * @param  string  $bootstrapper
      * @param  \Closure  $callback
@@ -301,6 +296,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a callback to run after a bootstrapper.
+	 * 注册一个回调以在引导程序之后运行
      *
      * @param  string  $bootstrapper
      * @param  \Closure  $callback
@@ -313,6 +309,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application has been bootstrapped before.
+	 * 确定应用程序之前是否被引导过
      *
      * @return bool
      */
@@ -323,6 +320,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the base path for the application.
+	 * 设置应用程序的基本路径
      *
      * @param  string  $basePath
      * @return $this
@@ -338,6 +336,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Bind all of the application paths in the container.
+	 * 绑定容器中的所有应用程序路径
      *
      * @return void
      */
@@ -345,24 +344,18 @@ class Application extends Container implements ApplicationContract, CachesConfig
     {
         $this->instance('path', $this->path());
         $this->instance('path.base', $this->basePath());
+        $this->instance('path.lang', $this->langPath());
         $this->instance('path.config', $this->configPath());
         $this->instance('path.public', $this->publicPath());
         $this->instance('path.storage', $this->storagePath());
         $this->instance('path.database', $this->databasePath());
         $this->instance('path.resources', $this->resourcePath());
         $this->instance('path.bootstrap', $this->bootstrapPath());
-
-        $this->useLangPath(value(function () {
-            if (is_dir($directory = $this->resourcePath('lang'))) {
-                return $directory;
-            }
-
-            return $this->basePath('lang');
-        }));
     }
 
     /**
      * Get the path to the application "app" directory.
+	 * 获取应用程序"app"目录的路径
      *
      * @param  string  $path
      * @return string
@@ -371,11 +364,12 @@ class Application extends Container implements ApplicationContract, CachesConfig
     {
         $appPath = $this->appPath ?: $this->basePath.DIRECTORY_SEPARATOR.'app';
 
-        return $appPath.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $appPath.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Set the application directory.
+	 * 设置应用程序目录
      *
      * @param  string  $path
      * @return $this
@@ -391,50 +385,55 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the base path of the Laravel installation.
+	 * 获取Laravel安装的基本路径
      *
      * @param  string  $path
      * @return string
      */
     public function basePath($path = '')
     {
-        return $this->basePath.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $this->basePath.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Get the path to the bootstrap directory.
+	 * 获取引导目录的路径
      *
      * @param  string  $path
      * @return string
      */
     public function bootstrapPath($path = '')
     {
-        return $this->basePath.DIRECTORY_SEPARATOR.'bootstrap'.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $this->basePath.DIRECTORY_SEPARATOR.'bootstrap'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Get the path to the application configuration files.
+	 * 获取应用程序配置文件的路径
      *
      * @param  string  $path
      * @return string
      */
     public function configPath($path = '')
     {
-        return $this->basePath.DIRECTORY_SEPARATOR.'config'.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $this->basePath.DIRECTORY_SEPARATOR.'config'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Get the path to the database directory.
+	 * 获取数据库目录的路径
      *
      * @param  string  $path
      * @return string
      */
     public function databasePath($path = '')
     {
-        return ($this->databasePath ?: $this->basePath.DIRECTORY_SEPARATOR.'database').($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return ($this->databasePath ?: $this->basePath.DIRECTORY_SEPARATOR.'database').($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Set the database directory.
+	 * 设置数据库目录
      *
      * @param  string  $path
      * @return $this
@@ -450,17 +449,26 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the language files.
+	 * 获取语言文件的路径
      *
-     * @param  string  $path
      * @return string
      */
-    public function langPath($path = '')
+    public function langPath()
     {
-        return $this->langPath.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        if ($this->langPath) {
+            return $this->langPath;
+        }
+
+        if (is_dir($path = $this->resourcePath().DIRECTORY_SEPARATOR.'lang')) {
+            return $path;
+        }
+
+        return $this->basePath().DIRECTORY_SEPARATOR.'lang';
     }
 
     /**
      * Set the language file directory.
+	 * 设置语言文件目录
      *
      * @param  string  $path
      * @return $this
@@ -476,6 +484,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the public / web directory.
+	 * 获取public/web目录的路径
      *
      * @return string
      */
@@ -486,18 +495,18 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the storage directory.
+	 * 获取存储目录的路径
      *
-     * @param  string  $path
      * @return string
      */
-    public function storagePath($path = '')
+    public function storagePath()
     {
-        return ($this->storagePath ?: $this->basePath.DIRECTORY_SEPARATOR.'storage')
-                            .($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $this->storagePath ?: $this->basePath.DIRECTORY_SEPARATOR.'storage';
     }
 
     /**
      * Set the storage directory.
+	 * 设置存储目录
      *
      * @param  string  $path
      * @return $this
@@ -513,19 +522,22 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the resources directory.
+	 * 获取资源目录的路径
      *
      * @param  string  $path
      * @return string
      */
     public function resourcePath($path = '')
     {
-        return $this->basePath.DIRECTORY_SEPARATOR.'resources'.($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return $this->basePath.DIRECTORY_SEPARATOR.'resources'.($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Get the path to the views directory.
+	 * 获取视图目录的路径
      *
      * This method returns the first configured path in the array of view paths.
+	 * 此方法返回视图路径数组中第一个配置的路径
      *
      * @param  string  $path
      * @return string
@@ -534,11 +546,12 @@ class Application extends Container implements ApplicationContract, CachesConfig
     {
         $basePath = $this['config']->get('view.paths')[0];
 
-        return rtrim($basePath, DIRECTORY_SEPARATOR).($path != '' ? DIRECTORY_SEPARATOR.$path : '');
+        return rtrim($basePath, DIRECTORY_SEPARATOR).($path ? DIRECTORY_SEPARATOR.$path : $path);
     }
 
     /**
      * Get the path to the environment file directory.
+	 * 获取环境文件目录的路径
      *
      * @return string
      */
@@ -549,6 +562,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the directory for the environment file.
+	 * 设置环境文件的目录
      *
      * @param  string  $path
      * @return $this
@@ -562,6 +576,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the environment file to be loaded during bootstrapping.
+	 * 设置引导过程中要加载的环境文件
      *
      * @param  string  $file
      * @return $this
@@ -575,6 +590,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the environment file the application is using.
+	 * 获取应用程序正在使用的环境文件
      *
      * @return string
      */
@@ -585,6 +601,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the fully qualified path to the environment file.
+	 * 获取环境文件的完全限定路径
      *
      * @return string
      */
@@ -595,8 +612,9 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get or check the current application environment.
+	 * 获取或检查当前应用程序环境
      *
-     * @param  string|array  ...$environments
+     * @param  string|array  $environments
      * @return string|bool
      */
     public function environment(...$environments)
@@ -612,6 +630,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application is in the local environment.
+	 * 确定应用程序是否在本地环境中
      *
      * @return bool
      */
@@ -622,6 +641,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application is in the production environment.
+	 * 确定应用程序是否在生产环境中
      *
      * @return bool
      */
@@ -632,13 +652,14 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Detect the application's current environment.
+	 * 检测应用程序的当前环境
      *
      * @param  \Closure  $callback
      * @return string
      */
     public function detectEnvironment(Closure $callback)
     {
-        $args = $this->runningInConsole() && isset($_SERVER['argv'])
+        $args = $this->runningInConsole() && $_SERVER['argv']
             ? $_SERVER['argv']
             : null;
 
@@ -647,6 +668,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application is running in the console.
+	 * 确定应用程序是否在控制台中运行
      *
      * @return bool
      */
@@ -661,6 +683,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application is running unit tests.
+	 * 确定应用程序是否正在运行单元测试
      *
      * @return bool
      */
@@ -671,6 +694,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application is running with debug mode enabled.
+	 * 确定应用程序运行时是否启用了调试模式
      *
      * @return bool
      */
@@ -681,13 +705,16 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register all of the configured providers.
+	 * 注册所有已配置的提供者
      *
      * @return void
      */
     public function registerConfiguredProviders()
     {
         $providers = Collection::make($this->make('config')->get('app.providers'))
-                        ->partition(fn ($provider) => str_starts_with($provider, 'Illuminate\\'));
+                        ->partition(function ($provider) {
+                            return strpos($provider, 'Illuminate\\') === 0;
+                        });
 
         $providers->splice(1, 0, [$this->make(PackageManifest::class)->providers()]);
 
@@ -697,6 +724,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a service provider with the application.
+	 * 向应用程序注册一个服务提供者
      *
      * @param  \Illuminate\Support\ServiceProvider|string  $provider
      * @param  bool  $force
@@ -711,6 +739,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // If the given "provider" is a string, we will resolve it, passing in the
         // application instance automatically for the developer. This is simply
         // a more convenient way of specifying your service provider classes.
+		// 如果给定的"provider"是一个字符串，我们将解析它，并传入应用程序实例自动为开发人员。
         if (is_string($provider)) {
             $provider = $this->resolveProvider($provider);
         }
@@ -720,6 +749,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // If there are bindings / singletons set as properties on the provider we
         // will spin through them and register them with the application, which
         // serves as a convenience layer while registering a lot of bindings.
+		// 如果有绑定/单例被设置为提供商的属性，我们将浏览它们并将它们注册到应用程序中。
         if (property_exists($provider, 'bindings')) {
             foreach ($provider->bindings as $key => $value) {
                 $this->bind($key, $value);
@@ -728,8 +758,6 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
         if (property_exists($provider, 'singletons')) {
             foreach ($provider->singletons as $key => $value) {
-                $key = is_int($key) ? $value : $key;
-
                 $this->singleton($key, $value);
             }
         }
@@ -739,6 +767,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // If the application has already booted, we will call this boot method on
         // the provider class so it has an opportunity to do its boot logic and
         // will be ready for any usage by this developer's application logic.
+		// 如果应用程序已经启动，我们将调用这个引导方法。
         if ($this->isBooted()) {
             $this->bootProvider($provider);
         }
@@ -748,6 +777,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the registered service provider instance if it exists.
+	 * 获取已注册的服务提供者实例（如果存在）
      *
      * @param  \Illuminate\Support\ServiceProvider|string  $provider
      * @return \Illuminate\Support\ServiceProvider|null
@@ -759,6 +789,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the registered service provider instances if any exist.
+	 * 获取注册的服务提供者实例（如果存在的话）
      *
      * @param  \Illuminate\Support\ServiceProvider|string  $provider
      * @return array
@@ -767,11 +798,14 @@ class Application extends Container implements ApplicationContract, CachesConfig
     {
         $name = is_string($provider) ? $provider : get_class($provider);
 
-        return Arr::where($this->serviceProviders, fn ($value) => $value instanceof $name);
+        return Arr::where($this->serviceProviders, function ($value) use ($name) {
+            return $value instanceof $name;
+        });
     }
 
     /**
      * Resolve a service provider instance from the class name.
+	 * 从类名解析服务提供者实例
      *
      * @param  string  $provider
      * @return \Illuminate\Support\ServiceProvider
@@ -783,6 +817,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Mark the given provider as registered.
+	 * 标记给定的提供程序为已注册
      *
      * @param  \Illuminate\Support\ServiceProvider  $provider
      * @return void
@@ -796,6 +831,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Load and boot all of the remaining deferred providers.
+	 * 加载并引导所有剩余的延迟提供程序
      *
      * @return void
      */
@@ -804,6 +840,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // We will simply spin through each of the deferred providers and register each
         // one and boot them if the application has booted. This should make each of
         // the remaining services available to this application for immediate use.
+		// 我们将简单地遍历每个延迟提供程序并注册它们。
         foreach ($this->deferredServices as $service => $provider) {
             $this->loadDeferredProvider($service);
         }
@@ -813,6 +850,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Load the provider for a deferred service.
+	 * 加载延迟服务的提供程序
      *
      * @param  string  $service
      * @return void
@@ -828,6 +866,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // If the service provider has not already been loaded and registered we can
         // register it with the application and remove the service from this list
         // of deferred services, since it will already be loaded on subsequent.
+		// 如果服务提供者还没有加载和注册，我们可以将其注册到应用程序中。
         if (! isset($this->loadedProviders[$provider])) {
             $this->registerDeferredProvider($provider, $service);
         }
@@ -835,6 +874,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a deferred provider and service.
+	 * 注册一个延迟的提供者和服务
      *
      * @param  string  $provider
      * @param  string|null  $service
@@ -845,6 +885,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // Once the provider that provides the deferred service has been registered we
         // will remove it from our local list of the deferred services with related
         // providers so that this container does not try to resolve it out again.
+		// 一旦提供延迟服务的提供者被注册，我们将它从本地延迟服务列表中删除。
         if ($service) {
             unset($this->deferredServices[$service]);
         }
@@ -860,6 +901,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Resolve the given type from the container.
+	 * 解析容器中给定的类型
      *
      * @param  string  $abstract
      * @param  array  $parameters
@@ -874,6 +916,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Resolve the given type from the container.
+	 * 从容器中解析给定的类型
      *
      * @param  string  $abstract
      * @param  array  $parameters
@@ -889,6 +932,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Load the deferred provider if the given type is a deferred service and the instance has not been loaded.
+	 * 如果给定的类型是延迟服务并且实例尚未加载，则加载延迟提供程序。
      *
      * @param  string  $abstract
      * @return void
@@ -902,6 +946,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the given abstract type has been bound.
+	 * 确定给定的抽象类型是否已被绑定
      *
      * @param  string  $abstract
      * @return bool
@@ -913,6 +958,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application has booted.
+	 * 确定应用程序是否已启动
      *
      * @return bool
      */
@@ -923,6 +969,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Boot the application's service providers.
+	 * 引导应用程序的服务提供者
      *
      * @return void
      */
@@ -935,6 +982,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // Once the application has booted we will also fire some "booted" callbacks
         // for any listeners that need to do work after this initial booting gets
         // finished. This is useful when ordering the boot-up processes we run.
+		// 一旦应用程序启动，我们还将触发一些"已启动"的回调"。
         $this->fireAppCallbacks($this->bootingCallbacks);
 
         array_walk($this->serviceProviders, function ($p) {
@@ -948,6 +996,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Boot the given service provider.
+	 * 引导给定的服务提供者
      *
      * @param  \Illuminate\Support\ServiceProvider  $provider
      * @return void
@@ -965,6 +1014,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a new boot listener.
+	 * 注册一个新的引导监听器
      *
      * @param  callable  $callback
      * @return void
@@ -976,6 +1026,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a new "booted" listener.
+	 * 注册一个新的”已启动“监听器
      *
      * @param  callable  $callback
      * @return void
@@ -991,6 +1042,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Call the booting callbacks for the application.
+	 * 调用应用程序的引导回调
      *
      * @param  callable[]  $callbacks
      * @return void
@@ -1011,13 +1063,15 @@ class Application extends Container implements ApplicationContract, CachesConfig
      *
      * @return \Symfony\Component\HttpFoundation\Response
      */
-    public function handle(SymfonyRequest $request, int $type = self::MAIN_REQUEST, bool $catch = true): SymfonyResponse
+    public function handle(SymfonyRequest $request, int $type = self::MASTER_REQUEST, bool $catch = true)
     {
+		// Illuminate\Foundation\Http\Kernel 118 public function handle($request)
         return $this[HttpKernelContract::class]->handle(Request::createFromBase($request));
     }
 
     /**
      * Determine if middleware has been disabled for the application.
+	 * 确定是否为应用禁用了中间件
      *
      * @return bool
      */
@@ -1029,6 +1083,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the cached services.php file.
+	 * 获取缓存的services.php文件的路径
      *
      * @return string
      */
@@ -1039,6 +1094,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the cached packages.php file.
+	 * 得到缓存的packages.php文件的路径
      *
      * @return string
      */
@@ -1049,6 +1105,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application configuration is cached.
+	 * 确定是否缓存了应用程序配置
      *
      * @return bool
      */
@@ -1059,6 +1116,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the configuration cache file.
+	 * 获取配置缓存文件的路径
      *
      * @return string
      */
@@ -1069,6 +1127,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application routes are cached.
+	 * 确定是否缓存了应用程序路由
      *
      * @return bool
      */
@@ -1079,6 +1138,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the routes cache file.
+	 * 获取路由缓存文件的路径
      *
      * @return string
      */
@@ -1089,6 +1149,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application events are cached.
+	 * 确定是否缓存了应用程序事件
      *
      * @return bool
      */
@@ -1099,6 +1160,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the path to the events cache file.
+	 * 获取事件缓存文件的路径
      *
      * @return string
      */
@@ -1109,6 +1171,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Normalize a relative or absolute path to a cache file.
+	 * 规范化缓存文件的相对或绝对路径
      *
      * @param  string  $key
      * @param  string  $default
@@ -1127,6 +1190,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Add new prefix to list of absolute path prefixes.
+	 * 向绝对路径前缀列表添加新前缀
      *
      * @param  string  $prefix
      * @return $this
@@ -1139,27 +1203,19 @@ class Application extends Container implements ApplicationContract, CachesConfig
     }
 
     /**
-     * Get an instance of the maintenance mode manager implementation.
-     *
-     * @return \Illuminate\Contracts\Foundation\MaintenanceMode
-     */
-    public function maintenanceMode()
-    {
-        return $this->make(MaintenanceModeContract::class);
-    }
-
-    /**
      * Determine if the application is currently down for maintenance.
+	 * 确定应用程序当前是否关闭以进行维护
      *
      * @return bool
      */
     public function isDownForMaintenance()
     {
-        return $this->maintenanceMode()->active();
+        return file_exists($this->storagePath().'/framework/down');
     }
 
     /**
      * Throw an HttpException with the given data.
+	 * 用给定的数据抛出一个HttpException
      *
      * @param  int  $code
      * @param  string  $message
@@ -1180,6 +1236,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register a terminating callback with the application.
+	 * 向应用程序注册一个终止回调
      *
      * @param  callable|string  $callback
      * @return $this
@@ -1193,6 +1250,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Terminate the application.
+	 * 终止应用程序
      *
      * @return void
      */
@@ -1209,6 +1267,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the service providers that have been loaded.
+	 * 获取已加载的服务提供程序
      *
      * @return array
      */
@@ -1219,6 +1278,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the given service provider is loaded.
+	 * 确定是否加载了给定的服务提供程序
      *
      * @param  string  $provider
      * @return bool
@@ -1230,6 +1290,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the application's deferred services.
+	 * 得到应用程序的延迟服务
      *
      * @return array
      */
@@ -1240,6 +1301,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the application's deferred services.
+	 * 设置应用程序的延迟服务
      *
      * @param  array  $services
      * @return void
@@ -1251,6 +1313,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Add an array of services to the application's deferred services.
+	 * 向应用程序的延迟服务添加一个服务数组
      *
      * @param  array  $services
      * @return void
@@ -1262,6 +1325,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the given service is a deferred service.
+	 * 确定给定的服务是否是延迟服务
      *
      * @param  string  $service
      * @return bool
@@ -1273,6 +1337,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Configure the real-time facade namespace.
+	 * 配置实时外观名称空间
      *
      * @param  string  $namespace
      * @return void
@@ -1284,6 +1349,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the current application locale.
+	 * 获取当前应用程序区域设置
      *
      * @return string
      */
@@ -1294,6 +1360,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the current application locale.
+	 * 获取当前应用程序区域设置
      *
      * @return string
      */
@@ -1304,6 +1371,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Get the current application fallback locale.
+	 * 获取当前应用程序的回退区域设置
      *
      * @return string
      */
@@ -1314,6 +1382,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the current application locale.
+	 * 设置当前应用程序区域设置
      *
      * @param  string  $locale
      * @return void
@@ -1329,6 +1398,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Set the current application fallback locale.
+	 * 设置当前应用程序的回退区域设置
      *
      * @param  string  $fallbackLocale
      * @return void
@@ -1342,6 +1412,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Determine if the application locale is the given locale.
+	 * 确定应用程序语言环境是否是给定的语言环境
      *
      * @param  string  $locale
      * @return bool
@@ -1353,6 +1424,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Register the core class aliases in the container.
+	 * 在容器中注册核心类别名
      *
      * @return void
      */
@@ -1370,7 +1442,6 @@ class Application extends Container implements ApplicationContract, CachesConfig
             'cookie' => [\Illuminate\Cookie\CookieJar::class, \Illuminate\Contracts\Cookie\Factory::class, \Illuminate\Contracts\Cookie\QueueingFactory::class],
             'db' => [\Illuminate\Database\DatabaseManager::class, \Illuminate\Database\ConnectionResolverInterface::class],
             'db.connection' => [\Illuminate\Database\Connection::class, \Illuminate\Database\ConnectionInterface::class],
-            'db.schema' => [\Illuminate\Database\Schema\Builder::class],
             'encrypter' => [\Illuminate\Encryption\Encrypter::class, \Illuminate\Contracts\Encryption\Encrypter::class, \Illuminate\Contracts\Encryption\StringEncrypter::class],
             'events' => [\Illuminate\Events\Dispatcher::class, \Illuminate\Contracts\Events\Dispatcher::class],
             'files' => [\Illuminate\Filesystem\Filesystem::class],
@@ -1407,6 +1478,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
 
     /**
      * Flush the container of all bindings and resolved instances.
+	 * 刷新所有绑定和解析实例的容器
      *
      * @return void
      */

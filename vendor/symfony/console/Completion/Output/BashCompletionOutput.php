@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，完成，输出，Bash 完成输出
+ */
 
 /*
  * This file is part of the Symfony package.

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，分隔符，分隔符堆栈
+ */
 
 declare(strict_types=1);
 
@@ -141,6 +144,7 @@ final class DelimiterStack
         // garbage collection by the PHP runtime.
         // Explicitly releasing these references should help to avoid possible
         // segfaults like in https://bugs.php.net/bug.php?id=68606.
+		// 取消从删除的分隔符到其他分隔符的所有引用。
         $delimiter->setPrevious(null);
         $delimiter->setNext(null);
 
@@ -329,6 +333,7 @@ final class DelimiterStack
         }
 
         // Remove all delimiters
+		// 删除所有分隔符
         $this->removeAll($stackBottomPosition);
     }
 
@@ -391,6 +396,7 @@ final class DelimiterStack
         } while ($next = $next->getNext());
 
         // No index was defined on this delimiter, and none could be guesstimated based on the stack.
+		// 没有在此分隔符上定义索引，也无法根据堆栈猜测索引。
         return $this->missingIndexCache[$delimiter] = $this->getIndex($delimiter->getPrevious()) + 1;
     }
 }

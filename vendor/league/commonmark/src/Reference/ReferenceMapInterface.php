@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，引用，引用映射接口
+ */
 
 declare(strict_types=1);
 
@@ -18,6 +21,7 @@ namespace League\CommonMark\Reference;
 
 /**
  * A collection of references
+ * 一组参考资料
  *
  * @phpstan-extends \IteratorAggregate<ReferenceInterface>
  */

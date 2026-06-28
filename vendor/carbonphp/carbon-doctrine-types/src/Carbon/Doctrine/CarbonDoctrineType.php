@@ -1,6 +1,7 @@
 <?php
-
-declare(strict_types=1);
+/**
+ * Carbon，Doctrine，CarbonD 学说类型
+ */
 
 namespace Carbon\Doctrine;
 
@@ -10,7 +11,7 @@ interface CarbonDoctrineType
 {
     public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform);
 
-    public function convertToPHPValue(mixed $value, AbstractPlatform $platform);
+    public function convertToPHPValue($value, AbstractPlatform $platform);
 
     public function convertToDatabaseValue($value, AbstractPlatform $platform);
 }

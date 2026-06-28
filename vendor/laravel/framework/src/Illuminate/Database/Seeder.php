@@ -1,14 +1,12 @@
 <?php
 /**
- * Illuminate，数据库，播种机抽象类
+ * Illuminate，数据库，播种
  */
 
 namespace Illuminate\Database;
 
 use Illuminate\Console\Command;
-use Illuminate\Console\View\Components\TwoColumnDetail;
-use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Container\Container;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
@@ -18,7 +16,7 @@ abstract class Seeder
      * The container instance.
 	 * 容器实例
      *
-     * @var \Illuminate\Contracts\Container\Container
+     * @var \Illuminate\Container\Container
      */
     protected $container;
 
@@ -29,14 +27,6 @@ abstract class Seeder
      * @var \Illuminate\Console\Command
      */
     protected $command;
-
-    /**
-     * Seeders that have been called at least one time.
-	 * 至少被召唤过一次的种子
-     *
-     * @var array
-     */
-    protected static $called = [];
 
     /**
      * Run the given seeder class.
@@ -57,28 +47,18 @@ abstract class Seeder
             $name = get_class($seeder);
 
             if ($silent === false && isset($this->command)) {
-                with(new TwoColumnDetail($this->command->getOutput()))->render(
-                    $name,
-                    '<fg=yellow;options=bold>RUNNING</>'
-                );
+                $this->command->getOutput()->writeln("<comment>Seeding:</comment> {$name}");
             }
 
             $startTime = microtime(true);
 
             $seeder->__invoke($parameters);
 
+            $runTime = number_format((microtime(true) - $startTime) * 1000, 2);
+
             if ($silent === false && isset($this->command)) {
-                $runTime = number_format((microtime(true) - $startTime) * 1000, 2);
-
-                with(new TwoColumnDetail($this->command->getOutput()))->render(
-                    $name,
-                    "<fg=gray>$runTime ms</> <fg=green;options=bold>DONE</>"
-                );
-
-                $this->command->getOutput()->writeln('');
+                $this->command->getOutput()->writeln("<info>Seeded:</info>  {$name} ({$runTime}ms)");
             }
-
-            static::$called[] = $class;
         }
 
         return $this;
@@ -111,23 +91,6 @@ abstract class Seeder
     }
 
     /**
-     * Run the given seeder class once.
-	 * 运行给定的播种器类一次
-     *
-     * @param  array|string  $class
-     * @param  bool  $silent
-     * @return void
-     */
-    public function callOnce($class, $silent = false, array $parameters = [])
-    {
-        if (in_array($class, static::$called)) {
-            return;
-        }
-
-        $this->call($class, $silent, $parameters);
-    }
-
-    /**
      * Resolve an instance of the given seeder class.
 	 * 解析给定种子类的实例
      *
@@ -155,7 +118,7 @@ abstract class Seeder
      * Set the IoC container instance.
 	 * 设置IoC容器实例
      *
-     * @param  \Illuminate\Contracts\Container\Container  $container
+     * @param  \Illuminate\Container\Container  $container
      * @return $this
      */
     public function setContainer(Container $container)
@@ -194,16 +157,8 @@ abstract class Seeder
             throw new InvalidArgumentException('Method [run] missing from '.get_class($this));
         }
 
-        $callback = fn () => isset($this->container)
-            ? $this->container->call([$this, 'run'], $parameters)
-            : $this->run(...$parameters);
-
-        $uses = array_flip(class_uses_recursive(static::class));
-
-        if (isset($uses[WithoutModelEvents::class])) {
-            $callback = $this->withoutModelEvents($callback);
-        }
-
-        return $callback();
+        return isset($this->container)
+                    ? $this->container->call([$this, 'run'], $parameters)
+                    : $this->run(...$parameters);
     }
 }

@@ -1,33 +1,29 @@
 <?php
+/**
+ * Illuminate，队列，事件，工作者停止
+ */
 
 namespace Illuminate\Queue\Events;
 
 class WorkerStopping
 {
     /**
-     * The worker exit status.
+     * The exit status.
+	 * 退出状态
      *
      * @var int
      */
     public $status;
 
     /**
-     * The worker options.
-     *
-     * @var \Illuminate\Queue\WorkerOptions|null
-     */
-    public $workerOptions;
-
-    /**
      * Create a new event instance.
+	 * 创建一个新的事件实例
      *
      * @param  int  $status
-     * @param  \Illuminate\Queue\WorkerOptions|null  $workerOptions
      * @return void
      */
-    public function __construct($status = 0, $workerOptions = null)
+    public function __construct($status = 0)
     {
         $this->status = $status;
-        $this->workerOptions = $workerOptions;
     }
 }

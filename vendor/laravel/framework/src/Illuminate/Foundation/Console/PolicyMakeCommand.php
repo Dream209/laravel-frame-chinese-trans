@@ -1,38 +1,28 @@
 <?php
+/**
+ * Illuminate，基础，控制台，make:policy 策略制定命令
+ */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 use LogicException;
-use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'make:policy')]
 class PolicyMakeCommand extends GeneratorCommand
 {
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'make:policy';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'make:policy';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -40,6 +30,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * The type of class being generated.
+	 * 生成的类的类型
      *
      * @var string
      */
@@ -47,6 +38,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Build the class with the given name.
+	 * 用给定的名称构建类
      *
      * @param  string  $name
      * @return string
@@ -64,6 +56,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Replace the User model namespace.
+	 * 替换User模型命名空间
      *
      * @param  string  $stub
      * @return string
@@ -85,6 +78,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Get the model for the guard's user provider.
+	 * 获取守卫的用户提供程序的模型
      *
      * @return string|null
      *
@@ -111,6 +105,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Replace the model for the given stub.
+	 * 替换给定存根的模型
      *
      * @param  string  $stub
      * @param  string  $model
@@ -120,7 +115,7 @@ class PolicyMakeCommand extends GeneratorCommand
     {
         $model = str_replace('/', '\\', $model);
 
-        if (str_starts_with($model, '\\')) {
+        if (Str::startsWith($model, '\\')) {
             $namespacedModel = trim($model, '\\');
         } else {
             $namespacedModel = $this->qualifyModel($model);
@@ -164,6 +159,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Get the stub file for the generator.
+	 * 获取生成器的存根文件
      *
      * @return string
      */
@@ -176,6 +172,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Resolve the fully-qualified path to the stub.
+	 * 解析到存根的全限定路径
      *
      * @param  string  $stub
      * @return string
@@ -189,6 +186,7 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Get the default namespace for the class.
+	 * 得到类的默认命名空间
      *
      * @param  string  $rootNamespace
      * @return string
@@ -200,39 +198,15 @@ class PolicyMakeCommand extends GeneratorCommand
 
     /**
      * Get the console command arguments.
+	 * 得到控制台命令参数
      *
      * @return array
      */
     protected function getOptions()
     {
         return [
-            ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the policy already exists'],
             ['model', 'm', InputOption::VALUE_OPTIONAL, 'The model that the policy applies to'],
             ['guard', 'g', InputOption::VALUE_OPTIONAL, 'The guard that the policy relies on'],
         ];
-    }
-
-    /**
-     * Interact further with the user if they were prompted for missing arguments.
-     *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
-     * @return void
-     */
-    protected function afterPromptingForMissingArguments(InputInterface $input, OutputInterface $output)
-    {
-        if ($this->isReservedName($this->getNameInput()) || $this->didReceiveOptions($input)) {
-            return;
-        }
-
-        $model = $this->components->askWithCompletion(
-            'What model should this policy apply to?',
-            $this->possibleModels(),
-            'none'
-        );
-
-        if ($model && $model !== 'none') {
-            $input->setOption('model', $model);
-        }
     }
 }

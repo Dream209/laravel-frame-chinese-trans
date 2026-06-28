@@ -1,9 +1,13 @@
 <?php
+/**
+ * Psr，Http，消息，响应接口
+ */
 
 namespace Psr\Http\Message;
 
 /**
  * Representation of an outgoing, server-side response.
+ * 表示一个传出的服务器端响应。
  *
  * Per the HTTP specification, this interface includes properties for
  * each of the following:
@@ -21,6 +25,7 @@ interface ResponseInterface extends MessageInterface
 {
     /**
      * Gets the response status code.
+	 * 获取响应状态代码。
      *
      * The status code is a 3-digit integer result code of the server's attempt
      * to understand and satisfy the request.
@@ -31,6 +36,7 @@ interface ResponseInterface extends MessageInterface
 
     /**
      * Return an instance with the specified status code and, optionally, reason phrase.
+	 * 返回具有指定状态码和（可选）原因短语的实例。
      *
      * If no reason phrase is specified, implementations MAY choose to default
      * to the RFC 7231 or IANA recommended reason phrase for the response's
@@ -53,6 +59,7 @@ interface ResponseInterface extends MessageInterface
 
     /**
      * Gets the response reason phrase associated with the status code.
+	 * 获取与状态码关联的响应原因短语。
      *
      * Because a reason phrase is not a required element in a response
      * status line, the reason phrase value MAY be null. Implementations MAY

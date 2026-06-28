@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Translation，转储，Mo 文件转储器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,12 +19,16 @@ use Symfony\Component\Translation\MessageCatalogue;
 
 /**
  * MoFileDumper generates a gettext formatted string representation of a message catalogue.
+ * MoFileDumper生成消息目录的一个gettext格式的字符串表示。
  *
  * @author Stealth35
  */
 class MoFileDumper extends FileDumper
 {
-    public function formatCatalogue(MessageCatalogue $messages, string $domain, array $options = []): string
+    /**
+     * {@inheritdoc}
+     */
+    public function formatCatalogue(MessageCatalogue $messages, string $domain, array $options = [])
     {
         $sources = $targets = $sourceOffsets = $targetOffsets = '';
         $offsets = [];
@@ -54,7 +61,7 @@ class MoFileDumper extends FileDumper
                           .$this->writeLong($offset[2] + $sourcesStart + $sourcesSize);
         }
 
-        $output = implode('', array_map($this->writeLong(...), $header))
+        $output = implode('', array_map([$this, 'writeLong'], $header))
                .$sourceOffsets
                .$targetOffsets
                .$sources
@@ -64,12 +71,15 @@ class MoFileDumper extends FileDumper
         return $output;
     }
 
-    protected function getExtension(): string
+    /**
+     * {@inheritdoc}
+     */
+    protected function getExtension()
     {
         return 'mo';
     }
 
-    private function writeLong(mixed $str): string
+    private function writeLong($str): string
     {
         return pack('V*', $str);
     }

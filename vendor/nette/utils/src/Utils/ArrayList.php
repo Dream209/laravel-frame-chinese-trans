@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，工具包，数组散列
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -10,7 +13,6 @@ declare(strict_types=1);
 namespace Nette\Utils;
 
 use Nette;
-use function array_slice, array_splice, count, is_int;
 
 
 /**
@@ -23,14 +25,16 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 {
 	use Nette\SmartObject;
 
-	private array $list = [];
+	/** @var mixed[] */
+	private $list = [];
 
 
 	/**
 	 * Transforms array to ArrayList.
 	 * @param  list<T>  $array
+	 * @return static
 	 */
-	public static function from(array $array): static
+	public static function from(array $array)
 	{
 		if (!Arrays::isList($array)) {
 			throw new Nette\InvalidArgumentException('Array is not valid list.');
@@ -44,13 +48,11 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 
 	/**
 	 * Returns an iterator over all items.
-	 * @return \Iterator<int, T>
+	 * @return \ArrayIterator<int, T>
 	 */
-	public function &getIterator(): \Iterator
+	public function getIterator(): \ArrayIterator
 	{
-		foreach ($this->list as &$item) {
-			yield $item;
-		}
+		return new \ArrayIterator($this->list);
 	}
 
 
@@ -64,7 +66,7 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 
 
 	/**
-	 * Replaces or appends an item.
+	 * Replaces or appends a item.
 	 * @param  int|null  $index
 	 * @param  T  $value
 	 * @throws Nette\OutOfRangeException
@@ -84,12 +86,13 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 
 
 	/**
-	 * Returns an item.
+	 * Returns a item.
 	 * @param  int  $index
 	 * @return T
 	 * @throws Nette\OutOfRangeException
 	 */
-	public function offsetGet($index): mixed
+	#[\ReturnTypeWillChange]
+	public function offsetGet($index)
 	{
 		if (!is_int($index) || $index < 0 || $index >= count($this->list)) {
 			throw new Nette\OutOfRangeException('Offset invalid or out of range');
@@ -100,7 +103,7 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 
 
 	/**
-	 * Determines whether an item exists.
+	 * Determines whether a item exists.
 	 * @param  int  $index
 	 */
 	public function offsetExists($index): bool
@@ -125,10 +128,10 @@ class ArrayList implements \ArrayAccess, \Countable, \IteratorAggregate
 
 
 	/**
-	 * Prepends an item.
+	 * Prepends a item.
 	 * @param  T  $value
 	 */
-	public function prepend(mixed $value): void
+	public function prepend($value): void
 	{
 		$first = array_slice($this->list, 0, 1);
 		$this->offsetSet(0, $value);

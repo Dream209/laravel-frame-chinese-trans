@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Routing，请求上下文
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Holds information about the current request.
+ * 保存有关当前请求的信息。
  *
  * This class implements a fluent interface.
  *
@@ -23,15 +27,15 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class RequestContext
 {
-    private string $baseUrl;
-    private string $pathInfo;
-    private string $method;
-    private string $host;
-    private string $scheme;
-    private int $httpPort;
-    private int $httpsPort;
-    private string $queryString;
-    private array $parameters = [];
+    private $baseUrl;
+    private $pathInfo;
+    private $method;
+    private $host;
+    private $scheme;
+    private $httpPort;
+    private $httpsPort;
+    private $queryString;
+    private $parameters = [];
 
     public function __construct(string $baseUrl = '', string $method = 'GET', string $host = 'localhost', string $scheme = 'http', int $httpPort = 80, int $httpsPort = 443, string $path = '/', string $queryString = '')
     {
@@ -64,10 +68,11 @@ class RequestContext
 
     /**
      * Updates the RequestContext information based on a HttpFoundation Request.
+	 * 基于HttpFoundation请求更新RequestContext信息
      *
      * @return $this
      */
-    public function fromRequest(Request $request): static
+    public function fromRequest(Request $request)
     {
         $this->setBaseUrl($request->getBaseUrl());
         $this->setPathInfo($request->getPathInfo());
@@ -83,18 +88,22 @@ class RequestContext
 
     /**
      * Gets the base URL.
+	 * 得到基本URL 
+     *
+     * @return string
      */
-    public function getBaseUrl(): string
+    public function getBaseUrl()
     {
         return $this->baseUrl;
     }
 
     /**
      * Sets the base URL.
+	 * 设置基本URL
      *
      * @return $this
      */
-    public function setBaseUrl(string $baseUrl): static
+    public function setBaseUrl(string $baseUrl)
     {
         $this->baseUrl = rtrim($baseUrl, '/');
 
@@ -103,18 +112,22 @@ class RequestContext
 
     /**
      * Gets the path info.
+	 * 获取路径信息。
+     *
+     * @return string
      */
-    public function getPathInfo(): string
+    public function getPathInfo()
     {
         return $this->pathInfo;
     }
 
     /**
      * Sets the path info.
+	 * 设置路径信息
      *
      * @return $this
      */
-    public function setPathInfo(string $pathInfo): static
+    public function setPathInfo(string $pathInfo)
     {
         $this->pathInfo = $pathInfo;
 
@@ -125,8 +138,10 @@ class RequestContext
      * Gets the HTTP method.
      *
      * The method is always an uppercased string.
+     *
+     * @return string
      */
-    public function getMethod(): string
+    public function getMethod()
     {
         return $this->method;
     }
@@ -136,7 +151,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setMethod(string $method): static
+    public function setMethod(string $method)
     {
         $this->method = strtoupper($method);
 
@@ -147,8 +162,10 @@ class RequestContext
      * Gets the HTTP host.
      *
      * The host is always lowercased because it must be treated case-insensitive.
+     *
+     * @return string
      */
-    public function getHost(): string
+    public function getHost()
     {
         return $this->host;
     }
@@ -158,7 +175,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setHost(string $host): static
+    public function setHost(string $host)
     {
         $this->host = strtolower($host);
 
@@ -167,8 +184,10 @@ class RequestContext
 
     /**
      * Gets the HTTP scheme.
+     *
+     * @return string
      */
-    public function getScheme(): string
+    public function getScheme()
     {
         return $this->scheme;
     }
@@ -178,7 +197,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setScheme(string $scheme): static
+    public function setScheme(string $scheme)
     {
         $this->scheme = strtolower($scheme);
 
@@ -187,8 +206,10 @@ class RequestContext
 
     /**
      * Gets the HTTP port.
+     *
+     * @return int
      */
-    public function getHttpPort(): int
+    public function getHttpPort()
     {
         return $this->httpPort;
     }
@@ -198,7 +219,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setHttpPort(int $httpPort): static
+    public function setHttpPort(int $httpPort)
     {
         $this->httpPort = $httpPort;
 
@@ -207,8 +228,10 @@ class RequestContext
 
     /**
      * Gets the HTTPS port.
+     *
+     * @return int
      */
-    public function getHttpsPort(): int
+    public function getHttpsPort()
     {
         return $this->httpsPort;
     }
@@ -218,7 +241,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setHttpsPort(int $httpsPort): static
+    public function setHttpsPort(int $httpsPort)
     {
         $this->httpsPort = $httpsPort;
 
@@ -227,8 +250,10 @@ class RequestContext
 
     /**
      * Gets the query string without the "?".
+     *
+     * @return string
      */
-    public function getQueryString(): string
+    public function getQueryString()
     {
         return $this->queryString;
     }
@@ -238,7 +263,7 @@ class RequestContext
      *
      * @return $this
      */
-    public function setQueryString(?string $queryString): static
+    public function setQueryString(?string $queryString)
     {
         // string cast to be fault-tolerant, accepting null
         $this->queryString = (string) $queryString;
@@ -248,20 +273,24 @@ class RequestContext
 
     /**
      * Returns the parameters.
+	 * 返回参数
+     *
+     * @return array
      */
-    public function getParameters(): array
+    public function getParameters()
     {
         return $this->parameters;
     }
 
     /**
      * Sets the parameters.
+	 * 设置参数
      *
      * @param array $parameters The parameters
      *
      * @return $this
      */
-    public function setParameters(array $parameters): static
+    public function setParameters(array $parameters)
     {
         $this->parameters = $parameters;
 
@@ -270,26 +299,35 @@ class RequestContext
 
     /**
      * Gets a parameter value.
+	 * 得到参数值
+     *
+     * @return mixed
      */
-    public function getParameter(string $name): mixed
+    public function getParameter(string $name)
     {
         return $this->parameters[$name] ?? null;
     }
 
     /**
      * Checks if a parameter value is set for the given parameter.
+	 * 检查是否为给定参数设置了参数值
+     *
+     * @return bool
      */
-    public function hasParameter(string $name): bool
+    public function hasParameter(string $name)
     {
         return \array_key_exists($name, $this->parameters);
     }
 
     /**
      * Sets a parameter value.
+	 * 设置参数值
+     *
+     * @param mixed $parameter The parameter value
      *
      * @return $this
      */
-    public function setParameter(string $name, mixed $parameter): static
+    public function setParameter(string $name, $parameter)
     {
         $this->parameters[$name] = $parameter;
 

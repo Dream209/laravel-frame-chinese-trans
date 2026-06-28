@@ -1,22 +1,22 @@
 <?php
+/**
+ * Illuminate，验证，问题，验证属性
+ */
 
 namespace Illuminate\Validation\Concerns;
 
-use Brick\Math\BigDecimal;
-use Brick\Math\BigNumber;
-use Brick\Math\Exception\MathException as BrickMathException;
+use Countable;
 use DateTime;
 use DateTimeInterface;
 use Egulias\EmailValidator\EmailValidator;
 use Egulias\EmailValidator\Validation\DNSCheckValidation;
-use Egulias\EmailValidator\Validation\Extra\SpoofCheckValidation;
 use Egulias\EmailValidator\Validation\MultipleValidationWithAnd;
 use Egulias\EmailValidator\Validation\NoRFCWarningsValidation;
 use Egulias\EmailValidator\Validation\RFCValidation;
+use Egulias\EmailValidator\Validation\SpoofCheckValidation;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Exceptions\MathException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Exists;
@@ -30,8 +30,10 @@ trait ValidatesAttributes
 {
     /**
      * Validate that an attribute was "accepted".
+	 * 验证一个属性是否被"接受"
      *
      * This validation rule implies the attribute is "required".
+	 * 该验证规则暗示该属性是"必需的"
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -46,6 +48,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute was "accepted" when another attribute has a given value.
+	 * 当另一个属性具有给定值时，验证一个属性是否被"接受"。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -69,8 +72,10 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute was "declined".
+	 * 验证属性是否被"拒绝"
      *
      * This validation rule implies the attribute is "required".
+	 * 该验证规则暗示该属性是"必需的"
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -85,6 +90,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute was "declined" when another attribute has a given value.
+	 * 当另一个属性具有给定值时，验证一个属性是否被"拒绝"
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -108,6 +114,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is an active URL.
+	 * 验证属性是否为活动URL
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -121,11 +128,7 @@ trait ValidatesAttributes
 
         if ($url = parse_url($value, PHP_URL_HOST)) {
             try {
-                $records = $this->getDnsRecords($url.'.', DNS_A | DNS_AAAA);
-
-                if (is_array($records) && count($records) > 0) {
-                    return true;
-                }
+                return count(dns_get_record($url.'.', DNS_A | DNS_AAAA)) > 0;
             } catch (Exception $e) {
                 return false;
             }
@@ -135,33 +138,11 @@ trait ValidatesAttributes
     }
 
     /**
-     * Get the DNS records for the given hostname.
-     *
-     * @param  string  $hostname
-     * @param  int  $type
-     * @return array|false
-     */
-    protected function getDnsRecords($hostname, $type)
-    {
-        return dns_get_record($hostname, $type);
-    }
-
-    /**
-     * Validate that an attribute is 7 bit ASCII.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
-     */
-    public function validateAscii($attribute, $value)
-    {
-        return Str::isAscii($value);
-    }
-
-    /**
      * "Break" on first validation fail.
+	 * 第一次验证失败时"中断"
      *
      * Always returns true, just lets us put "bail" in rules.
+	 * 总是返回true，只是让我们在规则中加入"保释"。
      *
      * @return bool
      */
@@ -172,10 +153,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the date is before a given date.
+	 * 验证日期在给定日期之前
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateBefore($attribute, $value, $parameters)
@@ -187,10 +169,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the date is before or equal a given date.
+	 * 验证日期在给定日期之前或等于给定日期
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateBeforeOrEqual($attribute, $value, $parameters)
@@ -202,10 +185,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the date is after a given date.
+	 * 验证日期在给定日期之后
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateAfter($attribute, $value, $parameters)
@@ -217,10 +201,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the date is equal or after a given date.
+	 * 验证日期是否等于或在给定日期之后
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateAfterOrEqual($attribute, $value, $parameters)
@@ -232,10 +217,11 @@ trait ValidatesAttributes
 
     /**
      * Compare a given date against another using an operator.
+	 * 使用操作符将给定日期与另一个日期进行比较
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @param  string  $operator
      * @return bool
      */
@@ -258,6 +244,7 @@ trait ValidatesAttributes
 
     /**
      * Get the date format for an attribute if it has one.
+	 * 获取属性的日期格式（如果属性有）
      *
      * @param  string  $attribute
      * @return string|null
@@ -271,6 +258,7 @@ trait ValidatesAttributes
 
     /**
      * Get the date timestamp.
+	 * 获取日期时间戳
      *
      * @param  mixed  $value
      * @return int
@@ -284,6 +272,7 @@ trait ValidatesAttributes
 
     /**
      * Given two date/time strings, check that one is after the other.
+	 * 给定两个日期/时间字符串，检查其中一个是否在另一个之后。
      *
      * @param  string  $format
      * @param  string  $first
@@ -308,6 +297,7 @@ trait ValidatesAttributes
 
     /**
      * Get a DateTime instance from a string.
+	 * 从字符串中获取DateTime实例
      *
      * @param  string  $format
      * @param  string  $value
@@ -324,6 +314,7 @@ trait ValidatesAttributes
 
     /**
      * Get a DateTime instance from a string with no format.
+	 * 从没有格式的字符串中获取DateTime实例
      *
      * @param  string  $value
      * @return \DateTime|null
@@ -339,70 +330,58 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute contains only alphabetic characters.
-     * If the 'ascii' option is passed, validate that an attribute contains only ascii alphabetic characters.
+	 * 验证属性是否只包含字母字符
      *
      * @param  string  $attribute
      * @param  mixed  $value
      * @return bool
      */
-    public function validateAlpha($attribute, $value, $parameters)
+    public function validateAlpha($attribute, $value)
     {
-        if (isset($parameters[0]) && $parameters[0] === 'ascii') {
-            return is_string($value) && preg_match('/\A[a-zA-Z]+\z/u', $value);
-        }
-
-        return is_string($value) && preg_match('/\A[\pL\pM]+\z/u', $value);
+        return is_string($value) && preg_match('/^[\pL\pM]+$/u', $value);
     }
 
     /**
      * Validate that an attribute contains only alpha-numeric characters, dashes, and underscores.
-     * If the 'ascii' option is passed, validate that an attribute contains only ascii alpha-numeric characters,
-     * dashes, and underscores.
+	 * 验证属性是否只包含字母数字字符、破折号和下划线。
      *
      * @param  string  $attribute
      * @param  mixed  $value
      * @return bool
      */
-    public function validateAlphaDash($attribute, $value, $parameters)
+    public function validateAlphaDash($attribute, $value)
     {
         if (! is_string($value) && ! is_numeric($value)) {
             return false;
         }
 
-        if (isset($parameters[0]) && $parameters[0] === 'ascii') {
-            return preg_match('/\A[a-zA-Z0-9_-]+\z/u', $value) > 0;
-        }
-
-        return preg_match('/\A[\pL\pM\pN_-]+\z/u', $value) > 0;
+        return preg_match('/^[\pL\pM\pN_-]+$/u', $value) > 0;
     }
 
     /**
      * Validate that an attribute contains only alpha-numeric characters.
-     * If the 'ascii' option is passed, validate that an attribute contains only ascii alpha-numeric characters.
+	 * 验证属性是否只包含字母数字字符
      *
      * @param  string  $attribute
      * @param  mixed  $value
      * @return bool
      */
-    public function validateAlphaNum($attribute, $value, $parameters)
+    public function validateAlphaNum($attribute, $value)
     {
         if (! is_string($value) && ! is_numeric($value)) {
             return false;
         }
 
-        if (isset($parameters[0]) && $parameters[0] === 'ascii') {
-            return preg_match('/\A[a-zA-Z0-9]+\z/u', $value) > 0;
-        }
-
-        return preg_match('/\A[\pL\pM\pN]+\z/u', $value) > 0;
+        return preg_match('/^[\pL\pM\pN]+$/u', $value) > 0;
     }
 
     /**
      * Validate that an attribute is an array.
+	 * 验证属性是否为数组
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateArray($attribute, $value, $parameters = [])
@@ -420,10 +399,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an array has all of the given keys.
+	 * 验证数组是否具有所有给定的键
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateRequiredArrayKeys($attribute, $value, $parameters)
@@ -443,24 +423,25 @@ trait ValidatesAttributes
 
     /**
      * Validate the size of an attribute is between a set of values.
+	 * 验证属性的大小是否在一组值之间
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateBetween($attribute, $value, $parameters)
     {
         $this->requireParameterCount(2, $parameters, 'between');
 
-        return with(
-            BigNumber::of($this->getSize($attribute, $value)),
-            fn ($size) => $size->isGreaterThanOrEqualTo($this->trim($parameters[0])) && $size->isLessThanOrEqualTo($this->trim($parameters[1]))
-        );
+        $size = $this->getSize($attribute, $value);
+
+        return $size >= $parameters[0] && $size <= $parameters[1];
     }
 
     /**
      * Validate that an attribute is a boolean.
+	 * 验证属性是否为布尔值
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -475,6 +456,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute has a matching confirmation.
+	 * 验证属性是否具有匹配确认
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -487,10 +469,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that the password of the currently authenticated user matches the given value.
+	 * 验证当前经过身份验证的用户的密码是否与给定值匹配
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     protected function validateCurrentPassword($attribute, $value, $parameters)
@@ -509,6 +492,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid date.
+	 * 验证属性是否为有效日期
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -535,10 +519,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute matches a date format.
+	 * 验证属性是否与日期格式匹配
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDateFormat($attribute, $value, $parameters)
@@ -562,10 +547,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is equal to another date.
+	 * 验证属性是否等于另一个日期
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDateEquals($attribute, $value, $parameters)
@@ -576,43 +562,12 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate that an attribute has a given number of decimal places.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateDecimal($attribute, $value, $parameters)
-    {
-        if (! $this->validateNumeric($attribute, $value)) {
-            return false;
-        }
-
-        $this->requireParameterCount(1, $parameters, 'decimal');
-
-        $matches = [];
-
-        if (preg_match('/^[+-]?\d*\.?(\d*)$/', $value, $matches) !== 1) {
-            return false;
-        }
-
-        $decimals = strlen(end($matches));
-
-        if (! isset($parameters[1])) {
-            return $decimals == $parameters[0];
-        }
-
-        return $decimals >= $parameters[0] &&
-               $decimals <= $parameters[1];
-    }
-
-    /**
      * Validate that an attribute is different from another attribute.
+	 * 验证一个属性与另一个属性是否不同
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDifferent($attribute, $value, $parameters)
@@ -634,10 +589,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute has a given number of digits.
+	 * 验证属性是否具有给定的位数
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDigits($attribute, $value, $parameters)
@@ -650,10 +606,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is between a given number of digits.
+	 * 验证属性是否在给定的位数之间
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDigitsBetween($attribute, $value, $parameters)
@@ -668,10 +625,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the dimensions of an image matches the given values.
+	 * 验证图像的尺寸是否与给定值匹配
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDimensions($attribute, $value, $parameters)
@@ -700,8 +658,9 @@ trait ValidatesAttributes
 
     /**
      * Test if the given width and height fail any conditions.
+	 * 测试给定的宽度和高度是否满足任何条件
      *
-     * @param  array<string,string>  $parameters
+     * @param  array  $parameters
      * @param  int  $width
      * @param  int  $height
      * @return bool
@@ -718,8 +677,9 @@ trait ValidatesAttributes
 
     /**
      * Determine if the given parameters fail a dimension ratio check.
+	 * 确定给定参数是否未通过尺寸比率检查
      *
-     * @param  array<string,string>  $parameters
+     * @param  array  $parameters
      * @param  int  $width
      * @param  int  $height
      * @return bool
@@ -741,10 +701,11 @@ trait ValidatesAttributes
 
     /**
      * Validate an attribute is unique among other values.
+	 * 验证属性在其他值中是唯一的
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateDistinct($attribute, $value, $parameters)
@@ -760,6 +721,7 @@ trait ValidatesAttributes
 
     /**
      * Get the values to distinct between.
+	 * 得到不同的值
      *
      * @param  string  $attribute
      * @return array
@@ -781,6 +743,7 @@ trait ValidatesAttributes
 
     /**
      * Extract the distinct values from the data.
+	 * 从数据中提取不同的值
      *
      * @param  string  $attribute
      * @return array
@@ -800,10 +763,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid e-mail address.
+	 * 验证属性是否为有效的电子邮件地址
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateEmail($attribute, $value, $parameters)
@@ -814,14 +778,22 @@ trait ValidatesAttributes
 
         $validations = collect($parameters)
             ->unique()
-            ->map(fn ($validation) => match (true) {
-                $validation === 'strict' => new NoRFCWarningsValidation(),
-                $validation === 'dns' => new DNSCheckValidation(),
-                $validation === 'spoof' => new SpoofCheckValidation(),
-                $validation === 'filter' => new FilterEmailValidation(),
-                $validation === 'filter_unicode' => FilterEmailValidation::unicode(),
-                is_string($validation) && class_exists($validation) => $this->container->make($validation),
-                default => new RFCValidation(),
+            ->map(function ($validation) {
+                if ($validation === 'rfc') {
+                    return new RFCValidation;
+                } elseif ($validation === 'strict') {
+                    return new NoRFCWarningsValidation;
+                } elseif ($validation === 'dns') {
+                    return new DNSCheckValidation;
+                } elseif ($validation === 'spoof') {
+                    return new SpoofCheckValidation;
+                } elseif ($validation === 'filter') {
+                    return new FilterEmailValidation;
+                } elseif ($validation === 'filter_unicode') {
+                    return FilterEmailValidation::unicode();
+                } elseif (is_string($validation) && class_exists($validation)) {
+                    return $this->container->make($validation);
+                }
             })
             ->values()
             ->all() ?: [new RFCValidation];
@@ -831,10 +803,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the existence of an attribute value in a database table.
+	 * 验证数据库表中是否存在属性值
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateExists($attribute, $value, $parameters)
@@ -846,6 +819,7 @@ trait ValidatesAttributes
         // The second parameter position holds the name of the column that should be
         // verified as existing. If this parameter is not specified we will guess
         // that the columns being "verified" shares the given attribute's name.
+		// 第二个参数位置保存应该使用的列名称
         $column = $this->getQueryColumn($parameters, $attribute);
 
         $expected = is_array($value) ? count(array_unique($value)) : 1;
@@ -857,12 +831,13 @@ trait ValidatesAttributes
 
     /**
      * Get the number of records that exist in storage.
+	 * 获取存储中存在的记录数
      *
      * @param  mixed  $connection
      * @param  string  $table
      * @param  string  $column
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return int
      */
     protected function getExistCount($connection, $table, $column, $value, $parameters)
@@ -884,12 +859,14 @@ trait ValidatesAttributes
 
     /**
      * Validate the uniqueness of an attribute value on a given database table.
+	 * 验证给定数据库表上属性值的唯一性
      *
      * If a database column is not specified, the attribute will be used.
+	 * 如果未指定数据库列，则使用该属性。
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateUnique($attribute, $value, $parameters)
@@ -901,6 +878,7 @@ trait ValidatesAttributes
         // The second parameter position holds the name of the column that needs to
         // be verified as unique. If this parameter isn't specified we will just
         // assume that this column to be verified shares the attribute's name.
+		// 第二个参数位置保存需要的列的名称。
         $column = $this->getQueryColumn($parameters, $attribute);
 
         $id = null;
@@ -916,6 +894,7 @@ trait ValidatesAttributes
         // The presence verifier is responsible for counting rows within this store
         // mechanism which might be a relational database or any other permanent
         // data store like Redis, etc. We will use it to determine uniqueness.
+		// 状态验证器负责计算此存储中的行数。
         $verifier = $this->getPresenceVerifier($connection);
 
         $extra = $this->getUniqueExtra($parameters);
@@ -931,20 +910,22 @@ trait ValidatesAttributes
 
     /**
      * Get the excluded ID column and value for the unique rule.
+	 * 获取唯一规则的排除ID列和值
      *
      * @param  string|null  $idColumn
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return array
      */
     protected function getUniqueIds($idColumn, $parameters)
     {
-        $idColumn ??= $parameters[3] ?? 'id';
+        $idColumn = $idColumn ?? $parameters[3] ?? 'id';
 
         return [$idColumn, $this->prepareUniqueId($parameters[2])];
     }
 
     /**
      * Prepare the given ID for querying.
+	 * 为查询准备给定的ID
      *
      * @param  mixed  $id
      * @return int
@@ -968,8 +949,9 @@ trait ValidatesAttributes
 
     /**
      * Get the extra conditions for a unique rule.
+	 * 获取唯一规则的额外条件
      *
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return array
      */
     protected function getUniqueExtra($parameters)
@@ -983,21 +965,22 @@ trait ValidatesAttributes
 
     /**
      * Parse the connection / table for the unique / exists rules.
+	 * 解析连接/表中唯一/存在的规则
      *
      * @param  string  $table
      * @return array
      */
     public function parseTable($table)
     {
-        [$connection, $table] = str_contains($table, '.') ? explode('.', $table, 2) : [null, $table];
+        [$connection, $table] = Str::contains($table, '.') ? explode('.', $table, 2) : [null, $table];
 
-        if (str_contains($table, '\\') && class_exists($table) && is_a($table, Model::class, true)) {
+        if (Str::contains($table, '\\') && class_exists($table) && is_a($table, Model::class, true)) {
             $model = new $table;
 
             $table = $model->getTable();
-            $connection ??= $model->getConnectionName();
+            $connection = $connection ?? $model->getConnectionName();
 
-            if (str_contains($table, '.') && Str::startsWith($table, $connection)) {
+            if (Str::contains($table, '.') && Str::startsWith($table, $connection)) {
                 $connection = null;
             }
 
@@ -1009,8 +992,9 @@ trait ValidatesAttributes
 
     /**
      * Get the column name for an exists / unique query.
+	 * 获取存在/唯一查询的列名
      *
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @param  string  $attribute
      * @return bool
      */
@@ -1022,6 +1006,7 @@ trait ValidatesAttributes
 
     /**
      * Guess the database column from the given attribute name.
+	 * 根据给定的属性名猜测数据库列
      *
      * @param  string  $attribute
      * @return string
@@ -1038,6 +1023,7 @@ trait ValidatesAttributes
 
     /**
      * Get the extra conditions for a unique / exists rule.
+	 * 获取唯一/存在规则的额外条件
      *
      * @param  array  $segments
      * @return array
@@ -1057,6 +1043,7 @@ trait ValidatesAttributes
 
     /**
      * Validate the given value is a valid file.
+	 * 验证给定值是否为有效文件
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1069,6 +1056,7 @@ trait ValidatesAttributes
 
     /**
      * Validate the given attribute is filled if it is present.
+	 * 如果给定的属性存在，验证它是否被填充。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1085,10 +1073,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is greater than another attribute.
+	 * 验证一个属性是否大于另一个属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateGt($attribute, $value, $parameters)
@@ -1100,7 +1089,7 @@ trait ValidatesAttributes
         $this->shouldBeNumeric($attribute, 'Gt');
 
         if (is_null($comparedToValue) && (is_numeric($value) && is_numeric($parameters[0]))) {
-            return BigNumber::of($this->getSize($attribute, $value))->isGreaterThan($this->trim($parameters[0]));
+            return $this->getSize($attribute, $value) > $parameters[0];
         }
 
         if (is_numeric($parameters[0])) {
@@ -1108,7 +1097,7 @@ trait ValidatesAttributes
         }
 
         if ($this->hasRule($attribute, $this->numericRules) && is_numeric($value) && is_numeric($comparedToValue)) {
-            return BigNumber::of($this->trim($value))->isGreaterThan($this->trim($comparedToValue));
+            return $value > $comparedToValue;
         }
 
         if (! $this->isSameType($value, $comparedToValue)) {
@@ -1120,10 +1109,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is less than another attribute.
+	 * 验证一个属性是否小于另一个属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateLt($attribute, $value, $parameters)
@@ -1135,7 +1125,7 @@ trait ValidatesAttributes
         $this->shouldBeNumeric($attribute, 'Lt');
 
         if (is_null($comparedToValue) && (is_numeric($value) && is_numeric($parameters[0]))) {
-            return BigNumber::of($this->getSize($attribute, $value))->isLessThan($this->trim($parameters[0]));
+            return $this->getSize($attribute, $value) < $parameters[0];
         }
 
         if (is_numeric($parameters[0])) {
@@ -1143,7 +1133,7 @@ trait ValidatesAttributes
         }
 
         if ($this->hasRule($attribute, $this->numericRules) && is_numeric($value) && is_numeric($comparedToValue)) {
-            return BigNumber::of($this->trim($value))->isLessThan($this->trim($comparedToValue));
+            return $value < $comparedToValue;
         }
 
         if (! $this->isSameType($value, $comparedToValue)) {
@@ -1155,10 +1145,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is greater than or equal another attribute.
+	 * 验证一个属性是否大于或等于另一个属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateGte($attribute, $value, $parameters)
@@ -1170,7 +1161,7 @@ trait ValidatesAttributes
         $this->shouldBeNumeric($attribute, 'Gte');
 
         if (is_null($comparedToValue) && (is_numeric($value) && is_numeric($parameters[0]))) {
-            return BigNumber::of($this->getSize($attribute, $value))->isGreaterThanOrEqualTo($this->trim($parameters[0]));
+            return $this->getSize($attribute, $value) >= $parameters[0];
         }
 
         if (is_numeric($parameters[0])) {
@@ -1178,7 +1169,7 @@ trait ValidatesAttributes
         }
 
         if ($this->hasRule($attribute, $this->numericRules) && is_numeric($value) && is_numeric($comparedToValue)) {
-            return BigNumber::of($this->trim($value))->isGreaterThanOrEqualTo($this->trim($comparedToValue));
+            return $value >= $comparedToValue;
         }
 
         if (! $this->isSameType($value, $comparedToValue)) {
@@ -1190,10 +1181,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is less than or equal another attribute.
+	 * 验证一个属性是否小于或等于另一个属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateLte($attribute, $value, $parameters)
@@ -1205,7 +1197,7 @@ trait ValidatesAttributes
         $this->shouldBeNumeric($attribute, 'Lte');
 
         if (is_null($comparedToValue) && (is_numeric($value) && is_numeric($parameters[0]))) {
-            return BigNumber::of($this->getSize($attribute, $value))->isLessThanOrEqualTo($this->trim($parameters[0]));
+            return $this->getSize($attribute, $value) <= $parameters[0];
         }
 
         if (is_numeric($parameters[0])) {
@@ -1213,7 +1205,7 @@ trait ValidatesAttributes
         }
 
         if ($this->hasRule($attribute, $this->numericRules) && is_numeric($value) && is_numeric($comparedToValue)) {
-            return BigNumber::of($this->trim($value))->isLessThanOrEqualTo($this->trim($comparedToValue));
+            return $value <= $comparedToValue;
         }
 
         if (! $this->isSameType($value, $comparedToValue)) {
@@ -1224,33 +1216,8 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate that an attribute is lowercase.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateLowercase($attribute, $value, $parameters)
-    {
-        return Str::lower($value) === $value;
-    }
-
-    /**
-     * Validate that an attribute is uppercase.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateUppercase($attribute, $value, $parameters)
-    {
-        return Str::upper($value) === $value;
-    }
-
-    /**
      * Validate the MIME type of a file is an image MIME type.
+	 * 验证文件的MIME类型是否为图像MIME类型
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1263,10 +1230,11 @@ trait ValidatesAttributes
 
     /**
      * Validate an attribute is contained within a list of values.
+	 * 验证属性是否包含在值列表中
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateIn($attribute, $value, $parameters)
@@ -1286,10 +1254,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that the values of an attribute are in another attribute.
+	 * 验证一个属性的值是否在另一个属性中
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateInArray($attribute, $value, $parameters)
@@ -1309,6 +1278,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is an integer.
+	 * 验证属性是否为整数
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1321,6 +1291,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid IP.
+	 * 验证属性是否为有效的IP
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1333,6 +1304,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid IPv4.
+	 * 验证属性是否为有效的IPv4
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1345,6 +1317,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid IPv6.
+	 * 验证属性是否为有效的IPv6
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1357,6 +1330,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid MAC address.
+	 * 验证属性是否为有效的MAC地址
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1369,6 +1343,7 @@ trait ValidatesAttributes
 
     /**
      * Validate the attribute is a valid JSON string.
+	 * 验证属性是否为有效的JSON字符串
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1391,10 +1366,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the size of an attribute is less than a maximum value.
+	 * 验证属性的大小是否小于最大值
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateMax($attribute, $value, $parameters)
@@ -1405,32 +1381,16 @@ trait ValidatesAttributes
             return false;
         }
 
-        return BigNumber::of($this->getSize($attribute, $value))->isLessThanOrEqualTo($this->trim($parameters[0]));
-    }
-
-    /**
-     * Validate that an attribute has a maximum number of digits.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMaxDigits($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'max');
-
-        $length = strlen((string) $value);
-
-        return ! preg_match('/[^0-9]/', $value) && $length <= $parameters[0];
+        return $this->getSize($attribute, $value) <= $parameters[0];
     }
 
     /**
      * Validate the guessed extension of a file upload is in a set of file extensions.
+	 * 在一组文件扩展名中验证文件上传的猜测扩展名
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateMimes($attribute, $value, $parameters)
@@ -1452,10 +1412,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the MIME type of a file upload attribute is in a set of MIME types.
+	 * 验证文件上传属性的MIME类型是否在一组MIME类型中
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateMimetypes($attribute, $value, $parameters)
@@ -1475,9 +1436,10 @@ trait ValidatesAttributes
 
     /**
      * Check if PHP uploads are explicitly allowed.
+	 * 检查是否明确允许PHP上传
      *
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     protected function shouldBlockPhpUpload($value, $parameters)
@@ -1487,7 +1449,7 @@ trait ValidatesAttributes
         }
 
         $phpExtensions = [
-            'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar',
+            'php', 'php3', 'php4', 'php5', 'phtml', 'phar',
         ];
 
         return ($value instanceof UploadedFile)
@@ -1497,135 +1459,27 @@ trait ValidatesAttributes
 
     /**
      * Validate the size of an attribute is greater than a minimum value.
+	 * 验证属性的大小是否大于最小值
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateMin($attribute, $value, $parameters)
     {
         $this->requireParameterCount(1, $parameters, 'min');
 
-        return BigNumber::of($this->getSize($attribute, $value))->isGreaterThanOrEqualTo($this->trim($parameters[0]));
-    }
-
-    /**
-     * Validate that an attribute has a minimum number of digits.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMinDigits($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'min');
-
-        $length = strlen((string) $value);
-
-        return ! preg_match('/[^0-9]/', $value) && $length >= $parameters[0];
-    }
-
-    /**
-     * Validate that an attribute is missing.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMissing($attribute, $value, $parameters)
-    {
-        return ! Arr::has($this->data, $attribute);
-    }
-
-    /**
-     * Validate that an attribute is missing when another attribute has a given value.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMissingIf($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(2, $parameters, 'missing_if');
-
-        [$values, $other] = $this->parseDependentRuleParameters($parameters);
-
-        if (in_array($other, $values, is_bool($other) || is_null($other))) {
-            return $this->validateMissing($attribute, $value, $parameters);
-        }
-
-        return true;
-    }
-
-    /**
-     * Validate that an attribute is missing unless another attribute has a given value.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMissingUnless($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(2, $parameters, 'missing_unless');
-
-        [$values, $other] = $this->parseDependentRuleParameters($parameters);
-
-        if (! in_array($other, $values, is_bool($other) || is_null($other))) {
-            return $this->validateMissing($attribute, $value, $parameters);
-        }
-
-        return true;
-    }
-
-    /**
-     * Validate that an attribute is missing when any given attribute is present.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMissingWith($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'missing_with');
-
-        if (Arr::hasAny($this->data, $parameters)) {
-            return $this->validateMissing($attribute, $value, $parameters);
-        }
-
-        return true;
-    }
-
-    /**
-     * Validate that an attribute is missing when all given attributes are present.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateMissingWithAll($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'missing_with');
-
-        if (Arr::has($this->data, $parameters)) {
-            return $this->validateMissing($attribute, $value, $parameters);
-        }
-
-        return true;
+        return $this->getSize($attribute, $value) >= $parameters[0];
     }
 
     /**
      * Validate the value of an attribute is a multiple of a given value.
+	 * 验证属性的值是给定值的倍数
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateMultipleOf($attribute, $value, $parameters)
@@ -1636,32 +1490,19 @@ trait ValidatesAttributes
             return false;
         }
 
-        try {
-            $numerator = BigDecimal::of($this->trim($value));
-            $denominator = BigDecimal::of($this->trim($parameters[0]));
-
-            if ($numerator->isZero() && $denominator->isZero()) {
-                return false;
-            }
-
-            if ($numerator->isZero()) {
-                return true;
-            }
-
-            if ($denominator->isZero()) {
-                return false;
-            }
-
-            return $numerator->remainder($denominator)->isZero();
-        } catch (BrickMathException $e) {
-            throw new MathException('An error occurred while handling the multiple_of input values.', previous: $e);
+        if ((float) $parameters[0] === 0.0) {
+            return false;
         }
+
+        return bcmod($value, $parameters[0], 16) === '0.0000000000000000';
     }
 
     /**
      * "Indicate" validation should pass if value is null.
+	 * 如果value为空，"指示"验证应该通过。
      *
      * Always returns true, just lets us put "nullable" in rules.
+	 * 总是返回true，只是让我们在规则中加入"nullable"。
      *
      * @return bool
      */
@@ -1672,10 +1513,11 @@ trait ValidatesAttributes
 
     /**
      * Validate an attribute is not contained within a list of values.
+	 * 验证属性不包含在值列表中
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateNotIn($attribute, $value, $parameters)
@@ -1685,6 +1527,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is numeric.
+	 * 验证属性是否为数字
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1696,7 +1539,22 @@ trait ValidatesAttributes
     }
 
     /**
+     * Validate that the password of the currently authenticated user matches the given value.
+	 * 验证当前经过身份验证的用户的密码是否与给定值匹配
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @param  array  $parameters
+     * @return bool
+     */
+    protected function validatePassword($attribute, $value, $parameters)
+    {
+        return $this->validateCurrentPassword($attribute, $value, $parameters);
+    }
+
+    /**
      * Validate that an attribute exists even if not filled.
+	 * 验证属性是否存在，即使属性没有被填充。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1709,10 +1567,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute passes a regular expression check.
+	 * 验证属性是否通过正则表达式检查
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateRegex($attribute, $value, $parameters)
@@ -1728,10 +1587,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute does not pass a regular expression check.
+	 * 验证属性没有通过正则表达式检查
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateNotRegex($attribute, $value, $parameters)
@@ -1747,6 +1607,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that a required attribute exists.
+	 * 验证所需的属性是否存在
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1758,7 +1619,7 @@ trait ValidatesAttributes
             return false;
         } elseif (is_string($value) && trim($value) === '') {
             return false;
-        } elseif (is_countable($value) && count($value) < 1) {
+        } elseif ((is_array($value) || $value instanceof Countable) && count($value) < 1) {
             return false;
         } elseif ($value instanceof File) {
             return (string) $value->getPath() !== '';
@@ -1769,6 +1630,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when another attribute has a given value.
+	 * 当另一个属性具有给定值时，验证该属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1793,38 +1655,22 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate that an attribute exists when another attribute was "accepted".
+     * Validate that an attribute does not exist.
+	 * 验证某个属性不存在
      *
      * @param  string  $attribute
      * @param  mixed  $value
      * @param  mixed  $parameters
      * @return bool
      */
-    public function validateRequiredIfAccepted($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'required_if_accepted');
-
-        if ($this->validateAccepted($parameters[0], $this->getValue($parameters[0]))) {
-            return $this->validateRequired($attribute, $value);
-        }
-
-        return true;
-    }
-
-    /**
-     * Validate that an attribute does not exist or is an empty string.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
-     */
     public function validateProhibited($attribute, $value)
     {
-        return ! $this->validateRequired($attribute, $value);
+        return false;
     }
 
     /**
      * Validate that an attribute does not exist when another attribute has a given value.
+	 * 当另一个属性具有给定值时，验证该属性不存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1846,6 +1692,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute does not exist unless another attribute has a given value.
+	 * 验证一个属性是否不存在，除非另一个属性具有给定的值。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1867,6 +1714,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that other attributes do not exist when this attribute exists.
+	 * 验证此属性存在时是否存在其他属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1875,19 +1723,12 @@ trait ValidatesAttributes
      */
     public function validateProhibits($attribute, $value, $parameters)
     {
-        if ($this->validateRequired($attribute, $value)) {
-            foreach ($parameters as $parameter) {
-                if ($this->validateRequired($parameter, Arr::get($this->data, $parameter))) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return ! Arr::hasAny($this->data, $parameters);
     }
 
     /**
      * Indicate that an attribute is excluded.
+	 * 指示排除某个属性
      *
      * @return bool
      */
@@ -1898,6 +1739,7 @@ trait ValidatesAttributes
 
     /**
      * Indicate that an attribute should be excluded when another attribute has a given value.
+	 * 指示当另一个属性具有给定值时应排除该属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1919,6 +1761,7 @@ trait ValidatesAttributes
 
     /**
      * Indicate that an attribute should be excluded when another attribute does not have a given value.
+	 * 指示当另一个属性没有给定值时应排除该属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1936,6 +1779,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when another attribute does not have a given value.
+	 * 当另一个属性没有给定值时，验证该属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1956,26 +1800,8 @@ trait ValidatesAttributes
     }
 
     /**
-     * Indicate that an attribute should be excluded when another attribute presents.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  mixed  $parameters
-     * @return bool
-     */
-    public function validateExcludeWith($attribute, $value, $parameters)
-    {
-        $this->requireParameterCount(1, $parameters, 'exclude_with');
-
-        if (! Arr::has($this->data, $parameters[0])) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * Indicate that an attribute should be excluded when another attribute is missing.
+	 * 指示在缺少另一个属性时应排除该属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -1995,8 +1821,9 @@ trait ValidatesAttributes
 
     /**
      * Prepare the values and the other value for validation.
+	 * 准备这些值和另一个值以进行验证
      *
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return array
      */
     public function parseDependentRuleParameters($parameters)
@@ -2018,6 +1845,7 @@ trait ValidatesAttributes
 
     /**
      * Check if parameter should be converted to boolean.
+	 * 检查parameter是否应该转换为布尔值
      *
      * @param  string  $parameter
      * @return bool
@@ -2029,6 +1857,7 @@ trait ValidatesAttributes
 
     /**
      * Convert the given values to boolean if they are string "true" / "false".
+	 * 如果给定的值是字符串"true"/"false"，则将其转换为布尔值。
      *
      * @param  array  $values
      * @return array
@@ -2048,6 +1877,7 @@ trait ValidatesAttributes
 
     /**
      * Convert the given values to null if they are string "null".
+	 * 如果给定的值是字符串"null"，则将其转换为null。
      *
      * @param  array  $values
      * @return array
@@ -2061,6 +1891,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when any other attribute exists.
+	 * 当任何其他属性存在时，验证一个属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2078,6 +1909,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when all other attributes exist.
+	 * 当所有其他属性都存在时，验证一个属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2095,6 +1927,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when another attribute does not.
+	 * 当另一个属性不存在时，验证一个属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2112,6 +1945,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute exists when all other attributes do not.
+	 * 当所有其他属性都不存在时，验证某个属性是否存在。
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2129,6 +1963,7 @@ trait ValidatesAttributes
 
     /**
      * Determine if any of the given attributes fail the required test.
+	 * 确定是否有任何给定属性未能通过所需的测试
      *
      * @param  array  $attributes
      * @return bool
@@ -2146,6 +1981,7 @@ trait ValidatesAttributes
 
     /**
      * Determine if all of the given attributes fail the required test.
+	 * 确定是否所有给定的属性都不能通过所需的测试
      *
      * @param  array  $attributes
      * @return bool
@@ -2163,10 +1999,11 @@ trait ValidatesAttributes
 
     /**
      * Validate that two attributes match.
+	 * 验证两个属性是否匹配
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateSame($attribute, $value, $parameters)
@@ -2180,23 +2017,26 @@ trait ValidatesAttributes
 
     /**
      * Validate the size of an attribute.
+	 * 验证属性的大小
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateSize($attribute, $value, $parameters)
     {
         $this->requireParameterCount(1, $parameters, 'size');
 
-        return BigNumber::of($this->getSize($attribute, $value))->isEqualTo($this->trim($parameters[0]));
+        return $this->getSize($attribute, $value) == $parameters[0];
     }
 
     /**
      * "Validate" optional attributes.
+	 * "验证"可选属性
      *
      * Always returns true, just lets us put sometimes in rules.
+	 * 总是返回true，只是让我们加入规则。
      *
      * @return bool
      */
@@ -2207,10 +2047,11 @@ trait ValidatesAttributes
 
     /**
      * Validate the attribute starts with a given substring.
+	 * 验证以给定子字符串开头的属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateStartsWith($attribute, $value, $parameters)
@@ -2219,24 +2060,12 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate the attribute does not start with a given substring.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateDoesntStartWith($attribute, $value, $parameters)
-    {
-        return ! Str::startsWith($value, $parameters);
-    }
-
-    /**
      * Validate the attribute ends with a given substring.
+	 * 验证以给定子字符串结尾的属性
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function validateEndsWith($attribute, $value, $parameters)
@@ -2245,20 +2074,8 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate the attribute does not end with a given substring.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @param  array<int, int|string>  $parameters
-     * @return bool
-     */
-    public function validateDoesntEndWith($attribute, $value, $parameters)
-    {
-        return ! Str::endsWith($value, $parameters);
-    }
-
-    /**
      * Validate that an attribute is a string.
+	 * 验证属性是否为字符串
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2271,6 +2088,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid timezone.
+	 * 验证属性是否为有效的时区
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2283,6 +2101,7 @@ trait ValidatesAttributes
 
     /**
      * Validate that an attribute is a valid URL.
+	 * 验证属性是否为有效的URL
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2296,6 +2115,7 @@ trait ValidatesAttributes
 
         /*
          * This pattern is derived from Symfony\Component\Validator\Constraints\UrlValidator (5.0.7).
+		 * 此模式源自Symfony\Component\Validator\Constraints\UrlValidator(5.0.7)。
          *
          * (c) Fabien Potencier <fabien@symfony.com> http://symfony.com
          */
@@ -2321,19 +2141,8 @@ trait ValidatesAttributes
     }
 
     /**
-     * Validate that an attribute is a valid ULID.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
-     */
-    public function validateUlid($attribute, $value)
-    {
-        return Str::isUlid($value);
-    }
-
-    /**
      * Validate that an attribute is a valid UUID.
+	 * 验证属性是否为有效的UUID
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -2346,10 +2155,11 @@ trait ValidatesAttributes
 
     /**
      * Get the size of an attribute.
+	 * 获取属性的大小
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return int|float|string
+     * @return mixed
      */
     protected function getSize($attribute, $value)
     {
@@ -2359,8 +2169,9 @@ trait ValidatesAttributes
         // return the proper size accordingly. If it is a number, then number itself
         // is the size. If it is a file, we take kilobytes, and for a string the
         // entire length of the string will be considered the attribute size.
+		// 这个方法将确定属性是数字、字符串。
         if (is_numeric($value) && $hasNumeric) {
-            return $this->trim($value);
+            return $value;
         } elseif (is_array($value)) {
             return count($value);
         } elseif ($value instanceof File) {
@@ -2372,6 +2183,7 @@ trait ValidatesAttributes
 
     /**
      * Check that the given value is a valid file instance.
+	 * 检查给定的值是否为有效的文件实例
      *
      * @param  mixed  $value
      * @return bool
@@ -2387,6 +2199,7 @@ trait ValidatesAttributes
 
     /**
      * Determine if a comparison passes between the given values.
+	 * 确定是否在给定值之间进行比较
      *
      * @param  mixed  $first
      * @param  mixed  $second
@@ -2397,20 +2210,27 @@ trait ValidatesAttributes
      */
     protected function compare($first, $second, $operator)
     {
-        return match ($operator) {
-            '<' => $first < $second,
-            '>' => $first > $second,
-            '<=' => $first <= $second,
-            '>=' => $first >= $second,
-            '=' => $first == $second,
-            default => throw new InvalidArgumentException,
-        };
+        switch ($operator) {
+            case '<':
+                return $first < $second;
+            case '>':
+                return $first > $second;
+            case '<=':
+                return $first <= $second;
+            case '>=':
+                return $first >= $second;
+            case '=':
+                return $first == $second;
+            default:
+                throw new InvalidArgumentException;
+        }
     }
 
     /**
      * Parse named parameters to $key => $value items.
+	 * 将命名参数解析为$key => $value项
      *
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @return array
      */
     public function parseNamedParameters($parameters)
@@ -2426,9 +2246,10 @@ trait ValidatesAttributes
 
     /**
      * Require a certain number of parameters to be present.
+	 * 要求提供一定数量的参数
      *
      * @param  int  $count
-     * @param  array<int, int|string>  $parameters
+     * @param  array  $parameters
      * @param  string  $rule
      * @return void
      *
@@ -2443,6 +2264,7 @@ trait ValidatesAttributes
 
     /**
      * Check if the parameters are of the same type.
+	 * 检查参数类型是否一致
      *
      * @param  mixed  $first
      * @param  mixed  $second
@@ -2455,6 +2277,7 @@ trait ValidatesAttributes
 
     /**
      * Adds the existing rule to the numericRules array if the attribute's value is numeric.
+	 * 如果属性的值为数字，则将现有规则添加到numericRules数组中。
      *
      * @param  string  $attribute
      * @param  string  $rule
@@ -2465,16 +2288,5 @@ trait ValidatesAttributes
         if (is_numeric($this->getValue($attribute))) {
             $this->numericRules[] = $rule;
         }
-    }
-
-    /**
-     * Trim the value if it is a string.
-     *
-     * @param  mixed  $value
-     * @return mixed
-     */
-    protected function trim($value)
-    {
-        return is_string($value) ? trim($value) : $value;
     }
 }

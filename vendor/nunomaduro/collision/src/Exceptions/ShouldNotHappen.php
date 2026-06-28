@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，异常，不应该发生
+ */
 
 declare(strict_types=1);
 

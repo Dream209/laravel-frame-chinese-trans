@@ -7,16 +7,14 @@ namespace Illuminate\Http\Resources;
 
 use Exception;
 use Illuminate\Support\Traits\ForwardsCalls;
-use Illuminate\Support\Traits\Macroable;
 
 trait DelegatesToResource
 {
-    use ForwardsCalls, Macroable {
-        __call as macroCall;
-    }
+    use ForwardsCalls;
 
     /**
      * Get the value of the resource's route key.
+	 * 获取资源的路由键的值
      *
      * @return mixed
      */
@@ -27,6 +25,7 @@ trait DelegatesToResource
 
     /**
      * Get the route key for the resource.
+	 * 获取资源的路由键
      *
      * @return string
      */
@@ -37,6 +36,7 @@ trait DelegatesToResource
 
     /**
      * Retrieve the model for a bound value.
+	 * 检索绑定值的模型
      *
      * @param  mixed  $value
      * @param  string|null  $field
@@ -51,6 +51,7 @@ trait DelegatesToResource
 
     /**
      * Retrieve the model for a bound value.
+	 * 检索绑定值的模型
      *
      * @param  string  $childType
      * @param  mixed  $value
@@ -66,51 +67,60 @@ trait DelegatesToResource
 
     /**
      * Determine if the given attribute exists.
+	 * 确定给定属性是否存在
      *
      * @param  mixed  $offset
      * @return bool
      */
-    public function offsetExists($offset): bool
+    #[\ReturnTypeWillChange]
+    public function offsetExists($offset)
     {
         return isset($this->resource[$offset]);
     }
 
     /**
      * Get the value for a given offset.
+	 * 获取给定偏移量的值
      *
      * @param  mixed  $offset
      * @return mixed
      */
-    public function offsetGet($offset): mixed
+    #[\ReturnTypeWillChange]
+    public function offsetGet($offset)
     {
         return $this->resource[$offset];
     }
 
     /**
      * Set the value for a given offset.
+	 * 设置给定偏移量的值
      *
      * @param  mixed  $offset
      * @param  mixed  $value
      * @return void
      */
-    public function offsetSet($offset, $value): void
+    #[\ReturnTypeWillChange]
+    public function offsetSet($offset, $value)
     {
         $this->resource[$offset] = $value;
     }
 
     /**
      * Unset the value for a given offset.
+	 * 取消给定偏移量的值
      *
      * @param  mixed  $offset
      * @return void
      */
-    public function offsetUnset($offset): void
+    #[\ReturnTypeWillChange]
+    public function offsetUnset($offset)
     {
         unset($this->resource[$offset]);
     }
 
     /**
      * Determine if an attribute exists on the resource.
+	 * 确定资源上是否存在属性
      *
      * @param  string  $key
      * @return bool
@@ -122,6 +132,7 @@ trait DelegatesToResource
 
     /**
      * Unset an attribute on the resource.
+	 * 取消对资源的属性设置
      *
      * @param  string  $key
      * @return void
@@ -133,6 +144,7 @@ trait DelegatesToResource
 
     /**
      * Dynamically get properties from the underlying resource.
+	 * 从底层资源动态获取属性
      *
      * @param  string  $key
      * @return mixed
@@ -144,6 +156,7 @@ trait DelegatesToResource
 
     /**
      * Dynamically pass method calls to the underlying resource.
+	 * 动态地将方法调用传递给底层资源
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -151,10 +164,6 @@ trait DelegatesToResource
      */
     public function __call($method, $parameters)
     {
-        if (static::hasMacro($method)) {
-            return $this->macroCall($method, $parameters);
-        }
-
         return $this->forwardCallTo($this->resource, $method, $parameters);
     }
 }

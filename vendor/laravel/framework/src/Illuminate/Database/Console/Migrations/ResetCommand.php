@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，数据库，控制台，监督指令
+ * Illuminate，数据库，控制台，迁移，migrate:reset 重置命令
  */
 
 namespace Illuminate\Database\Console\Migrations;
@@ -15,7 +15,7 @@ class ResetCommand extends BaseCommand
 
     /**
      * The console command name.
-	 * console命令名称
+	 * 控制台命令名称
      *
      * @var string
      */
@@ -23,7 +23,7 @@ class ResetCommand extends BaseCommand
 
     /**
      * The console command description.
-	 * console命令说明
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -53,7 +53,7 @@ class ResetCommand extends BaseCommand
 
     /**
      * Execute the console command.
-	 * 执行console命令
+	 * 执行控制台命令
      *
      * @return int
      */
@@ -67,9 +67,9 @@ class ResetCommand extends BaseCommand
             // First, we'll make sure that the migration table actually exists before we
             // start trying to rollback and re-run all of the migrations. If it's not
             // present we'll just bail out with an info message for the developers.
-			// 首先，我们要确保迁移表在我们开始尝试回滚之前确实存在。
+			// 首先，我们要确保迁移表确实存在，在开始尝试回滚并重新运行所有迁移之前。
             if (! $this->migrator->repositoryExists()) {
-                return $this->components->warn('Migration table not found.');
+                return $this->comment('Migration table not found.');
             }
 
             $this->migrator->setOutput($this->output)->reset(

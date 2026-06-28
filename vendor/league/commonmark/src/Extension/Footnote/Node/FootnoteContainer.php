@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，脚注，节点，脚注容器
+ */
 
 /*
  * This file is part of the league/commonmark package.

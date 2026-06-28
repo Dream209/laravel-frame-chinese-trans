@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，助手，表单元格
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -18,8 +21,8 @@ use Symfony\Component\Console\Exception\InvalidArgumentException;
  */
 class TableCell
 {
-    private string $value;
-    private array $options = [
+    private $value;
+    private $options = [
         'rowspan' => 1,
         'colspan' => 1,
         'style' => null,
@@ -31,7 +34,7 @@ class TableCell
 
         // check option names
         if ($diff = array_diff(array_keys($options), array_keys($this->options))) {
-            throw new InvalidArgumentException(\sprintf('The TableCell does not support the following options: \'%s\'.', implode('\', \'', $diff)));
+            throw new InvalidArgumentException(sprintf('The TableCell does not support the following options: \'%s\'.', implode('\', \'', $diff)));
         }
 
         if (isset($options['style']) && !$options['style'] instanceof TableCellStyle) {
@@ -43,24 +46,33 @@ class TableCell
 
     /**
      * Returns the cell value.
+	 * 返回单元格值
+     *
+     * @return string
      */
-    public function __toString(): string
+    public function __toString()
     {
         return $this->value;
     }
 
     /**
      * Gets number of colspan.
+	 * 获得colspan的数量
+     *
+     * @return int
      */
-    public function getColspan(): int
+    public function getColspan()
     {
         return (int) $this->options['colspan'];
     }
 
     /**
      * Gets number of rowspan.
+	 * 得到行张数
+     *
+     * @return int
      */
-    public function getRowspan(): int
+    public function getRowspan()
     {
         return (int) $this->options['rowspan'];
     }

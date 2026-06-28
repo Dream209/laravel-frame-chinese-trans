@@ -13,7 +13,7 @@ return [
     | This option controls the default hash driver that will be used to hash
     | passwords for your application. By default, the bcrypt algorithm is
     | used; however, you remain free to modify this option if you wish.
-	| 这个选项控制应用将被使用哈希密码的默认哈希驱动。
+	| 这个选项控制默认的哈希驱动程序
     |
     | Supported: "bcrypt", "argon", "argon2id"
     |
@@ -23,12 +23,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Bcrypt Options	Bcrypt算法选项
+    | Bcrypt Options 	Bcrypt算法选项
     |--------------------------------------------------------------------------
     |
     | Here you may specify the configuration options that should be used when
     | passwords are hashed using the Bcrypt algorithm. This will allow you
     | to control the amount of time it takes to hash the given password.
+	| 在这里，您可以指定在以下情况应该使用的配置选项密码使用Bcrypt算法散列。
     |
     */
 
@@ -38,12 +39,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Argon Options		Argon算法选项
+    | Argon Options 	Argon算法选项
     |--------------------------------------------------------------------------
     |
     | Here you may specify the configuration options that should be used when
     | passwords are hashed using the Argon algorithm. These will allow you
     | to control the amount of time it takes to hash the given password.
+	| 在这里，您可以指定在以下情况应该使用的配置选项密码使用Argon算法散列。
     |
     */
 

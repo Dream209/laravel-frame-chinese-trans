@@ -1,34 +1,26 @@
 <?php
+/**
+ * Illuminate，基础，控制台，route:clear 路由清除命令
+ */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'route:clear')]
 class RouteClearCommand extends Command
 {
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'route:clear';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'route:clear';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -36,6 +28,7 @@ class RouteClearCommand extends Command
 
     /**
      * The filesystem instance.
+	 * 文件系统实例
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
@@ -43,6 +36,7 @@ class RouteClearCommand extends Command
 
     /**
      * Create a new route clear command instance.
+	 * 创建新的路由清除命令实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @return void
@@ -56,6 +50,7 @@ class RouteClearCommand extends Command
 
     /**
      * Execute the console command.
+	 * 执行控制台命令
      *
      * @return void
      */
@@ -63,6 +58,6 @@ class RouteClearCommand extends Command
     {
         $this->files->delete($this->laravel->getCachedRoutesPath());
 
-        $this->components->info('Route cache cleared successfully.');
+        $this->info('Route cache cleared!');
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Finder，迭代器，大小范围过滤器迭代器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +18,7 @@ use Symfony\Component\Finder\Comparator\NumberComparator;
 
 /**
  * SizeRangeFilterIterator filters out files that are not in the given size range.
+ * SizeRangeFilterIterator过滤掉不在给定大小范围内的文件。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  *
@@ -22,7 +26,7 @@ use Symfony\Component\Finder\Comparator\NumberComparator;
  */
 class SizeRangeFilterIterator extends \FilterIterator
 {
-    private array $comparators = [];
+    private $comparators = [];
 
     /**
      * @param \Iterator<string, \SplFileInfo> $iterator
@@ -37,8 +41,12 @@ class SizeRangeFilterIterator extends \FilterIterator
 
     /**
      * Filters the iterator values.
+	 * 过滤迭代器值
+     *
+     * @return bool
      */
-    public function accept(): bool
+    #[\ReturnTypeWillChange]
+    public function accept()
     {
         $fileinfo = $this->current();
         if (!$fileinfo->isFile()) {

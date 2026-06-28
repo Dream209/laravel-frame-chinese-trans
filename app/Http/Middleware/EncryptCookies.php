@@ -1,6 +1,6 @@
 <?php
 /**
- * App, Http, 中间件, 加密Cookie
+ * app，Http，中间件，加密Cookie
  */
 
 namespace App\Http\Middleware;

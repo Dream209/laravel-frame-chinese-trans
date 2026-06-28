@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，VarDumper，转储，Cli 转储
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -11,19 +14,18 @@
 
 namespace Symfony\Component\VarDumper\Dumper;
 
-use Symfony\Component\ErrorHandler\ErrorRenderer\FileLinkFormatter;
 use Symfony\Component\VarDumper\Cloner\Cursor;
 use Symfony\Component\VarDumper\Cloner\Stub;
 
 /**
  * CliDumper dumps variables for command line output.
+ * 命令行输出的变量转储变量。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  */
 class CliDumper extends AbstractDumper
 {
     public static $defaultColors;
-    /** @var callable|resource|string|null */
     public static $defaultOutput = 'php://stdout';
 
     protected $colors;
@@ -53,17 +55,19 @@ class CliDumper extends AbstractDumper
         "\r" => '\r',
         "\033" => '\e',
     ];
-    protected static $unicodeCharsRx = "/[\u{00A0}\u{00AD}\u{034F}\u{061C}\u{115F}\u{1160}\u{17B4}\u{17B5}\u{180E}\u{2000}-\u{200F}\u{202F}\u{205F}\u{2060}-\u{2064}\u{206A}-\u{206F}\u{3000}\u{2800}\u{3164}\u{FEFF}\u{FFA0}\u{1D159}\u{1D173}-\u{1D17A}]/u";
 
     protected $collapseNextHash = false;
     protected $expandNextHash = false;
 
-    private array $displayOptions = [
+    private $displayOptions = [
         'fileLinkFormat' => null,
     ];
 
-    private bool $handlesHrefGracefully;
+    private $handlesHrefGracefully;
 
+    /**
+     * {@inheritdoc}
+     */
     public function __construct($output = null, ?string $charset = null, int $flags = 0)
     {
         parent::__construct($output, $charset, $flags);
@@ -83,13 +87,11 @@ class CliDumper extends AbstractDumper
             ]);
         }
 
-        $this->displayOptions['fileLinkFormat'] = class_exists(FileLinkFormatter::class) ? new FileLinkFormatter() : (\ini_get('xdebug.file_link_format') ?: get_cfg_var('xdebug.file_link_format') ?: 'file://%f#L%l');
+        $this->displayOptions['fileLinkFormat'] = \ini_get('xdebug.file_link_format') ?: get_cfg_var('xdebug.file_link_format') ?: 'file://%f#L%l';
     }
 
     /**
      * Enables/disables colored output.
-     *
-     * @return void
      */
     public function setColors(bool $colors)
     {
@@ -98,8 +100,7 @@ class CliDumper extends AbstractDumper
 
     /**
      * Sets the maximum number of characters per line for dumped strings.
-     *
-     * @return void
+	 * 为丢弃的字符串设置每个行的最大字符数
      */
     public function setMaxStringWidth(int $maxStringWidth)
     {
@@ -110,8 +111,6 @@ class CliDumper extends AbstractDumper
      * Configures styles.
      *
      * @param array $styles A map of style names to style definitions
-     *
-     * @return void
      */
     public function setStyles(array $styles)
     {
@@ -122,8 +121,6 @@ class CliDumper extends AbstractDumper
      * Configures display options.
      *
      * @param array $displayOptions A map of display options to customize the behavior
-     *
-     * @return void
      */
     public function setDisplayOptions(array $displayOptions)
     {
@@ -131,9 +128,9 @@ class CliDumper extends AbstractDumper
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
-    public function dumpScalar(Cursor $cursor, string $type, string|int|float|bool|null $value)
+    public function dumpScalar(Cursor $cursor, string $type, $value)
     {
         $this->dumpKey($cursor);
         $this->collapseNextHash = $this->expandNextHash = false;
@@ -144,11 +141,6 @@ class CliDumper extends AbstractDumper
         switch ($type) {
             case 'default':
                 $style = 'default';
-                break;
-
-            case 'label':
-                $this->styles += ['label' => $this->styles['default']];
-                $style = 'label';
                 break;
 
             case 'integer':
@@ -167,12 +159,17 @@ class CliDumper extends AbstractDumper
                     $style = 'float';
                 }
 
-                $value = match (true) {
-                    \INF === $value => 'INF',
-                    -\INF === $value => '-INF',
-                    is_nan($value) => 'NAN',
-                    default => !str_contains($value = (string) $value, $this->decimalPoint) ? $value .= $this->decimalPoint.'0' : $value,
-                };
+                switch (true) {
+                    case \INF === $value:  $value = 'INF'; break;
+                    case -\INF === $value: $value = '-INF'; break;
+                    case is_nan($value):  $value = 'NAN'; break;
+                    default:
+                        $value = (string) $value;
+                        if (!str_contains($value, $this->decimalPoint)) {
+                            $value .= $this->decimalPoint.'0';
+                        }
+                        break;
+                }
                 break;
 
             case 'NULL':
@@ -195,7 +192,7 @@ class CliDumper extends AbstractDumper
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function dumpString(Cursor $cursor, string $str, bool $bin, int $cut)
     {
@@ -217,7 +214,7 @@ class CliDumper extends AbstractDumper
                 'length' => 0 <= $cut ? mb_strlen($str, 'UTF-8') + $cut : 0,
                 'binary' => $bin,
             ];
-            $str = $bin && str_contains($str, "\0") ? [$str] : explode("\n", $str);
+            $str = $bin && false !== strpos($str, "\0") ? [$str] : explode("\n", $str);
             if (isset($str[1]) && !isset($str[2]) && !isset($str[1][0])) {
                 unset($str[1]);
                 $str[0] .= "\n";
@@ -287,11 +284,13 @@ class CliDumper extends AbstractDumper
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
-    public function enterHash(Cursor $cursor, int $type, string|int|null $class, bool $hasChild)
+    public function enterHash(Cursor $cursor, int $type, $class, bool $hasChild)
     {
-        $this->colors ??= $this->supportsColors();
+        if (null === $this->colors) {
+            $this->colors = $this->supportsColors();
+        }
 
         $this->dumpKey($cursor);
         $this->expandNextHash = false;
@@ -327,9 +326,9 @@ class CliDumper extends AbstractDumper
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
-    public function leaveHash(Cursor $cursor, int $type, string|int|null $class, bool $hasChild, int $cut)
+    public function leaveHash(Cursor $cursor, int $type, $class, bool $hasChild, int $cut)
     {
         if (empty($cursor->attr['cut_hash'])) {
             $this->dumpEllipsis($cursor, $hasChild, $cut);
@@ -344,8 +343,6 @@ class CliDumper extends AbstractDumper
      *
      * @param bool $hasChild When the dump of the hash has child item
      * @param int  $cut      The number of items the hash has been cut by
-     *
-     * @return void
      */
     protected function dumpEllipsis(Cursor $cursor, bool $hasChild, int $cut)
     {
@@ -362,8 +359,6 @@ class CliDumper extends AbstractDumper
 
     /**
      * Dumps a key in a hash structure.
-     *
-     * @return void
      */
     protected function dumpKey(Cursor $cursor)
     {
@@ -450,14 +445,20 @@ class CliDumper extends AbstractDumper
      * @param string $style The type of style being applied
      * @param string $value The value being styled
      * @param array  $attr  Optional context information
+     *
+     * @return string
      */
-    protected function style(string $style, string $value, array $attr = []): string
+    protected function style(string $style, string $value, array $attr = [])
     {
-        $this->colors ??= $this->supportsColors();
+        if (null === $this->colors) {
+            $this->colors = $this->supportsColors();
+        }
 
-        $this->handlesHrefGracefully ??= 'JetBrains-JediTerm' !== getenv('TERMINAL_EMULATOR')
-            && (!getenv('KONSOLE_VERSION') || (int) getenv('KONSOLE_VERSION') > 201100)
-            && !isset($_SERVER['IDEA_INITIAL_DIRECTORY']);
+        if (null === $this->handlesHrefGracefully) {
+            $this->handlesHrefGracefully = 'JetBrains-JediTerm' !== getenv('TERMINAL_EMULATOR')
+                && (!getenv('KONSOLE_VERSION') || (int) getenv('KONSOLE_VERSION') > 201100)
+                && !isset($_SERVER['IDEA_INITIAL_DIRECTORY']);
+        }
 
         if (isset($attr['ellipsis'], $attr['ellipsis-type'])) {
             $prefix = substr($value, 0, -$attr['ellipsis']);
@@ -483,21 +484,13 @@ class CliDumper extends AbstractDumper
             $s = $startCchr;
             $c = $c[$i = 0];
             do {
-                $s .= $map[$c[$i]] ?? \sprintf('\x%02X', \ord($c[$i]));
+                $s .= $map[$c[$i]] ?? sprintf('\x%02X', \ord($c[$i]));
             } while (isset($c[++$i]));
 
             return $s.$endCchr;
         }, $value, -1, $cchrCount);
 
-        if (!($attr['binary'] ?? false)) {
-            $value = preg_replace_callback(static::$unicodeCharsRx, function ($c) use (&$cchrCount, $startCchr, $endCchr) {
-                ++$cchrCount;
-
-                return $startCchr.'\u{'.strtoupper(dechex(mb_ord($c[0]))).'}'.$endCchr;
-            }, $value);
-        }
-
-        if ($this->colors && '' !== $value) {
+        if ($this->colors) {
             if ($cchrCount && "\033" === $value[0]) {
                 $value = substr($value, \strlen($startCchr));
             } else {
@@ -520,26 +513,24 @@ class CliDumper extends AbstractDumper
                 }
             }
             if (isset($attr['href'])) {
-                if ('label' === $style) {
-                    $value .= '^';
-                }
                 $value = "\033]8;;{$attr['href']}\033\\{$value}\033]8;;\033\\";
             }
-        }
-
-        if ('label' === $style && '' !== $value) {
-            $value .= ' ';
+        } elseif ($attr['if_links'] ?? false) {
+            return '';
         }
 
         return $value;
     }
 
-    protected function supportsColors(): bool
+    /**
+     * @return bool
+     */
+    protected function supportsColors()
     {
         if ($this->outputStream !== static::$defaultOutput) {
             return $this->hasColorSupport($this->outputStream);
         }
-        if (isset(static::$defaultColors)) {
+        if (null !== static::$defaultColors) {
             return static::$defaultColors;
         }
         if (isset($_SERVER['argv'][1])) {
@@ -574,7 +565,7 @@ class CliDumper extends AbstractDumper
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     protected function dumpLine(int $depth, bool $endOfValue = false)
     {
@@ -583,14 +574,11 @@ class CliDumper extends AbstractDumper
         }
 
         if ($this->colors) {
-            $this->line = \sprintf("\033[%sm%s\033[m", $this->styles['default'], $this->line);
+            $this->line = sprintf("\033[%sm%s\033[m", $this->styles['default'], $this->line);
         }
         parent::dumpLine($depth);
     }
 
-    /**
-     * @return void
-     */
     protected function endValue(Cursor $cursor)
     {
         if (-1 === $cursor->hashType) {
@@ -610,11 +598,14 @@ class CliDumper extends AbstractDumper
 
     /**
      * Returns true if the stream supports colorization.
+	 * 如果流支持着色,返回true。
      *
      * Reference: Composer\XdebugHandler\Process::supportsColor
      * https://github.com/composer/xdebug-handler
+     *
+     * @param mixed $stream A CLI output stream
      */
-    private function hasColorSupport(mixed $stream): bool
+    private function hasColorSupport($stream): bool
     {
         if (!\is_resource($stream) || 'stream' !== get_resource_type($stream)) {
             return false;
@@ -653,6 +644,7 @@ class CliDumper extends AbstractDumper
 
     /**
      * Returns true if the Windows terminal supports true color.
+	 * 如果Windows终端支持真实的颜色,返回true。
      *
      * Note that this does not check an output stream, but relies on environment
      * variables from known implementations, or a PHP and Windows version that
@@ -666,7 +658,7 @@ class CliDumper extends AbstractDumper
             || 'Hyper' === getenv('TERM_PROGRAM');
 
         if (!$result) {
-            $version = \sprintf(
+            $version = sprintf(
                 '%s.%s.%s',
                 PHP_WINDOWS_VERSION_MAJOR,
                 PHP_WINDOWS_VERSION_MINOR,
@@ -678,7 +670,7 @@ class CliDumper extends AbstractDumper
         return $result;
     }
 
-    private function getSourceLink(string $file, int $line): string|false
+    private function getSourceLink(string $file, int $line)
     {
         if ($fmt = $this->displayOptions['fileLinkFormat']) {
             return \is_string($fmt) ? strtr($fmt, ['%f' => $file, '%l' => $line]) : ($fmt->format($file, $line) ?: 'file://'.$file.'#L'.$line);

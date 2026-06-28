@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，响应头包
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,6 +16,7 @@ namespace Symfony\Component\HttpFoundation;
 
 /**
  * ResponseHeaderBag is a container for Response HTTP headers.
+ * ResponseHeaderBag是HTTP响应头的容器
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -44,8 +48,11 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Returns the headers, with original capitalizations.
+	 * 返回带有原始大写字母的标头
+     *
+     * @return array
      */
-    public function allPreserveCase(): array
+    public function allPreserveCase()
     {
         $headers = [];
         foreach ($this->all() as $name => $value) {
@@ -55,9 +62,6 @@ class ResponseHeaderBag extends HeaderBag
         return $headers;
     }
 
-    /**
-     * @return array
-     */
     public function allPreserveCaseWithoutCookies()
     {
         $headers = $this->allPreserveCase();
@@ -69,7 +73,7 @@ class ResponseHeaderBag extends HeaderBag
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function replace(array $headers = [])
     {
@@ -86,7 +90,10 @@ class ResponseHeaderBag extends HeaderBag
         }
     }
 
-    public function all(?string $key = null): array
+    /**
+     * {@inheritdoc}
+     */
+    public function all(?string $key = null)
     {
         $headers = parent::all();
 
@@ -104,9 +111,9 @@ class ResponseHeaderBag extends HeaderBag
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
-    public function set(string $key, string|array|null $values, bool $replace = true)
+    public function set(string $key, $values, bool $replace = true)
     {
         $uniqueKey = strtr($key, self::UPPER, self::LOWER);
 
@@ -135,7 +142,7 @@ class ResponseHeaderBag extends HeaderBag
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function remove(string $key)
     {
@@ -159,19 +166,22 @@ class ResponseHeaderBag extends HeaderBag
         }
     }
 
-    public function hasCacheControlDirective(string $key): bool
+    /**
+     * {@inheritdoc}
+     */
+    public function hasCacheControlDirective(string $key)
     {
         return \array_key_exists($key, $this->computedCacheControl);
     }
 
-    public function getCacheControlDirective(string $key): bool|string|null
+    /**
+     * {@inheritdoc}
+     */
+    public function getCacheControlDirective(string $key)
     {
         return $this->computedCacheControl[$key] ?? null;
     }
 
-    /**
-     * @return void
-     */
     public function setCookie(Cookie $cookie)
     {
         $this->cookies[$cookie->getDomain()][$cookie->getPath()][$cookie->getName()] = $cookie;
@@ -180,12 +190,13 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Removes a cookie from the array, but does not unset it in the browser.
-     *
-     * @return void
+	 * 从数组中删除cookie，但不会在浏览器中取消对它的设置。
      */
     public function removeCookie(string $name, ?string $path = '/', ?string $domain = null)
     {
-        $path ??= '/';
+        if (null === $path) {
+            $path = '/';
+        }
 
         unset($this->cookies[$domain][$path][$name]);
 
@@ -204,15 +215,16 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Returns an array with all cookies.
+	 * 返回一个包含所有cookie的数组
      *
      * @return Cookie[]
      *
      * @throws \InvalidArgumentException When the $format is invalid
      */
-    public function getCookies(string $format = self::COOKIES_FLAT): array
+    public function getCookies(string $format = self::COOKIES_FLAT)
     {
         if (!\in_array($format, [self::COOKIES_FLAT, self::COOKIES_ARRAY])) {
-            throw new \InvalidArgumentException(\sprintf('Format "%s" invalid (%s).', $format, implode(', ', [self::COOKIES_FLAT, self::COOKIES_ARRAY])));
+            throw new \InvalidArgumentException(sprintf('Format "%s" invalid (%s).', $format, implode(', ', [self::COOKIES_FLAT, self::COOKIES_ARRAY])));
         }
 
         if (self::COOKIES_ARRAY === $format) {
@@ -233,22 +245,15 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Clears a cookie in the browser.
-     *
-     * @param bool $partitioned
-     *
-     * @return void
+	 * 清除浏览器中的cookie
      */
-    public function clearCookie(string $name, ?string $path = '/', ?string $domain = null, bool $secure = false, bool $httpOnly = true, ?string $sameSite = null /* , bool $partitioned = false */)
+    public function clearCookie(string $name, ?string $path = '/', ?string $domain = null, bool $secure = false, bool $httpOnly = true, ?string $sameSite = null)
     {
-        $partitioned = 6 < \func_num_args() ? func_get_arg(6) : false;
-
-        $this->setCookie(new Cookie($name, null, 1, $path, $domain, $secure, $httpOnly, false, $sameSite, $partitioned));
+        $this->setCookie(new Cookie($name, null, 1, $path, $domain, $secure, $httpOnly, false, $sameSite));
     }
 
     /**
      * @see HeaderUtils::makeDisposition()
-     *
-     * @return string
      */
     public function makeDisposition(string $disposition, string $filename, string $filenameFallback = '')
     {
@@ -257,11 +262,14 @@ class ResponseHeaderBag extends HeaderBag
 
     /**
      * Returns the calculated value of the cache-control header.
+	 * 返回缓存控制标头的计算值
      *
      * This considers several other headers and calculates or modifies the
      * cache-control header to a sensible, conservative value.
+     *
+     * @return string
      */
-    protected function computeCacheControlValue(): string
+    protected function computeCacheControlValue()
     {
         if (!$this->cacheControl) {
             if ($this->has('Last-Modified') || $this->has('Expires')) {

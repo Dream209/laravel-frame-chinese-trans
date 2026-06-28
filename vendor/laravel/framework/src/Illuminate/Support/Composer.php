@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 支持, Composer
+ * Illuminate，支持，作曲家
  */
 
 namespace Illuminate\Support;
@@ -21,6 +21,7 @@ class Composer
 
     /**
      * The working path to regenerate from.
+	 * 要重新生成的工作路径
      *
      * @var string|null
      */
@@ -28,6 +29,7 @@ class Composer
 
     /**
      * Create a new Composer manager instance.
+	 * 创建新的Composer管理器实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  string|null  $workingPath
@@ -41,6 +43,7 @@ class Composer
 
     /**
      * Regenerate the Composer autoloader files.
+	 * 重新生成Composer自动加载器文件
      *
      * @param  string|array  $extra
      * @return int
@@ -56,6 +59,7 @@ class Composer
 
     /**
      * Regenerate the optimized Composer autoloader files.
+	 * 重新生成优化的Composer自动加载器文件
      *
      * @return int
      */
@@ -66,10 +70,11 @@ class Composer
 
     /**
      * Get the composer command for the environment.
+	 * 获取环境的编写器命令
      *
      * @return array
      */
-    public function findComposer()
+    protected function findComposer()
     {
         if ($this->files->exists($this->workingPath.'/composer.phar')) {
             return [$this->phpBinary(), 'composer.phar'];
@@ -80,6 +85,7 @@ class Composer
 
     /**
      * Get the PHP binary.
+	 * 得到PHP类
      *
      * @return string
      */
@@ -90,6 +96,7 @@ class Composer
 
     /**
      * Get a new Symfony process instance.
+	 * 得到一个新的Symfony流程实例
      *
      * @param  array  $command
      * @return \Symfony\Component\Process\Process
@@ -101,6 +108,7 @@ class Composer
 
     /**
      * Set the working path used by the class.
+	 * 设置类使用的工作路径
      *
      * @param  string  $path
      * @return $this
@@ -110,27 +118,5 @@ class Composer
         $this->workingPath = realpath($path);
 
         return $this;
-    }
-
-    /**
-     * Get the version of Composer.
-     *
-     * @return string|null
-     */
-    public function getVersion()
-    {
-        $command = array_merge($this->findComposer(), ['-V', '--no-ansi']);
-
-        $process = $this->getProcess($command);
-
-        $process->run();
-
-        $output = $process->getOutput();
-
-        if (preg_match('/(\d+(\.\d+){2})/', $output, $version)) {
-            return $version[1];
-        }
-
-        return explode(' ', $output)[2] ?? null;
     }
 }

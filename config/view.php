@@ -14,7 +14,6 @@ return [
     | an array of paths that should be checked for your views. Of course
     | the usual Laravel view path has already been registered for you.
 	| 大多数模板系统从磁盘加载模板。
-	| 在这里您可以指定应该被视图检查的路径数组。
     |
     */
 
@@ -24,12 +23,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Compiled View Path	编译视图路径
+    | Compiled View Path 	编译视图路径
     |--------------------------------------------------------------------------
     |
     | This option determines where all the compiled Blade templates will be
     | stored for your application. Typically, this is within the storage
     | directory. However, as usual, you are free to change this value.
+	| 此选项决定了应用程序中所有编译的Blade模板的存储位置。
     |
     */
 

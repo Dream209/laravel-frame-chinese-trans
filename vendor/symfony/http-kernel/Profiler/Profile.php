@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，分析器，分析器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,39 +18,40 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollectorInterface;
 
 /**
  * Profile.
+ * 分析器
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class Profile
 {
-    private string $token;
+    private $token;
 
     /**
      * @var DataCollectorInterface[]
      */
-    private array $collectors = [];
+    private $collectors = [];
 
-    private ?string $ip = null;
-    private ?string $method = null;
-    private ?string $url = null;
-    private ?int $time = null;
-    private ?int $statusCode = null;
-    private ?self $parent = null;
-    private ?string $virtualType = null;
+    private $ip;
+    private $method;
+    private $url;
+    private $time;
+    private $statusCode;
+
+    /**
+     * @var Profile
+     */
+    private $parent;
 
     /**
      * @var Profile[]
      */
-    private array $children = [];
+    private $children = [];
 
     public function __construct(string $token)
     {
         $this->token = $token;
     }
 
-    /**
-     * @return void
-     */
     public function setToken(string $token)
     {
         $this->token = $token;
@@ -55,16 +59,18 @@ class Profile
 
     /**
      * Gets the token.
+	 * 获取令牌
+     *
+     * @return string
      */
-    public function getToken(): string
+    public function getToken()
     {
         return $this->token;
     }
 
     /**
      * Sets the parent token.
-     *
-     * @return void
+	 * 设置父令牌
      */
     public function setParent(self $parent)
     {
@@ -73,31 +79,37 @@ class Profile
 
     /**
      * Returns the parent profile.
+	 * 返回父文件
+     *
+     * @return self|null
      */
-    public function getParent(): ?self
+    public function getParent()
     {
         return $this->parent;
     }
 
     /**
      * Returns the parent token.
+	 * 返回父令牌
+     *
+     * @return string|null
      */
-    public function getParentToken(): ?string
+    public function getParentToken()
     {
-        return $this->parent?->getToken();
+        return $this->parent ? $this->parent->getToken() : null;
     }
 
     /**
      * Returns the IP.
+	 * 返回IP
+     *
+     * @return string|null
      */
-    public function getIp(): ?string
+    public function getIp()
     {
         return $this->ip;
     }
 
-    /**
-     * @return void
-     */
     public function setIp(?string $ip)
     {
         $this->ip = $ip;
@@ -105,15 +117,15 @@ class Profile
 
     /**
      * Returns the request method.
+	 * 返回请求方法
+     *
+     * @return string|null
      */
-    public function getMethod(): ?string
+    public function getMethod()
     {
         return $this->method;
     }
 
-    /**
-     * @return void
-     */
     public function setMethod(string $method)
     {
         $this->method = $method;
@@ -121,78 +133,62 @@ class Profile
 
     /**
      * Returns the URL.
+	 * 返回URL
+     *
+     * @return string|null
      */
-    public function getUrl(): ?string
+    public function getUrl()
     {
         return $this->url;
     }
 
-    /**
-     * @return void
-     */
     public function setUrl(?string $url)
     {
         $this->url = $url;
     }
 
-    public function getTime(): int
+    /**
+     * @return int
+     */
+    public function getTime()
     {
         return $this->time ?? 0;
     }
 
-    /**
-     * @return void
-     */
     public function setTime(int $time)
     {
         $this->time = $time;
     }
 
-    /**
-     * @return void
-     */
     public function setStatusCode(int $statusCode)
     {
         $this->statusCode = $statusCode;
     }
 
-    public function getStatusCode(): ?int
+    /**
+     * @return int|null
+     */
+    public function getStatusCode()
     {
         return $this->statusCode;
     }
 
     /**
-     * @internal
-     */
-    public function setVirtualType(?string $virtualType): void
-    {
-        $this->virtualType = $virtualType;
-    }
-
-    /**
-     * @internal
-     */
-    public function getVirtualType(): ?string
-    {
-        return $this->virtualType;
-    }
-
-    /**
      * Finds children profilers.
+	 * 查找子分析器
      *
      * @return self[]
      */
-    public function getChildren(): array
+    public function getChildren()
     {
         return $this->children;
     }
 
     /**
      * Sets children profiler.
+	 * 设置子分析器
      *
      * @param Profile[] $children
-     *
-     * @return void
      */
     public function setChildren(array $children)
     {
@@ -204,8 +200,7 @@ class Profile
 
     /**
      * Adds the child token.
-     *
-     * @return void
+	 * 添加子标记
      */
     public function addChild(self $child)
     {
@@ -226,13 +221,16 @@ class Profile
 
     /**
      * Gets a Collector by name.
+	 * 以名字获取集热器
+     *
+     * @return DataCollectorInterface
      *
      * @throws \InvalidArgumentException if the collector does not exist
      */
-    public function getCollector(string $name): DataCollectorInterface
+    public function getCollector(string $name)
     {
         if (!isset($this->collectors[$name])) {
-            throw new \InvalidArgumentException(\sprintf('Collector "%s" does not exist.', $name));
+            throw new \InvalidArgumentException(sprintf('Collector "%s" does not exist.', $name));
         }
 
         return $this->collectors[$name];
@@ -240,20 +238,20 @@ class Profile
 
     /**
      * Gets the Collectors associated with this profile.
+	 * 获取与此概要相关的收集器
      *
      * @return DataCollectorInterface[]
      */
-    public function getCollectors(): array
+    public function getCollectors()
     {
         return $this->collectors;
     }
 
     /**
      * Sets the Collectors associated with this profile.
+	 * 设置与此概要文件相关的收集器
      *
      * @param DataCollectorInterface[] $collectors
-     *
-     * @return void
      */
     public function setCollectors(array $collectors)
     {
@@ -265,21 +263,26 @@ class Profile
 
     /**
      * Adds a Collector.
-     *
-     * @return void
+	 * 添加一个收集器
      */
     public function addCollector(DataCollectorInterface $collector)
     {
         $this->collectors[$collector->getName()] = $collector;
     }
 
-    public function hasCollector(string $name): bool
+    /**
+     * @return bool
+     */
+    public function hasCollector(string $name)
     {
         return isset($this->collectors[$name]);
     }
 
-    public function __sleep(): array
+    /**
+     * @return array
+     */
+    public function __sleep()
     {
-        return ['token', 'parent', 'children', 'collectors', 'ip', 'method', 'url', 'time', 'statusCode', 'virtualType'];
+        return ['token', 'parent', 'children', 'collectors', 'ip', 'method', 'url', 'time', 'statusCode'];
     }
 }

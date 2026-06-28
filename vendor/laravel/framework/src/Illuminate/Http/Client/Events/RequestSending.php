@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，Http，客户端，事件，请求发送
+ */
 
 namespace Illuminate\Http\Client\Events;
 
@@ -8,6 +11,7 @@ class RequestSending
 {
     /**
      * The request instance.
+	 * 请求实例
      *
      * @var \Illuminate\Http\Client\Request
      */
@@ -15,6 +19,7 @@ class RequestSending
 
     /**
      * Create a new event instance.
+	 * 创建新的事件实例
      *
      * @param  \Illuminate\Http\Client\Request  $request
      * @return void

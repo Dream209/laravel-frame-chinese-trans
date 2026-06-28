@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，节点，块，紧块接口
+ */
 
 declare(strict_types=1);
 

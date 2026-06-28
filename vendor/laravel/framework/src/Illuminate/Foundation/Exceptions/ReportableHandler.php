@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，基础，异常，可报告的处理程序
+ */
 
 namespace Illuminate\Foundation\Exceptions;
 
@@ -11,6 +14,7 @@ class ReportableHandler
 
     /**
      * The underlying callback.
+	 * 底层回调
      *
      * @var callable
      */
@@ -18,6 +22,7 @@ class ReportableHandler
 
     /**
      * Indicates if reporting should stop after invoking this handler.
+	 * 指示在调用此处理程序后报告是否应停止
      *
      * @var bool
      */
@@ -25,6 +30,7 @@ class ReportableHandler
 
     /**
      * Create a new reportable handler instance.
+	 * 创建一个新的可报告处理程序实例
      *
      * @param  callable  $callback
      * @return void
@@ -36,6 +42,7 @@ class ReportableHandler
 
     /**
      * Invoke the handler.
+	 * 调用处理程序
      *
      * @param  \Throwable  $e
      * @return bool
@@ -53,6 +60,7 @@ class ReportableHandler
 
     /**
      * Determine if the callback handles the given exception.
+	 * 确定回调是否处理给定的异常
      *
      * @param  \Throwable  $e
      * @return bool
@@ -70,6 +78,7 @@ class ReportableHandler
 
     /**
      * Indicate that report handling should stop after invoking this callback.
+	 * 指示报表处理应在调用此回调后停止
      *
      * @return $this
      */

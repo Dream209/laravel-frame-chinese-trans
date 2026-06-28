@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，验证，规则，密码
+ */
 
 namespace Illuminate\Validation\Rules;
 
@@ -18,6 +21,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * The validator performing the validation.
+	 * 执行验证的验证器
      *
      * @var \Illuminate\Contracts\Validation\Validator
      */
@@ -25,6 +29,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * The data under validation.
+	 * 正在验证的数据
      *
      * @var array
      */
@@ -32,6 +37,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * The minimum size of the password.
+	 * 密码的最小大小
      *
      * @var int
      */
@@ -39,6 +45,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * If the password requires at least one uppercase and one lowercase letter.
+	 * 如果密码要求至少一个大写字母和一个小写字母
      *
      * @var bool
      */
@@ -46,6 +53,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * If the password requires at least one letter.
+	 * 如果密码至少需要一个字母
      *
      * @var bool
      */
@@ -53,6 +61,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * If the password requires at least one number.
+	 * 如果密码需要至少一个数字
      *
      * @var bool
      */
@@ -60,20 +69,23 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * If the password requires at least one symbol.
+	 * 如果密码需要至少一个符号
      *
      * @var bool
      */
     protected $symbols = false;
 
     /**
-     * If the password should not have been compromised in data leaks.
+     * If the password should has not been compromised in data leaks.
+	 * 如果密码在数据泄露中没有被泄露
      *
      * @var bool
      */
     protected $uncompromised = false;
 
     /**
-     * The number of times a password can appear in data leaks before being considered compromised.
+     * The number of times a password can appear in data leaks before being consider compromised.
+	 * 密码在数据泄露中出现的次数，然后才被认为被泄露。
      *
      * @var int
      */
@@ -81,6 +93,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Additional validation rules that should be merged into the default rules during validation.
+	 * 在验证期间应该合并到默认规则中的其他验证规则
      *
      * @var array
      */
@@ -88,6 +101,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * The failure messages, if any.
+	 * 失败消息（如果有）
      *
      * @var array
      */
@@ -95,6 +109,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * The callback that will generate the "default" version of the password rule.
+	 * 将生成密码规则的"默认"版本的回调
      *
      * @var string|array|callable|null
      */
@@ -102,6 +117,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Create a new rule instance.
+	 * 创建新的规则实例
      *
      * @param  int  $min
      * @return void
@@ -113,8 +129,10 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Set the default callback to be used for determining a password's default rules.
+	 * 将默认回调设置为用于确定密码的默认规则
      *
      * If no arguments are passed, the default password rule configuration will be returned.
+	 * 如果没有传递参数，将返回默认密码规则配置。
      *
      * @param  static|callable|null  $callback
      * @return static|null
@@ -134,6 +152,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Get the default configuration of the password rule.
+	 * 获取密码规则的默认配置
      *
      * @return static
      */
@@ -148,6 +167,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Get the default configuration of the password rule and mark the field as required.
+	 * 获取密码规则的默认配置，并根据需要标记该字段。
      *
      * @return array
      */
@@ -158,6 +178,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Get the default configuration of the password rule and mark the field as sometimes being required.
+	 * 获取密码规则的默认配置，并将该字段标记为有时是必需的。
      *
      * @return array
      */
@@ -168,6 +189,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Set the performing validator.
+	 * 设置执行验证器
      *
      * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return $this
@@ -181,6 +203,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Set the data under validation.
+	 * 设置正在验证的数据
      *
      * @param  array  $data
      * @return $this
@@ -194,6 +217,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Sets the minimum size of the password.
+	 * 设置密码的最小大小
      *
      * @param  int  $size
      * @return $this
@@ -205,6 +229,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Ensures the password has not been compromised in data leaks.
+	 * 确保密码在数据泄露中不被泄露
      *
      * @param  int  $threshold
      * @return $this
@@ -220,6 +245,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Makes the password require at least one uppercase and one lowercase letter.
+	 * 使密码至少需要一个大写字母和一个小写字母
      *
      * @return $this
      */
@@ -232,6 +258,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Makes the password require at least one letter.
+	 * 使密码至少需要一个字母
      *
      * @return $this
      */
@@ -244,6 +271,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Makes the password require at least one number.
+	 * 使密码至少需要一个数字
      *
      * @return $this
      */
@@ -256,6 +284,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Makes the password require at least one symbol.
+	 * 使密码至少需要一个符号
      *
      * @return $this
      */
@@ -268,6 +297,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Specify additional validation rules that should be merged with the default rules during validation.
+	 * 指定在验证期间应该与默认规则合并的其他验证规则
      *
      * @param  string|array  $rules
      * @return $this
@@ -281,6 +311,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Determine if the validation rule passes.
+	 * 确定验证规则是否通过
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -300,32 +331,22 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
                 return;
             }
 
+            $value = (string) $value;
+
             if ($this->mixedCase && ! preg_match('/(\p{Ll}+.*\p{Lu})|(\p{Lu}+.*\p{Ll})/u', $value)) {
-                $validator->errors()->add(
-                    $attribute,
-                    $this->getErrorMessage('validation.password.mixed')
-                );
+                $validator->errors()->add($attribute, 'The :attribute must contain at least one uppercase and one lowercase letter.');
             }
 
             if ($this->letters && ! preg_match('/\pL/u', $value)) {
-                $validator->errors()->add(
-                    $attribute,
-                    $this->getErrorMessage('validation.password.letters')
-                );
+                $validator->errors()->add($attribute, 'The :attribute must contain at least one letter.');
             }
 
             if ($this->symbols && ! preg_match('/\p{Z}|\p{S}|\p{P}/u', $value)) {
-                $validator->errors()->add(
-                    $attribute,
-                    $this->getErrorMessage('validation.password.symbols')
-                );
+                $validator->errors()->add($attribute, 'The :attribute must contain at least one symbol.');
             }
 
             if ($this->numbers && ! preg_match('/\pN/u', $value)) {
-                $validator->errors()->add(
-                    $attribute,
-                    $this->getErrorMessage('validation.password.numbers')
-                );
+                $validator->errors()->add($attribute, 'The :attribute must contain at least one number.');
             }
         });
 
@@ -337,7 +358,9 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
             'value' => $value,
             'threshold' => $this->compromisedThreshold,
         ])) {
-            return $this->fail($this->getErrorMessage('validation.password.uncompromised'));
+            return $this->fail(
+                'The given :attribute has appeared in a data leak. Please choose a different :attribute.'
+            );
         }
 
         return true;
@@ -345,6 +368,7 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
 
     /**
      * Get the validation error message.
+	 * 获取验证错误消息
      *
      * @return array
      */
@@ -354,30 +378,8 @@ class Password implements Rule, DataAwareRule, ValidatorAwareRule
     }
 
     /**
-     * Get the translated password error message.
-     *
-     * @param  string  $key
-     * @return string
-     */
-    protected function getErrorMessage($key)
-    {
-        if (($message = $this->validator->getTranslator()->get($key)) !== $key) {
-            return $message;
-        }
-
-        $messages = [
-            'validation.password.mixed' => 'The :attribute must contain at least one uppercase and one lowercase letter.',
-            'validation.password.letters' => 'The :attribute must contain at least one letter.',
-            'validation.password.symbols' => 'The :attribute must contain at least one symbol.',
-            'validation.password.numbers' => 'The :attribute must contain at least one number.',
-            'validation.password.uncompromised' => 'The given :attribute has appeared in a data leak. Please choose a different :attribute.',
-        ];
-
-        return $messages[$key];
-    }
-
-    /**
      * Adds the given failures, and return false.
+	 * 添加给定的失败，并返回false。
      *
      * @param  array|string  $messages
      * @return bool

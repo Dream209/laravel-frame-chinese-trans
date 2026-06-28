@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，完成，建议
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,25 +16,22 @@ namespace Symfony\Component\Console\Completion;
 
 /**
  * Represents a single suggested value.
+ * 表示单个建议值
  *
  * @author Wouter de Jong <wouter@wouterj.nl>
  */
-class Suggestion implements \Stringable
+class Suggestion
 {
-    public function __construct(
-        private readonly string $value,
-        private readonly string $description = '',
-    ) {
+    private $value;
+
+    public function __construct(string $value)
+    {
+        $this->value = $value;
     }
 
     public function getValue(): string
     {
         return $this->value;
-    }
-
-    public function getDescription(): string
-    {
-        return $this->description;
     }
 
     public function __toString(): string

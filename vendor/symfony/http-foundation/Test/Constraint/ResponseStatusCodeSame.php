@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，测试，约束，响应状态码相同
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,13 +19,16 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ResponseStatusCodeSame extends Constraint
 {
-    private int $statusCode;
+    private $statusCode;
 
     public function __construct(int $statusCode)
     {
         $this->statusCode = $statusCode;
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function toString(): string
     {
         return 'status code is '.$this->statusCode;
@@ -30,6 +36,8 @@ final class ResponseStatusCodeSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function matches($response): bool
     {
@@ -38,6 +46,8 @@ final class ResponseStatusCodeSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function failureDescription($response): string
     {
@@ -46,6 +56,8 @@ final class ResponseStatusCodeSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function additionalFailureDescription($response): string
     {

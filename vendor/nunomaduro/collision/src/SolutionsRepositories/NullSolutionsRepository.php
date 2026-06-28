@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，解决方案库，零解决库
+ */
 
 declare(strict_types=1);
 

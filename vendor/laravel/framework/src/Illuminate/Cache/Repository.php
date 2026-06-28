@@ -70,10 +70,10 @@ class Repository implements ArrayAccess, CacheContract
      * Determine if an item exists in the cache.
 	 * 确定缓存中是否存在项
      *
-     * @param  array|string  $key
+     * @param  string  $key
      * @return bool
      */
-    public function has($key): bool
+    public function has($key)
     {
         return ! is_null($this->get($key));
     }
@@ -94,13 +94,11 @@ class Repository implements ArrayAccess, CacheContract
      * Retrieve an item from the cache by key.
 	 * 按键从缓存中检索项
      *
-     * @template TCacheValue
-     *
-     * @param  array|string  $key
-     * @param  TCacheValue|(\Closure(): TCacheValue)  $default
-     * @return (TCacheValue is null ? mixed : TCacheValue)
+     * @param  string  $key
+     * @param  mixed  $default
+     * @return mixed
      */
-    public function get($key, $default = null): mixed
+    public function get($key, $default = null)
     {
         if (is_array($key)) {
             return $this->many($key);
@@ -111,7 +109,7 @@ class Repository implements ArrayAccess, CacheContract
         // If we could not find the cache value, we will fire the missed event and get
         // the default value for this cache value. This default could be a callback
         // so we will execute the value function which will resolve it if needed.
-		// 如果我们找不到缓存值，我们将触发错过的事件并获取。
+		// 如果我们找不到缓存值，我们将触发错过的事件并获取缓存值的默认值。
         if (is_null($value)) {
             $this->event(new CacheMissed($key));
 
@@ -148,7 +146,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return iterable
      */
-    public function getMultiple($keys, $default = null): iterable
+    public function getMultiple($keys, $default = null)
     {
         $defaults = [];
 
@@ -173,6 +171,7 @@ class Repository implements ArrayAccess, CacheContract
         // If we could not find the cache value, we will fire the missed event and get
         // the default value for this cache value. This default could be a callback
         // so we will execute the value function which will resolve it if needed.
+		// 如果我们找不到缓存值，我们将触发missed事件并获取此缓存值的默认值。
         if (is_null($value)) {
             $this->event(new CacheMissed($key));
 
@@ -182,6 +181,7 @@ class Repository implements ArrayAccess, CacheContract
         // If we found a valid value we will fire the "hit" event and return the value
         // back from this function. The "hit" event gives developers an opportunity
         // to listen for every possible cache "hit" throughout this applications.
+		// 如果我们找到一个有效值，我们将触发"hit"事件并从方法中返回该值。
         $this->event(new CacheHit($key, $value));
 
         return $value;
@@ -191,11 +191,9 @@ class Repository implements ArrayAccess, CacheContract
      * Retrieve an item from the cache and delete it.
 	 * 从缓存中检索项并删除它
      *
-     * @template TCacheValue
-     *
-     * @param  array|string  $key
-     * @param  TCacheValue|(\Closure(): TCacheValue)  $default
-     * @return (TCacheValue is null ? mixed : TCacheValue)
+     * @param  string  $key
+     * @param  mixed  $default
+     * @return mixed
      */
     public function pull($key, $default = null)
     {
@@ -208,7 +206,7 @@ class Repository implements ArrayAccess, CacheContract
      * Store an item in the cache.
 	 * 在缓存中存储项
      *
-     * @param  array|string  $key
+     * @param  string  $key
      * @param  mixed  $value
      * @param  \DateTimeInterface|\DateInterval|int|null  $ttl
      * @return bool
@@ -243,7 +241,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return bool
      */
-    public function set($key, $value, $ttl = null): bool
+    public function set($key, $value, $ttl = null)
     {
         return $this->put($key, $value, $ttl);
     }
@@ -304,7 +302,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return bool
      */
-    public function setMultiple($values, $ttl = null): bool
+    public function setMultiple($values, $ttl = null)
     {
         return $this->putMany(is_array($values) ? $values : iterator_to_array($values), $ttl);
     }
@@ -332,6 +330,7 @@ class Repository implements ArrayAccess, CacheContract
             // If the store has an "add" method we will call the method on the store so it
             // has a chance to override this logic. Some drivers better support the way
             // this operation should work with a total "atomic" implementation of it.
+			// 如果商店有一个“add”方法，我们将在商店上调用这个方法并有机会重写这个逻辑。
             if (method_exists($this->store, 'add')) {
                 return $this->store->add(
                     $this->itemKey($key), $value, $seconds
@@ -342,6 +341,7 @@ class Repository implements ArrayAccess, CacheContract
         // If the value did not exist in the cache, we will put the value in the cache
         // so it exists for subsequent requests. Then, we will return true so it is
         // easy to know if the value gets added. Otherwise, we will return false.
+		// 如果该值在缓存中不存在，我们将把该值放入缓存中，以便在后续请求中存在。
         if (is_null($this->get($key))) {
             return $this->put($key, $value, $seconds);
         }
@@ -396,13 +396,12 @@ class Repository implements ArrayAccess, CacheContract
 
     /**
      * Get an item from the cache, or execute the given Closure and store the result.
-     *
-     * @template TCacheValue
+	 * 从缓存中获取一个项，或者执行给定的Closure并存储结果。
      *
      * @param  string  $key
      * @param  \Closure|\DateTimeInterface|\DateInterval|int|null  $ttl
-     * @param  \Closure(): TCacheValue  $callback
-     * @return TCacheValue
+     * @param  \Closure  $callback
+     * @return mixed
      */
     public function remember($key, $ttl, Closure $callback)
     {
@@ -411,25 +410,23 @@ class Repository implements ArrayAccess, CacheContract
         // If the item exists in the cache we will just return this immediately and if
         // not we will execute the given Closure and cache the result of that for a
         // given number of seconds so it's available for all subsequent requests.
+		// 如果条目存在于缓存中，我们将立即返回，否则，我们将执行给定的闭包并将其结果缓存为给定秒数。
         if (! is_null($value)) {
             return $value;
         }
 
-        $value = $callback();
-
-        $this->put($key, $value, value($ttl, $value));
+        $this->put($key, $value = $callback(), value($ttl));
 
         return $value;
     }
 
     /**
      * Get an item from the cache, or execute the given Closure and store the result forever.
-     *
-     * @template TCacheValue
+	 * 从缓存中获取一个项，或者执行给定的Closure并永久存储结果。
      *
      * @param  string  $key
-     * @param  \Closure(): TCacheValue  $callback
-     * @return TCacheValue
+     * @param  \Closure  $callback
+     * @return mixed
      */
     public function sear($key, Closure $callback)
     {
@@ -438,12 +435,11 @@ class Repository implements ArrayAccess, CacheContract
 
     /**
      * Get an item from the cache, or execute the given Closure and store the result forever.
-     *
-     * @template TCacheValue
+	 * 从缓存中获取一个项，或者执行给定的Closure并永久存储结果。
      *
      * @param  string  $key
-     * @param  \Closure(): TCacheValue  $callback
-     * @return TCacheValue
+     * @param  \Closure  $callback
+     * @return mixed
      */
     public function rememberForever($key, Closure $callback)
     {
@@ -452,6 +448,7 @@ class Repository implements ArrayAccess, CacheContract
         // If the item exists in the cache we will just return this immediately
         // and if not we will execute the given Closure and cache the result
         // of that forever so it is available for all subsequent requests.
+		// 如果条目存在于缓存中，我们将立即返回它。
         if (! is_null($value)) {
             return $value;
         }
@@ -482,7 +479,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return bool
      */
-    public function delete($key): bool
+    public function delete($key)
     {
         return $this->forget($key);
     }
@@ -492,7 +489,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return bool
      */
-    public function deleteMultiple($keys): bool
+    public function deleteMultiple($keys)
     {
         $result = true;
 
@@ -510,7 +507,7 @@ class Repository implements ArrayAccess, CacheContract
      *
      * @return bool
      */
-    public function clear(): bool
+    public function clear()
     {
         return $this->store->flush();
     }
@@ -625,7 +622,9 @@ class Repository implements ArrayAccess, CacheContract
      */
     protected function event($event)
     {
-        $this->events?->dispatch($event);
+        if (isset($this->events)) {
+            $this->events->dispatch($event);
+        }
     }
 
     /**
@@ -653,12 +652,13 @@ class Repository implements ArrayAccess, CacheContract
 
     /**
      * Determine if a cached value exists.
-	 * 确定是否存在缓存值
+	 * 确定缓存值是否存在
      *
      * @param  string  $key
      * @return bool
      */
-    public function offsetExists($key): bool
+    #[\ReturnTypeWillChange]
+    public function offsetExists($key)
     {
         return $this->has($key);
     }
@@ -670,7 +670,8 @@ class Repository implements ArrayAccess, CacheContract
      * @param  string  $key
      * @return mixed
      */
-    public function offsetGet($key): mixed
+    #[\ReturnTypeWillChange]
+    public function offsetGet($key)
     {
         return $this->get($key);
     }
@@ -683,7 +684,8 @@ class Repository implements ArrayAccess, CacheContract
      * @param  mixed  $value
      * @return void
      */
-    public function offsetSet($key, $value): void
+    #[\ReturnTypeWillChange]
+    public function offsetSet($key, $value)
     {
         $this->put($key, $value, $this->default);
     }
@@ -695,7 +697,8 @@ class Repository implements ArrayAccess, CacheContract
      * @param  string  $key
      * @return void
      */
-    public function offsetUnset($key): void
+    #[\ReturnTypeWillChange]
+    public function offsetUnset($key)
     {
         $this->forget($key);
     }

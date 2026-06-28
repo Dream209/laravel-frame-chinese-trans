@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，Redis，连接器，Predis 连接器
+ */
 
 namespace Illuminate\Redis\Connectors;
 
@@ -6,13 +9,13 @@ use Illuminate\Contracts\Redis\Connector;
 use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Predis\Client;
 
 class PredisConnector implements Connector
 {
     /**
      * Create a new clustered Predis connection.
+	 * 创建一个新的集群Predis连接
      *
      * @param  array  $config
      * @param  array  $options
@@ -28,16 +31,12 @@ class PredisConnector implements Connector
             $formattedOptions['prefix'] = $config['prefix'];
         }
 
-        if (isset($config['host']) && str_starts_with($config['host'], 'tls://')) {
-            $config['scheme'] = 'tls';
-            $config['host'] = Str::after($config['host'], 'tls://');
-        }
-
         return new PredisConnection(new Client($config, $formattedOptions));
     }
 
     /**
      * Create a new clustered Predis connection.
+	 * 创建一个新的集群Predis连接
      *
      * @param  array  $config
      * @param  array  $clusterOptions

@@ -9,7 +9,7 @@ interface QueueableCollection
 {
     /**
      * Get the type of the entities being queued.
-	 * 得到正在排队的实体类型
+	 * 获取正在排队的实体的类型
      *
      * @return string|null
      */
@@ -19,7 +19,7 @@ interface QueueableCollection
      * Get the identifiers for all of the entities.
 	 * 获取所有实体的标识符
      *
-     * @return array<int, mixed>
+     * @return array
      */
     public function getQueueableIds();
 
@@ -27,7 +27,7 @@ interface QueueableCollection
      * Get the relationships of the entities being queued.
 	 * 获取正在排队的实体之间的关系
      *
-     * @return array<int, string>
+     * @return array
      */
     public function getQueueableRelations();
 

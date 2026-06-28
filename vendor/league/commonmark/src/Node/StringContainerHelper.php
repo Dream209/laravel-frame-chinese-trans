@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，节点，字符串容器助手
+ */
 
 declare(strict_types=1);
 
@@ -17,6 +20,7 @@ final class StringContainerHelper
 {
     /**
      * Extract text literals from all descendant nodes
+	 * 从所有后代节点提取文本字面量
      *
      * @param Node          $node         Parent node
      * @param array<string> $excludeTypes Optional list of node class types to exclude

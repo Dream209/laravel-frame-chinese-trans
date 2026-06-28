@@ -14,13 +14,12 @@ trait RefreshDatabase
 
     /**
      * Define hooks to migrate the database before and after each test.
+	 * 定义钩子，以便在每次测试之前和之后迁移数据库。
      *
      * @return void
      */
     public function refreshDatabase()
     {
-        $this->beforeRefreshingDatabase();
-
         $this->usingInMemoryDatabase()
                         ? $this->refreshInMemoryDatabase()
                         : $this->refreshTestDatabase();
@@ -30,6 +29,7 @@ trait RefreshDatabase
 
     /**
      * Determine if an in-memory database is being used.
+	 * 确定是否正在使用内存中的数据库
      *
      * @return bool
      */
@@ -42,6 +42,7 @@ trait RefreshDatabase
 
     /**
      * Refresh the in-memory database.
+	 * 刷新内存中的数据库
      *
      * @return void
      */
@@ -54,6 +55,7 @@ trait RefreshDatabase
 
     /**
      * The parameters that should be used when running "migrate".
+	 * 运行"migrate"时应该使用的参数
      *
      * @return array
      */
@@ -67,6 +69,7 @@ trait RefreshDatabase
 
     /**
      * Refresh a conventional test database.
+	 * 刷新常规测试数据库
      *
      * @return void
      */
@@ -85,6 +88,7 @@ trait RefreshDatabase
 
     /**
      * Begin a database transaction on the testing database.
+	 * 在测试数据库上开始一个数据库事务
      *
      * @return void
      */
@@ -99,12 +103,6 @@ trait RefreshDatabase
             $connection->unsetEventDispatcher();
             $connection->beginTransaction();
             $connection->setEventDispatcher($dispatcher);
-
-            if ($this->app->resolved('db.transactions')) {
-                $this->app->make('db.transactions')->callbacksShouldIgnore(
-                    $this->app->make('db.transactions')->getTransactions()->first()
-                );
-            }
         }
 
         $this->beforeApplicationDestroyed(function () use ($database) {
@@ -122,6 +120,7 @@ trait RefreshDatabase
 
     /**
      * The database connections that should have transactions.
+	 * 应该具有事务的数据库连接
      *
      * @return array
      */
@@ -132,17 +131,8 @@ trait RefreshDatabase
     }
 
     /**
-     * Perform any work that should take place before the database has started refreshing.
-     *
-     * @return void
-     */
-    protected function beforeRefreshingDatabase()
-    {
-        // ...
-    }
-
-    /**
      * Perform any work that should take place once the database has finished refreshing.
+	 * 执行应该在数据库完成刷新后发生的任何工作。
      *
      * @return void
      */

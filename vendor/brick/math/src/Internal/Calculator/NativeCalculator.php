@@ -1,4 +1,7 @@
 <?php
+/**
+ * Brick，Math，内部，计算器，原生计算器
+ */
 
 declare(strict_types=1);
 
@@ -8,6 +11,7 @@ use Brick\Math\Internal\Calculator;
 
 /**
  * Calculator implementation using only native PHP code.
+ * 仅使用本地PHP代码来实现计算器实现。
  *
  * @internal
  *
@@ -19,13 +23,18 @@ class NativeCalculator extends Calculator
      * The max number of digits the platform can natively add, subtract, multiply or divide without overflow.
      * For multiplication, this represents the max sum of the lengths of both operands.
      *
-     * In addition, it is assumed that an extra digit can hold a carry (1) without overflowing.
+     * For addition, it is assumed that an extra digit can hold a carry (1) without overflowing.
      * Example: 32-bit: max number 1,999,999,999 (9 digits + carry)
      *          64-bit: max number 1,999,999,999,999,999,999 (18 digits + carry)
+     *
+     * @var int
      */
-    private int $maxDigits;
+    private $maxDigits;
 
     /**
+     * Class constructor.
+	 * 类构造函数
+     *
      * @codeCoverageIgnore
      */
     public function __construct()
@@ -44,6 +53,9 @@ class NativeCalculator extends Calculator
         }
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function add(string $a, string $b) : string
     {
         /**
@@ -75,11 +87,17 @@ class NativeCalculator extends Calculator
         return $result;
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function sub(string $a, string $b) : string
     {
         return $this->add($a, $this->neg($b));
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function mul(string $a, string $b) : string
     {
         /**
@@ -123,16 +141,25 @@ class NativeCalculator extends Calculator
         return $result;
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function divQ(string $a, string $b) : string
     {
         return $this->divQR($a, $b)[0];
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function divR(string $a, string $b): string
     {
         return $this->divQR($a, $b)[1];
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function divQR(string $a, string $b) : array
     {
         if ($a === '0') {
@@ -188,6 +215,9 @@ class NativeCalculator extends Calculator
         return [$q, $r];
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function pow(string $a, int $e) : string
     {
         if ($e === 0) {
@@ -215,6 +245,8 @@ class NativeCalculator extends Calculator
 
     /**
      * Algorithm from: https://www.geeksforgeeks.org/modular-exponentiation-power-in-modular-arithmetic/
+     *
+     * {@inheritdoc}
      */
     public function modPow(string $base, string $exp, string $mod) : string
     {
@@ -249,6 +281,8 @@ class NativeCalculator extends Calculator
 
     /**
      * Adapted from https://cp-algorithms.com/num_methods/roots_newton.html
+     *
+     * {@inheritDoc}
      */
     public function sqrt(string $n) : string
     {
@@ -277,6 +311,12 @@ class NativeCalculator extends Calculator
 
     /**
      * Performs the addition of two non-signed large integers.
+	 * 执行两个未签署的大型整数的添加
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
+     *
+     * @return string
      */
     private function doAdd(string $a, string $b) : string
     {
@@ -329,6 +369,12 @@ class NativeCalculator extends Calculator
 
     /**
      * Performs the subtraction of two non-signed large integers.
+	 * 执行两个未签署的大型整数的减法
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
+     *
+     * @return string
      */
     private function doSub(string $a, string $b) : string
     {
@@ -406,6 +452,12 @@ class NativeCalculator extends Calculator
 
     /**
      * Performs the multiplication of two non-signed large integers.
+	 * 执行两个未签署的大型整数的乘法
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
+     *
+     * @return string
      */
     private function doMul(string $a, string $b) : string
     {
@@ -477,6 +529,10 @@ class NativeCalculator extends Calculator
 
     /**
      * Performs the division of two non-signed large integers.
+	 * 执行两个未签署的大型整数的划分
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
      *
      * @return string[] The quotient and remainder.
      */
@@ -535,6 +591,10 @@ class NativeCalculator extends Calculator
 
     /**
      * Compares two non-signed large numbers.
+	 * 比较两个非签名的数字
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
      *
      * @return int [-1, 0, 1]
      */
@@ -554,8 +614,12 @@ class NativeCalculator extends Calculator
 
     /**
      * Pads the left of one of the given numbers with zeros if necessary to make both numbers the same length.
+	 * 如果有必要,将给定数字中的一个的左边设为一个,以使两个数字相同的长度。
      *
      * The numbers must only consist of digits, without leading minus sign.
+     *
+     * @param string $a The first operand.
+     * @param string $b The second operand.
      *
      * @return array{string, string, int}
      */

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，控制台，queue:work 工作指令
+ */
 
 namespace Illuminate\Queue\Console;
 
@@ -8,20 +11,15 @@ use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
-use Illuminate\Queue\Events\JobReleasedAfterException;
 use Illuminate\Queue\Worker;
 use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Carbon;
-use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Terminal;
 
-use function Termwind\terminal;
-
-#[AsCommand(name: 'queue:work')]
 class WorkCommand extends Command
 {
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
@@ -44,18 +42,8 @@ class WorkCommand extends Command
                             {--tries=1 : Number of times to attempt a job before logging it failed}';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'queue:work';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -63,6 +51,7 @@ class WorkCommand extends Command
 
     /**
      * The queue worker instance.
+	 * 队列工作者实例
      *
      * @var \Illuminate\Queue\Worker
      */
@@ -70,20 +59,15 @@ class WorkCommand extends Command
 
     /**
      * The cache store implementation.
+	 * 缓存存储实现
      *
      * @var \Illuminate\Contracts\Cache\Repository
      */
     protected $cache;
 
     /**
-     * Holds the start time of the last processed job, if any.
-     *
-     * @var float|null
-     */
-    protected $latestStartedAt;
-
-    /**
      * Create a new queue work command.
+	 * 创建一个新的队列工作命令
      *
      * @param  \Illuminate\Queue\Worker  $worker
      * @param  \Illuminate\Contracts\Cache\Repository  $cache
@@ -99,6 +83,7 @@ class WorkCommand extends Command
 
     /**
      * Execute the console command.
+	 * 执行console命令
      *
      * @return int|null
      */
@@ -111,6 +96,7 @@ class WorkCommand extends Command
         // We'll listen to the processed and failed events so we can write information
         // to the console as jobs are processed, which will let the developer watch
         // which jobs are coming through a queue and be informed on its progress.
+		// 我们将监听已处理和失败的事件，所以我们可以写信息至处理作业时发送到控制台。
         $this->listenForEvents();
 
         $connection = $this->argument('connection')
@@ -119,13 +105,8 @@ class WorkCommand extends Command
         // We need to get the right queue for the connection which is set in the queue
         // configuration file for the application. We will pull it based on the set
         // connection being run for the queue operation currently being executed.
+		// 我们需要为连接获得正确的队列，设置在应用程序的配置文件中。
         $queue = $this->getQueue($connection);
-
-        if (Terminal::hasSttyAvailable()) {
-            $this->components->info(
-                sprintf('Processing jobs from the [%s] %s.', $queue, str('queue')->plural(explode(',', $queue)))
-            );
-        }
 
         return $this->runWorker(
             $connection, $queue
@@ -134,6 +115,7 @@ class WorkCommand extends Command
 
     /**
      * Run the worker instance.
+	 * 运行工作者实例
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -151,6 +133,7 @@ class WorkCommand extends Command
 
     /**
      * Gather all of the queue worker options as a single object.
+	 * 将所有队列辅助器选项收集为单个对象
      *
      * @return \Illuminate\Queue\WorkerOptions
      */
@@ -173,6 +156,7 @@ class WorkCommand extends Command
 
     /**
      * Listen for the queue events in order to update the console output.
+	 * 监听队列事件以更新控制台输出
      *
      * @return void
      */
@@ -186,10 +170,6 @@ class WorkCommand extends Command
             $this->writeOutput($event->job, 'success');
         });
 
-        $this->laravel['events']->listen(JobReleasedAfterException::class, function ($event) {
-            $this->writeOutput($event->job, 'released_after_exception');
-        });
-
         $this->laravel['events']->listen(JobFailed::class, function ($event) {
             $this->writeOutput($event->job, 'failed');
 
@@ -199,6 +179,7 @@ class WorkCommand extends Command
 
     /**
      * Write the status output for the queue worker.
+	 * 为队列工作器写入状态输出
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  string  $status
@@ -206,62 +187,38 @@ class WorkCommand extends Command
      */
     protected function writeOutput(Job $job, $status)
     {
-        $this->output->write(sprintf(
-            '  <fg=gray>%s</> %s%s',
-            $this->now()->format('Y-m-d H:i:s'),
-            $job->resolveName(),
-            $this->output->isVerbose()
-                ? sprintf(' <fg=gray>%s</>', $job->getJobId())
-                : ''
-        ));
-
-        if ($status == 'starting') {
-            $this->latestStartedAt = microtime(true);
-
-            $dots = max(terminal()->width() - mb_strlen($job->resolveName()) - (
-                $this->output->isVerbose() ? (mb_strlen($job->getJobId()) + 1) : 0
-            ) - 33, 0);
-
-            $this->output->write(' '.str_repeat('<fg=gray>.</>', $dots));
-
-            return $this->output->writeln(' <fg=yellow;options=bold>RUNNING</>');
+        switch ($status) {
+            case 'starting':
+                return $this->writeStatus($job, 'Processing', 'comment');
+            case 'success':
+                return $this->writeStatus($job, 'Processed', 'info');
+            case 'failed':
+                return $this->writeStatus($job, 'Failed', 'error');
         }
-
-        $runTime = number_format((microtime(true) - $this->latestStartedAt) * 1000, 2).'ms';
-
-        $dots = max(terminal()->width() - mb_strlen($job->resolveName()) - (
-            $this->output->isVerbose() ? (mb_strlen($job->getJobId()) + 1) : 0
-        ) - mb_strlen($runTime) - 31, 0);
-
-        $this->output->write(' '.str_repeat('<fg=gray>.</>', $dots));
-        $this->output->write(" <fg=gray>$runTime</>");
-
-        $this->output->writeln(match ($status) {
-            'success' => ' <fg=green;options=bold>DONE</>',
-            'released_after_exception' => ' <fg=yellow;options=bold>FAIL</>',
-            default => ' <fg=red;options=bold>FAIL</>',
-        });
     }
 
     /**
-     * Get the current date / time.
+     * Format the status output for the queue worker.
+	 * 格式化队列工作器的状态输出
      *
-     * @return \Illuminate\Support\Carbon
+     * @param  \Illuminate\Contracts\Queue\Job  $job
+     * @param  string  $status
+     * @param  string  $type
+     * @return void
      */
-    protected function now()
+    protected function writeStatus(Job $job, $status, $type)
     {
-        $queueTimezone = $this->laravel['config']->get('queue.output_timezone');
-
-        if ($queueTimezone &&
-            $queueTimezone !== $this->laravel['config']->get('app.timezone')) {
-            return Carbon::now()->setTimezone($queueTimezone);
-        }
-
-        return Carbon::now();
+        $this->output->writeln(sprintf(
+            "<{$type}>[%s][%s] %s</{$type}> %s",
+            Carbon::now()->format('Y-m-d H:i:s'),
+            $job->getJobId(),
+            str_pad("{$status}:", 11), $job->resolveName()
+        ));
     }
 
     /**
      * Store a failed job event.
+	 * 存储失败的作业事件
      *
      * @param  \Illuminate\Queue\Events\JobFailed  $event
      * @return void
@@ -278,6 +235,7 @@ class WorkCommand extends Command
 
     /**
      * Get the queue name for the worker.
+	 * 获取工作进程的队列名称
      *
      * @param  string  $connection
      * @return string
@@ -291,6 +249,7 @@ class WorkCommand extends Command
 
     /**
      * Determine if the worker should run in maintenance mode.
+	 * 确定工作进程是否应该在维护模式下运行
      *
      * @return bool
      */

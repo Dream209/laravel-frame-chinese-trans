@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，MimeTypeDetection，扩展到 Mime类型映射
+ */
 
 declare(strict_types=1);
 

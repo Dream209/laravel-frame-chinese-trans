@@ -9,6 +9,7 @@ trait DatabaseTransactions
 {
     /**
      * Handle database transactions on the specified connections.
+	 * 处理指定连接上的数据库事务
      *
      * @return void
      */
@@ -23,12 +24,6 @@ trait DatabaseTransactions
             $connection->unsetEventDispatcher();
             $connection->beginTransaction();
             $connection->setEventDispatcher($dispatcher);
-
-            if ($this->app->resolved('db.transactions')) {
-                $this->app->make('db.transactions')->callbacksShouldIgnore(
-                    $this->app->make('db.transactions')->getTransactions()->first()
-                );
-            }
         }
 
         $this->beforeApplicationDestroyed(function () use ($database) {
@@ -46,6 +41,7 @@ trait DatabaseTransactions
 
     /**
      * The database connections that should have transactions.
+	 * 应该具有事务的数据库连接
      *
      * @return array
      */

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，中间件，会话的共享错误
+ */
 
 namespace Illuminate\View\Middleware;
 
@@ -10,6 +13,7 @@ class ShareErrorsFromSession
 {
     /**
      * The view factory implementation.
+	 * 视图工厂实现
      *
      * @var \Illuminate\Contracts\View\Factory
      */
@@ -17,6 +21,7 @@ class ShareErrorsFromSession
 
     /**
      * Create a new error binder instance.
+	 * 创建一个新的错误绑定实例
      *
      * @param  \Illuminate\Contracts\View\Factory  $view
      * @return void
@@ -28,6 +33,7 @@ class ShareErrorsFromSession
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -38,6 +44,7 @@ class ShareErrorsFromSession
         // If the current session has an "errors" variable bound to it, we will share
         // its value with all view instances so the views can easily access errors
         // without having to bind. An empty bag is set when there aren't errors.
+		// 如果当前会话绑定了一个“errors”变量。
         $this->view->share(
             'errors', $request->session()->get('errors') ?: new ViewErrorBag
         );
@@ -45,6 +52,7 @@ class ShareErrorsFromSession
         // Putting the errors in the view for every view allows the developer to just
         // assume that some errors are always available, which is convenient since
         // they don't have to continually run checks for the presence of errors.
+		// 将错误放在每个视图的视图中允许开发人员。
 
         return $next($request);
     }

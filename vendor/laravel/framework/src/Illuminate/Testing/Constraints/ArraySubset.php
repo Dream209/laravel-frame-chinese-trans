@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，测试，约束，数组子集
+ */
 
 namespace Illuminate\Testing\Constraints;
 
@@ -26,6 +29,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Create a new array subset constraint instance.
+		 * 创建一个新的数组子集约束实例
          *
          * @param  iterable  $subset
          * @param  bool  $strict
@@ -39,9 +43,11 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Evaluates the constraint for parameter $other.
+		 * 计算参数$other的约束
          *
          * If $returnResult is set to false (the default), an exception is thrown
          * in case of a failure. null is returned otherwise.
+		 * 如果$returnResult设置为false(默认值)，万一发生故障则抛出异常。
          *
          * If $returnResult is true, the result of the evaluation is returned as
          * a boolean value instead: true in case of success, false in case of a
@@ -59,6 +65,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
         {
             // type cast $other & $this->subset as an array to allow
             // support in standard array functions.
+			// 将$other & $this->子集强制转换为数组以允许支持标准数组函数
             $other = $this->toArray($other);
             $this->subset = $this->toArray($this->subset);
 
@@ -90,6 +97,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns a string representation of the constraint.
+		 * 返回约束的字符串表示形式
          *
          * @return string
          *
@@ -102,6 +110,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns the description of the failure.
+		 * 返回失败的描述
          *
          * The beginning of failure messages is "Failed asserting that" in most
          * cases. This method should return the second part of that sentence.
@@ -118,6 +127,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns the description of the failure.
+		 * 返回失败的描述
          *
          * The beginning of failure messages is "Failed asserting that" in most
          * cases. This method should return the second part of that sentence.
@@ -161,6 +171,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Create a new array subset constraint instance.
+		 * 创建一个新的数组子集约束实例
          *
          * @param  iterable  $subset
          * @param  bool  $strict
@@ -174,6 +185,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Evaluates the constraint for parameter $other.
+		 * 计算参数$other的约束
          *
          * If $returnResult is set to false (the default), an exception is thrown
          * in case of a failure. null is returned otherwise.
@@ -223,6 +235,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns a string representation of the constraint.
+		 * 返回约束的字符串表示形式
          *
          * @return string
          *
@@ -235,6 +248,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns the description of the failure.
+		 * 返回失败的描述
          *
          * The beginning of failure messages is "Failed asserting that" in most
          * cases. This method should return the second part of that sentence.
@@ -251,6 +265,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
 
         /**
          * Returns the description of the failure.
+		 * 返回失败的描述
          *
          * The beginning of failure messages is "Failed asserting that" in most
          * cases. This method should return the second part of that sentence.
@@ -273,6 +288,7 @@ if (class_exists(Version::class) && (int) Version::series()[0] >= 9) {
             }
 
             // Keep BC even if we know that array would not be the expected one
+			// 保留BC，即使我们知道该数组不是期望的数组。
             return (array) $other;
         }
     }

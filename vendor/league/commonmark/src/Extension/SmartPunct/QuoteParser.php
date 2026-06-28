@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，智能Punct，引用解析器
+ */
 
 declare(strict_types=1);
 
@@ -41,6 +44,7 @@ final class QuoteParser implements InlineParserInterface
 
     /**
      * Normalizes any quote characters found and manually adds them to the delimiter stack
+	 * 将找到的任何引号字符规范化，并手动将它们添加到分隔符堆栈中。
      */
     public function parse(InlineParserContext $inlineContext): bool
     {

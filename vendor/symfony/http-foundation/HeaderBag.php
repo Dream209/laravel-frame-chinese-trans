@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，测试，头包
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,12 +16,13 @@ namespace Symfony\Component\HttpFoundation;
 
 /**
  * HeaderBag is a container for HTTP headers.
+ * HeaderBag是一个HTTP头文件的容器
  *
  * @author Fabien Potencier <fabien@symfony.com>
  *
  * @implements \IteratorAggregate<string, list<string|null>>
  */
-class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
+class HeaderBag implements \IteratorAggregate, \Countable
 {
     protected const UPPER = '_ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     protected const LOWER = '-abcdefghijklmnopqrstuvwxyz';
@@ -38,8 +42,11 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns the headers as a string.
+	 * 返回标头为字符串
+     *
+     * @return string
      */
-    public function __toString(): string
+    public function __toString()
     {
         if (!$headers = $this->all()) {
             return '';
@@ -51,7 +58,7 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
         foreach ($headers as $name => $values) {
             $name = ucwords($name, '-');
             foreach ($values as $value) {
-                $content .= \sprintf("%-{$max}s %s\r\n", $name.':', $value);
+                $content .= sprintf("%-{$max}s %s\r\n", $name.':', $value);
             }
         }
 
@@ -60,12 +67,13 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns the headers.
+	 * 返回头
      *
      * @param string|null $key The name of the headers to return or null to get them all
      *
-     * @return ($key is null ? array<string, list<string|null>> : list<string|null>)
+     * @return array<string, array<int, string|null>>|array<int, string|null>
      */
-    public function all(?string $key = null): array
+    public function all(?string $key = null)
     {
         if (null !== $key) {
             return $this->headers[strtr($key, self::UPPER, self::LOWER)] ?? [];
@@ -76,18 +84,18 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns the parameter keys.
+	 * 返回参数键
      *
      * @return string[]
      */
-    public function keys(): array
+    public function keys()
     {
         return array_keys($this->all());
     }
 
     /**
      * Replaces the current HTTP headers by a new set.
-     *
-     * @return void
+	 * 用一组新的头替换当前的HTTP头
      */
     public function replace(array $headers = [])
     {
@@ -97,8 +105,7 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Adds new headers the current HTTP headers set.
-     *
-     * @return void
+	 * 在当前HTTP标头集中添加新标头
      */
     public function add(array $headers)
     {
@@ -109,8 +116,11 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns the first header by name or the default one.
+	 * 按名称或默认名称返回第一个标头
+     *
+     * @return string|null
      */
-    public function get(string $key, ?string $default = null): ?string
+    public function get(string $key, ?string $default = null)
     {
         $headers = $this->all($key);
 
@@ -127,13 +137,12 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Sets a header by name.
+	 * 按名称设置标题
      *
      * @param string|string[]|null $values  The value or an array of values
      * @param bool                 $replace Whether to replace the actual value or not (true by default)
-     *
-     * @return void
      */
-    public function set(string $key, string|array|null $values, bool $replace = true)
+    public function set(string $key, $values, bool $replace = true)
     {
         $key = strtr($key, self::UPPER, self::LOWER);
 
@@ -160,24 +169,29 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns true if the HTTP header is defined.
+	 * 如果定义了HTTP报头，则返回true。
+     *
+     * @return bool
      */
-    public function has(string $key): bool
+    public function has(string $key)
     {
         return \array_key_exists(strtr($key, self::UPPER, self::LOWER), $this->all());
     }
 
     /**
      * Returns true if the given HTTP header contains the given value.
+	 * 如果给定的HTTP头包含给定的值，则返回true。
+     *
+     * @return bool
      */
-    public function contains(string $key, string $value): bool
+    public function contains(string $key, string $value)
     {
         return \in_array($value, $this->all($key));
     }
 
     /**
      * Removes a header.
-     *
-     * @return void
+	 * 移除标头
      */
     public function remove(string $key)
     {
@@ -192,19 +206,20 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns the HTTP header value converted to a date.
+	 * 返回转换为日期的HTTP报头值
      *
-     * @return \DateTimeImmutable|null
+     * @return \DateTimeInterface|null
      *
      * @throws \RuntimeException When the HTTP header is not parseable
      */
-    public function getDate(string $key, ?\DateTimeInterface $default = null): ?\DateTimeInterface
+    public function getDate(string $key, ?\DateTime $default = null)
     {
         if (null === $value = $this->get($key)) {
-            return null !== $default ? \DateTimeImmutable::createFromInterface($default) : null;
+            return $default;
         }
 
-        if (false === $date = \DateTimeImmutable::createFromFormat(\DATE_RFC2822, $value)) {
-            throw new \RuntimeException(\sprintf('The "%s" HTTP header is not parseable (%s).', $key, $value));
+        if (false === $date = \DateTime::createFromFormat(\DATE_RFC2822, $value)) {
+            throw new \RuntimeException(sprintf('The "%s" HTTP header is not parseable (%s).', $key, $value));
         }
 
         return $date;
@@ -212,10 +227,11 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Adds a custom Cache-Control directive.
+	 * 添加自定义缓存控制指令
      *
-     * @return void
+     * @param bool|string $value The Cache-Control directive value
      */
-    public function addCacheControlDirective(string $key, bool|string $value = true)
+    public function addCacheControlDirective(string $key, $value = true)
     {
         $this->cacheControl[$key] = $value;
 
@@ -224,24 +240,28 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns true if the Cache-Control directive is defined.
+	 * 如果定义了Cache-Control指令，则返回true。
+     *
+     * @return bool
      */
-    public function hasCacheControlDirective(string $key): bool
+    public function hasCacheControlDirective(string $key)
     {
         return \array_key_exists($key, $this->cacheControl);
     }
 
     /**
      * Returns a Cache-Control directive value by name.
+	 * 按名称返回缓存控制指令值
+     *
+     * @return bool|string|null
      */
-    public function getCacheControlDirective(string $key): bool|string|null
+    public function getCacheControlDirective(string $key)
     {
         return $this->cacheControl[$key] ?? null;
     }
 
     /**
      * Removes a Cache-Control directive.
-     *
-     * @return void
      */
     public function removeCacheControlDirective(string $key)
     {
@@ -252,25 +272,28 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Returns an iterator for headers.
+	 * 返回头文件的迭代器
      *
      * @return \ArrayIterator<string, list<string|null>>
      */
-    public function getIterator(): \ArrayIterator
+    #[\ReturnTypeWillChange]
+    public function getIterator()
     {
         return new \ArrayIterator($this->headers);
     }
 
     /**
      * Returns the number of headers.
+	 * 返回报头的数目
+     *
+     * @return int
      */
-    public function count(): int
+    #[\ReturnTypeWillChange]
+    public function count()
     {
         return \count($this->headers);
     }
 
-    /**
-     * @return string
-     */
     protected function getCacheControlHeader()
     {
         ksort($this->cacheControl);
@@ -280,8 +303,11 @@ class HeaderBag implements \IteratorAggregate, \Countable, \Stringable
 
     /**
      * Parses a Cache-Control HTTP header.
+	 * 解析Cache-Control HTTP报头
+     *
+     * @return array
      */
-    protected function parseCacheControl(string $header): array
+    protected function parseCacheControl(string $header)
     {
         $parts = HeaderUtils::split($header, ',=');
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * App, Http, 中间件, 信任代理
+ * app，Http，中间件，信任代理
  */
 
 namespace App\Http\Middleware;

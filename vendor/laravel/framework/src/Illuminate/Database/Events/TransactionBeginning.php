@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，数据库，事件，开始事务
+ * Illuminate，数据库，事件，事务开始
  */
 
 namespace Illuminate\Database\Events;

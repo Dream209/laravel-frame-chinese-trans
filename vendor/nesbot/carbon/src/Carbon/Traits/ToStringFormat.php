@@ -1,4 +1,7 @@
 <?php
+/**
+ * Carbon，特性，转字符串格式
+ */
 
 /**
  * This file is part of the Carbon package.
@@ -15,6 +18,7 @@ use Closure;
 
 /**
  * Trait ToStringFormat.
+ * ToStringFormat特征
  *
  * Handle global format customization for string cast of the object.
  */
@@ -22,6 +26,7 @@ trait ToStringFormat
 {
     /**
      * Format to use for __toString method when type juggling occurs.
+	 * 当类型杂耍发生时用于__toString方法的格式
      *
      * @var string|Closure|null
      */
@@ -29,6 +34,7 @@ trait ToStringFormat
 
     /**
      * Reset the format used to the default when type juggling a Carbon instance to a string
+	 * 将Carbon实例类型转换为字符串时使用的格式重置为默认格式
      *
      * @return void
      */

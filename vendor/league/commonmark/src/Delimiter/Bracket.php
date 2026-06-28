@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，分隔符，支架
+ */
 
 declare(strict_types=1);
 
@@ -59,6 +62,7 @@ final class Bracket
 
     /**
      * Only valid in the context of non-images (links)
+	 * 仅在非图像（链接）上下文中有效
      */
     public function isActive(): bool
     {

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Routing，匹配程序，可重定向Url匹配器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -19,7 +22,10 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
  */
 abstract class RedirectableUrlMatcher extends UrlMatcher implements RedirectableUrlMatcherInterface
 {
-    public function match(string $pathinfo): array
+    /**
+     * {@inheritdoc}
+     */
+    public function match(string $pathinfo)
     {
         try {
             return parent::match($pathinfo);
@@ -36,7 +42,7 @@ abstract class RedirectableUrlMatcher extends UrlMatcher implements Redirectable
                     $ret = parent::match($pathinfo);
 
                     return $this->redirect($pathinfo, $ret['_route'] ?? null, $this->context->getScheme()) + $ret;
-                } catch (ExceptionInterface) {
+                } catch (ExceptionInterface $e2) {
                     throw $e;
                 } finally {
                     $this->context->setScheme($scheme);
@@ -49,7 +55,7 @@ abstract class RedirectableUrlMatcher extends UrlMatcher implements Redirectable
                     $ret = parent::match($pathinfo);
 
                     return $this->redirect($pathinfo, $ret['_route'] ?? null) + $ret;
-                } catch (ExceptionInterface) {
+                } catch (ExceptionInterface $e2) {
                     if ($this->allowSchemes) {
                         goto redirect_scheme;
                     }

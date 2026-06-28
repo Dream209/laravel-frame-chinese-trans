@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，Redis 队列
+ */
 
 namespace Illuminate\Queue;
 
@@ -12,6 +15,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 {
     /**
      * The Redis factory implementation.
+	 * Redis工厂实现
      *
      * @var \Illuminate\Contracts\Redis\Factory
      */
@@ -19,6 +23,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The connection name.
+	 * 连接名称
      *
      * @var string
      */
@@ -26,6 +31,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The name of the default queue.
+	 * 默认队列名称
      *
      * @var string
      */
@@ -33,6 +39,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The expiration time of a job.
+	 * 作业的过期时间
      *
      * @var int|null
      */
@@ -40,22 +47,15 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The maximum number of seconds to block for a job.
+	 * 阻塞作业的最大秒数
      *
      * @var int|null
      */
     protected $blockFor = null;
 
     /**
-     * The batch size to use when migrating delayed / expired jobs onto the primary queue.
-     *
-     * Negative values are infinite.
-     *
-     * @var int
-     */
-    protected $migrationBatchSize = -1;
-
-    /**
      * Create a new Redis queue instance.
+	 * 创建新的Redis队列实例
      *
      * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string  $default
@@ -63,7 +63,6 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      * @param  int  $retryAfter
      * @param  int|null  $blockFor
      * @param  bool  $dispatchAfterCommit
-     * @param  int  $migrationBatchSize
      * @return void
      */
     public function __construct(Redis $redis,
@@ -71,8 +70,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
                                 $connection = null,
                                 $retryAfter = 60,
                                 $blockFor = null,
-                                $dispatchAfterCommit = false,
-                                $migrationBatchSize = -1)
+                                $dispatchAfterCommit = false)
     {
         $this->redis = $redis;
         $this->default = $default;
@@ -80,11 +78,11 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
         $this->connection = $connection;
         $this->retryAfter = $retryAfter;
         $this->dispatchAfterCommit = $dispatchAfterCommit;
-        $this->migrationBatchSize = $migrationBatchSize;
     }
 
     /**
      * Get the size of the queue.
+	 * 得到队队大小
      *
      * @param  string|null  $queue
      * @return int
@@ -100,6 +98,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push an array of jobs onto the queue.
+	 * 推入一组作业至队列
      *
      * @param  array  $jobs
      * @param  mixed  $data
@@ -111,11 +110,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
         $this->getConnection()->pipeline(function () use ($jobs, $data, $queue) {
             $this->getConnection()->transaction(function () use ($jobs, $data, $queue) {
                 foreach ((array) $jobs as $job) {
-                    if (isset($job->delay)) {
-                        $this->later($job->delay, $job, $data, $queue);
-                    } else {
-                        $this->push($job, $data, $queue);
-                    }
+                    $this->push($job, $data, $queue);
                 }
             });
         });
@@ -123,6 +118,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a new job onto the queue.
+	 * 推入一个新作业至队列
      *
      * @param  object|string  $job
      * @param  mixed  $data
@@ -144,6 +140,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a raw payload onto the queue.
+	 * 推入原始负载至队列
      *
      * @param  string  $payload
      * @param  string|null  $queue
@@ -162,6 +159,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a new job onto the queue after a delay.
+	 * 在延迟后将新作业推入队列
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  object|string  $job
@@ -183,7 +181,8 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
     }
 
     /**
-     * Push a raw job onto the queue after (n) seconds.
+     * Push a raw job onto the queue after a delay.
+	 * 在延迟后将原始作业推入队列
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  string  $payload
@@ -201,6 +200,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Create a payload string from the given job and data.
+	 * 根据给定的作业和数据创建有效负载字符串
      *
      * @param  string  $job
      * @param  string  $queue
@@ -217,6 +217,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Pop the next job off of the queue.
+	 * 将下一个作业从队列中弹出
      *
      * @param  string|null  $queue
      * @return \Illuminate\Contracts\Queue\Job|null
@@ -237,6 +238,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Migrate any delayed or expired jobs onto the primary queue.
+	 * 将任何延迟或过期的作业迁移到主队列
      *
      * @param  string  $queue
      * @return void
@@ -252,21 +254,22 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Migrate the delayed jobs that are ready to the regular queue.
+	 * 将已准备好的延迟作业迁移到常规队列
      *
      * @param  string  $from
      * @param  string  $to
-     * @param  int  $limit
      * @return array
      */
     public function migrateExpiredJobs($from, $to)
     {
         return $this->getConnection()->eval(
-            LuaScripts::migrateExpiredJobs(), 3, $from, $to, $to.':notify', $this->currentTime(), $this->migrationBatchSize
+            LuaScripts::migrateExpiredJobs(), 3, $from, $to, $to.':notify', $this->currentTime()
         );
     }
 
     /**
      * Retrieve the next job from the queue.
+	 * 从队列中检索下一个作业
      *
      * @param  string  $queue
      * @param  bool  $block
@@ -295,6 +298,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete a reserved job from the queue.
+	 * 从队列中删除保留的作业
      *
      * @param  string  $queue
      * @param  \Illuminate\Queue\Jobs\RedisJob  $job
@@ -307,6 +311,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete a reserved job from the reserved queue and release it.
+	 * 从预留队列中删除预留作业并释放
      *
      * @param  string  $queue
      * @param  \Illuminate\Queue\Jobs\RedisJob  $job
@@ -325,6 +330,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete all of the jobs from the queue.
+	 * 从队列中删除所有作业
      *
      * @param  string  $queue
      * @return int
@@ -341,6 +347,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get a random ID string.
+	 * 获取一个随机ID字符串
      *
      * @return string
      */
@@ -351,6 +358,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the queue or return the default.
+	 * 得到队列或返回默认值
      *
      * @param  string|null  $queue
      * @return string
@@ -362,6 +370,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the connection for the queue.
+	 * 得到队列连接
      *
      * @return \Illuminate\Redis\Connections\Connection
      */
@@ -372,6 +381,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the underlying Redis instance.
+	 * 得到底层Redis实例
      *
      * @return \Illuminate\Contracts\Redis\Factory
      */

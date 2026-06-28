@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，工具，链接解析器助手
+ */
 
 declare(strict_types=1);
 
@@ -25,6 +28,7 @@ final class LinkParserHelper
 {
     /**
      * Attempt to parse link destination
+	 * 尝试解析链接目的地
      *
      * @return string|null The string, or null if no match
      */
@@ -67,6 +71,7 @@ final class LinkParserHelper
 
     /**
      * Attempt to parse link title (sans quotes)
+	 * 尝试解析链接标题(sans引号)
      *
      * @return string|null The string, or null if no match
      */

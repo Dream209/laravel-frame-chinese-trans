@@ -1,4 +1,7 @@
 <?php
+/**
+ * Cron，月字段
+ */
 
 declare(strict_types=1);
 

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Carbon，特性，神奇的参数
+ */
 
 /**
  * This file is part of the Carbon package.
@@ -13,8 +16,10 @@ namespace Carbon\Traits;
 
 /**
  * Trait MagicParameter.
+ * MagicParameter特征。
  *
  * Allows to retrieve parameter in magic calls by index or name.
+ * 允许通过索引或名称检索魔术调用中的参数。
  */
 trait MagicParameter
 {

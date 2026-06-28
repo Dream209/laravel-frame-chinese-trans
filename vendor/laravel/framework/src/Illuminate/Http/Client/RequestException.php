@@ -9,6 +9,7 @@ class RequestException extends HttpClientException
 {
     /**
      * The response instance.
+	 * 响应实例
      *
      * @var \Illuminate\Http\Client\Response
      */
@@ -16,6 +17,7 @@ class RequestException extends HttpClientException
 
     /**
      * Create a new exception instance.
+	 * 创建新的异常实例
      *
      * @param  \Illuminate\Http\Client\Response  $response
      * @return void
@@ -29,6 +31,7 @@ class RequestException extends HttpClientException
 
     /**
      * Prepare the exception message.
+	 * 准备异常消息
      *
      * @param  \Illuminate\Http\Client\Response  $response
      * @return string

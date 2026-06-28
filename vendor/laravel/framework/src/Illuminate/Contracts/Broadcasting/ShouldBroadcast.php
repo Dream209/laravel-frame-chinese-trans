@@ -9,7 +9,7 @@ interface ShouldBroadcast
 {
     /**
      * Get the channels the event should broadcast on.
-	 * 得到应该广播的事件信道
+	 * 获取该事件应该播放的频道
      *
      * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]|string[]|string
      */

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，支持，测试，假装，挂起假链
+ */
 
 namespace Illuminate\Support\Testing\Fakes;
 
@@ -10,6 +13,7 @@ class PendingChainFake extends PendingChain
 {
     /**
      * The fake bus instance.
+	 * 假总线实例
      *
      * @var \Illuminate\Support\Testing\Fakes\BusFake
      */
@@ -17,6 +21,7 @@ class PendingChainFake extends PendingChain
 
     /**
      * Create a new pending chain instance.
+	 * 创建一个新的挂起链实例
      *
      * @param  \Illuminate\Support\Testing\Fakes\BusFake  $bus
      * @param  mixed  $job
@@ -32,6 +37,7 @@ class PendingChainFake extends PendingChain
 
     /**
      * Dispatch the job with the given arguments.
+	 * 使用给定的参数调度作业
      *
      * @return \Illuminate\Foundation\Bus\PendingDispatch
      */

@@ -19,6 +19,7 @@ class RouteParameterBinder
 
     /**
      * Create a new Route parameter binder instance.
+	 * 创建一个新的路由参数绑定实例
      *
      * @param  \Illuminate\Routing\Route  $route
      * @return void
@@ -30,6 +31,7 @@ class RouteParameterBinder
 
     /**
      * Get the parameters for the route.
+	 * 获取路由的参数
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array
@@ -41,6 +43,7 @@ class RouteParameterBinder
         // If the route has a regular expression for the host part of the URI, we will
         // compile that and get the parameter matches for this domain. We will then
         // merge them into this parameters array so that this array is completed.
+		// 如果路由有URI的主机部分的正则表达式，我们将编译它并获取此域的参数匹配。
         if (! is_null($this->route->compiled->getHostRegex())) {
             $parameters = $this->bindHostParameters(
                 $request, $parameters
@@ -52,6 +55,7 @@ class RouteParameterBinder
 
     /**
      * Get the parameter matches for the path portion of the URI.
+	 * 得到URI的路径部分的参数匹配
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array
@@ -67,6 +71,7 @@ class RouteParameterBinder
 
     /**
      * Extract the parameter list from the host part of the request.
+	 * 从请求的主机部分提取参数列表
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  array  $parameters
@@ -81,6 +86,7 @@ class RouteParameterBinder
 
     /**
      * Combine a set of parameter matches with the route's keys.
+	 * 将一组参数匹配与路由的关键字组合起来
      *
      * @param  array  $matches
      * @return array

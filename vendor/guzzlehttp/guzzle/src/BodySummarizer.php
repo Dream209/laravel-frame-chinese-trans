@@ -1,4 +1,7 @@
 <?php
+/**
+ * GuzzleHttp，主体摘要
+ */
 
 namespace GuzzleHttp;
 
@@ -18,6 +21,7 @@ final class BodySummarizer implements BodySummarizerInterface
 
     /**
      * Returns a summarized message body.
+	 * 返回一个总结消息体
      */
     public function summarize(MessageInterface $message): ?string
     {

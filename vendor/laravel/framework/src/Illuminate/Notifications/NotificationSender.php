@@ -37,6 +37,7 @@ class NotificationSender
 
     /**
      * The event dispatcher.
+	 * 事件调度程序
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -44,6 +45,7 @@ class NotificationSender
 
     /**
      * The locale to be used when sending notifications.
+	 * 发送通知时要使用的区域设置
      *
      * @var string|null
      */
@@ -69,6 +71,7 @@ class NotificationSender
 
     /**
      * Send the given notification to the given notifiable entities.
+	 * 将给定的通知发送到给定的可通知实体
      *
      * @param  \Illuminate\Support\Collection|array|mixed  $notifiables
      * @param  mixed  $notification
@@ -87,6 +90,7 @@ class NotificationSender
 
     /**
      * Send the given notification immediately.
+	 * 立即发送给定的通知
      *
      * @param  \Illuminate\Support\Collection|array|mixed  $notifiables
      * @param  mixed  $notification
@@ -118,6 +122,7 @@ class NotificationSender
 
     /**
      * Get the notifiable's preferred locale for the notification.
+	 * 获取通知的被通知对象的首选语言环境
      *
      * @param  mixed  $notifiable
      * @param  mixed  $notification
@@ -134,6 +139,7 @@ class NotificationSender
 
     /**
      * Send the given notification to the given notifiable via a channel.
+	 * 通过通道将给定的通知发送给给定的通知对象
      *
      * @param  mixed  $notifiable
      * @param  string  $id
@@ -160,6 +166,7 @@ class NotificationSender
 
     /**
      * Determines if the notification can be sent.
+	 * 确定是否可以发送通知
      *
      * @param  mixed  $notifiable
      * @param  mixed  $notification
@@ -180,6 +187,7 @@ class NotificationSender
 
     /**
      * Queue the given notification instances.
+	 * 将给定的通知实例排队
      *
      * @param  mixed  $notifiables
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -197,18 +205,10 @@ class NotificationSender
             foreach ((array) $original->via($notifiable) as $channel) {
                 $notification = clone $original;
 
-                if (! $notification->id) {
-                    $notification->id = $notificationId;
-                }
+                $notification->id = $notificationId;
 
                 if (! is_null($this->locale)) {
                     $notification->locale = $this->locale;
-                }
-
-                $connection = $notification->connection;
-
-                if (method_exists($notification, 'viaConnections')) {
-                    $connection = $notification->viaConnections()[$channel] ?? null;
                 }
 
                 $queue = $notification->queue;
@@ -217,27 +217,20 @@ class NotificationSender
                     $queue = $notification->viaQueues()[$channel] ?? null;
                 }
 
-                $delay = $notification->delay;
-
-                if (method_exists($notification, 'withDelay')) {
-                    $delay = $notification->withDelay($notifiable, $channel) ?? null;
-                }
-
-                $middleware = $notification->middleware ?? [];
-
-                if (method_exists($notification, 'middleware')) {
-                    $middleware = array_merge(
-                        $notification->middleware($notifiable, $channel),
-                        $middleware
-                    );
-                }
-
                 $this->bus->dispatch(
                     (new SendQueuedNotifications($notifiable, $notification, [$channel]))
-                            ->onConnection($connection)
+                            ->onConnection($notification->connection)
                             ->onQueue($queue)
-                            ->delay(is_array($delay) ? ($delay[$channel] ?? null) : $delay)
-                            ->through($middleware)
+                            ->delay(is_array($notification->delay) ?
+                                    ($notification->delay[$channel] ?? null)
+                                    : $notification->delay
+                            )
+                            ->through(
+                                array_merge(
+                                    method_exists($notification, 'middleware') ? $notification->middleware() : [],
+                                    $notification->middleware ?? []
+                                )
+                            )
                 );
             }
         }

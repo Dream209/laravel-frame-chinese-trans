@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，Redis，连接，包装 Php Redis 值
+ */
 
 namespace Illuminate\Redis\Connections;
 
@@ -10,6 +13,7 @@ trait PacksPhpRedisValues
 {
     /**
      * Indicates if Redis supports packing.
+	 * 指示Redis是否支持打包
      *
      * @var bool|null
      */
@@ -17,6 +21,7 @@ trait PacksPhpRedisValues
 
     /**
      * Indicates if Redis supports LZF compression.
+	 * 表示Redis是否支持LZF压缩
      *
      * @var bool|null
      */
@@ -24,6 +29,7 @@ trait PacksPhpRedisValues
 
     /**
      * Indicates if Redis supports Zstd compression.
+	 * Redis是否支持Zstd压缩
      *
      * @var bool|null
      */
@@ -31,6 +37,7 @@ trait PacksPhpRedisValues
 
     /**
      * Prepares the given values to be used with the `eval` command, including serialization and compression.
+	 * 准备与'eval'命令一起使用的给定值，包括序列化和压缩。
      *
      * @param  array<int|string,string>  $values
      * @return array<int|string,string>
@@ -84,6 +91,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if compression is enabled.
+	 * 确定是否启用了压缩
      *
      * @return bool
      */
@@ -95,6 +103,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if LZF compression is enabled.
+	 * 确定是否启用了LZF压缩
      *
      * @return bool
      */
@@ -106,6 +115,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if ZSTD compression is enabled.
+	 * 确定是否启用了ZSTD压缩
      *
      * @return bool
      */
@@ -117,6 +127,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if LZ4 compression is enabled.
+	 * 确定是否启用了LZ4压缩
      *
      * @return bool
      */
@@ -128,6 +139,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if the current PhpRedis extension version supports packing.
+	 * 确定当前PhpRedis扩展版本是否支持打包
      *
      * @return bool
      */
@@ -142,6 +154,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if the current PhpRedis extension version supports LZF compression.
+	 * 确定当前PhpRedis扩展版本是否支持LZF压缩
      *
      * @return bool
      */
@@ -156,6 +169,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if the current PhpRedis extension version supports Zstd compression.
+	 * 确定当前PhpRedis扩展版本是否支持Zstd压缩
      *
      * @return bool
      */
@@ -170,6 +184,7 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if the PhpRedis extension version is at least the given version.
+	 * 确定PhpRedis扩展版本是否至少是给定的版本
      *
      * @param  string  $version
      * @return bool

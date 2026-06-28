@@ -1,7 +1,11 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，请求
+ */
 
 /*
  * This file is part of the Symfony package.
+ * 该文件是Symfony包的一部分
  *
  * (c) Fabien Potencier <fabien@symfony.com>
  *
@@ -29,6 +33,7 @@ class_exists(ServerBag::class);
 
 /**
  * Request represents an HTTP request.
+ * Request表示HTTP请求
  *
  * The methods dealing with URL accept / return a raw path (% encoded):
  *   * getBasePath
@@ -49,6 +54,8 @@ class Request
     public const HEADER_X_FORWARDED_PORT = 0b010000;
     public const HEADER_X_FORWARDED_PREFIX = 0b100000;
 
+    /** @deprecated since Symfony 5.2, use either "HEADER_X_FORWARDED_FOR | HEADER_X_FORWARDED_HOST | HEADER_X_FORWARDED_PORT | HEADER_X_FORWARDED_PROTO" or "HEADER_X_FORWARDED_AWS_ELB" or "HEADER_X_FORWARDED_TRAEFIK" constants instead. */
+    public const HEADER_X_FORWARDED_ALL = 0b1011110; // All "X-Forwarded-*" headers sent by "usual" reverse proxy
     public const HEADER_X_FORWARDED_AWS_ELB = 0b0011010; // AWS ELB doesn't send X-Forwarded-Host
     public const HEADER_X_FORWARDED_TRAEFIK = 0b0111110; // All "X-Forwarded-*" headers sent by Traefik reverse proxy
 
@@ -82,6 +89,7 @@ class Request
 
     /**
      * Custom parameters.
+	 * 自定义参数
      *
      * @var ParameterBag
      */
@@ -89,8 +97,7 @@ class Request
 
     /**
      * Request body parameters ($_POST).
-     *
-     * @see getPayload() for portability between content types
+	 * 请求主体参数($_POST)
      *
      * @var InputBag
      */
@@ -98,6 +105,7 @@ class Request
 
     /**
      * Query string parameters ($_GET).
+	 * 查询字符串参数($_GET)
      *
      * @var InputBag
      */
@@ -105,6 +113,7 @@ class Request
 
     /**
      * Server and execution environment parameters ($_SERVER).
+	 * 服务器和执行环境参数($_SERVER)
      *
      * @var ServerBag
      */
@@ -112,6 +121,7 @@ class Request
 
     /**
      * Uploaded files ($_FILES).
+	 * 上传文件
      *
      * @var FileBag
      */
@@ -119,6 +129,7 @@ class Request
 
     /**
      * Cookies ($_COOKIE).
+	 * Cookie
      *
      * @var InputBag
      */
@@ -126,6 +137,7 @@ class Request
 
     /**
      * Headers (taken from the $_SERVER).
+	 * 头
      *
      * @var HeaderBag
      */
@@ -137,57 +149,57 @@ class Request
     protected $content;
 
     /**
-     * @var string[]|null
+     * @var array
      */
     protected $languages;
 
     /**
-     * @var string[]|null
+     * @var array
      */
     protected $charsets;
 
     /**
-     * @var string[]|null
+     * @var array
      */
     protected $encodings;
 
     /**
-     * @var string[]|null
+     * @var array
      */
     protected $acceptableContentTypes;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $pathInfo;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $requestUri;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $baseUrl;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $basePath;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $method;
 
     /**
-     * @var string|null
+     * @var string
      */
     protected $format;
 
     /**
-     * @var SessionInterface|callable():SessionInterface|null
+     * @var SessionInterface|callable(): SessionInterface
      */
     protected $session;
 
@@ -202,20 +214,25 @@ class Request
     protected $defaultLocale = 'en';
 
     /**
-     * @var array<string, string[]>|null
+     * @var array
      */
     protected static $formats;
 
     protected static $requestFactory;
 
-    private ?string $preferredFormat = null;
-    private bool $isHostValid = true;
-    private bool $isForwardedValid = true;
-    private bool $isSafeContentPreferred;
+    /**
+     * @var string|null
+     */
+    private $preferredFormat;
+    private $isHostValid = true;
+    private $isForwardedValid = true;
 
-    private array $trustedValuesCache = [];
+    /**
+     * @var bool|null
+     */
+    private $isSafeContentPreferred;
 
-    private static int $trustedHeaderSet = -1;
+    private static $trustedHeaderSet = -1;
 
     private const FORWARDED_PARAMS = [
         self::HEADER_X_FORWARDED_FOR => 'for',
@@ -227,6 +244,7 @@ class Request
     /**
      * Names for headers that can be trusted when
      * using trusted proxies.
+	 * 可信任的标头名称当使用可信代理
      *
      * The FORWARDED header is the standard as of rfc7239.
      *
@@ -261,8 +279,10 @@ class Request
 
     /**
      * Sets the parameters for this request.
+	 * 设置此请求的参数
      *
      * This method also re-initializes all properties.
+	 * 此方法还会重新初始化所有属性
      *
      * @param array                $query      The GET parameters
      * @param array                $request    The POST parameters
@@ -271,8 +291,6 @@ class Request
      * @param array                $files      The FILES parameters
      * @param array                $server     The SERVER parameters
      * @param string|resource|null $content    The raw body data
-     *
-     * @return void
      */
     public function initialize(array $query = [], array $request = [], array $attributes = [], array $cookies = [], array $files = [], array $server = [], $content = null)
     {
@@ -299,8 +317,11 @@ class Request
 
     /**
      * Creates a new request with values from PHP's super globals.
+	 * 用超全局变量创建一个新请求
+     *
+     * @return static
      */
-    public static function createFromGlobals(): static
+    public static function createFromGlobals()
     {
         $request = self::createRequestFromFactory($_GET, $_POST, [], $_COOKIE, $_FILES, $_SERVER);
 
@@ -316,6 +337,7 @@ class Request
 
     /**
      * Creates a Request based on a given URI and configuration.
+	 * 基于给定的URI和配置创建请求
      *
      * The information contained in the URI always take precedence
      * over the other information (server and parameters).
@@ -328,9 +350,11 @@ class Request
      * @param array                $server     The server parameters ($_SERVER)
      * @param string|resource|null $content    The raw body data
      *
+     * @return static
+     *
      * @throws BadRequestException When the URI is invalid
      */
-    public static function create(string $uri, string $method = 'GET', array $parameters = [], array $cookies = [], array $files = [], array $server = [], $content = null): static
+    public static function create(string $uri, string $method = 'GET', array $parameters = [], array $cookies = [], array $files = [], array $server = [], $content = null)
     {
         $server = array_replace([
             'SERVER_NAME' => 'localhost',
@@ -438,12 +462,11 @@ class Request
 
     /**
      * Sets a callable able to create a Request instance.
+	 * 设置一个可调用对象来创建一个Request实例
      *
      * This is mainly useful when you need to override the Request class
      * to keep BC with an existing system. It should not be used for any
      * other purpose.
-     *
-     * @return void
      */
     public static function setFactory(?callable $callable)
     {
@@ -452,6 +475,7 @@ class Request
 
     /**
      * Clones a request and overrides some of its parameters.
+	 * 克隆请求并覆盖它的一些参数
      *
      * @param array|null $query      The GET parameters
      * @param array|null $request    The POST parameters
@@ -459,8 +483,10 @@ class Request
      * @param array|null $cookies    The COOKIE parameters
      * @param array|null $files      The FILES parameters
      * @param array|null $server     The SERVER parameters
+     *
+     * @return static
      */
-    public function duplicate(?array $query = null, ?array $request = null, ?array $attributes = null, ?array $cookies = null, ?array $files = null, ?array $server = null): static
+    public function duplicate(?array $query = null, ?array $request = null, ?array $attributes = null, ?array $cookies = null, ?array $files = null, ?array $server = null)
     {
         $dup = clone $this;
         if (null !== $query) {
@@ -506,6 +532,7 @@ class Request
 
     /**
      * Clones the current request.
+	 * 克隆当前请求
      *
      * Note that the session is not cloned as duplicated requests
      * are most of the time sub-requests of the main one.
@@ -521,7 +548,13 @@ class Request
         $this->headers = clone $this->headers;
     }
 
-    public function __toString(): string
+    /**
+     * Returns the request as a string.
+	 * 以字符串形式返回请求
+     *
+     * @return string
+     */
+    public function __toString()
     {
         $content = $this->getContent();
 
@@ -537,7 +570,7 @@ class Request
         }
 
         return
-            \sprintf('%s %s %s', $this->getMethod(), $this->getRequestUri(), $this->server->get('SERVER_PROTOCOL'))."\r\n".
+            sprintf('%s %s %s', $this->getMethod(), $this->getRequestUri(), $this->server->get('SERVER_PROTOCOL'))."\r\n".
             $this->headers.
             $cookieHeader."\r\n".
             $content;
@@ -545,11 +578,10 @@ class Request
 
     /**
      * Overrides the PHP global variables according to this request instance.
+	 * 根据该请求实例重写PHP全局变量
      *
      * It overrides $_GET, $_POST, $_REQUEST, $_SERVER, $_COOKIE.
      * $_FILES is never overridden, see rfc1867
-     *
-     * @return void
      */
     public function overrideGlobals()
     {
@@ -585,16 +617,18 @@ class Request
 
     /**
      * Sets a list of trusted proxies.
+	 * 设置受信任代理的列表
      *
      * You should only list the reverse proxies that you manage directly.
      *
      * @param array $proxies          A list of trusted proxies, the string 'REMOTE_ADDR' will be replaced with $_SERVER['REMOTE_ADDR']
      * @param int   $trustedHeaderSet A bit field of Request::HEADER_*, to set which headers to trust from your proxies
-     *
-     * @return void
      */
     public static function setTrustedProxies(array $proxies, int $trustedHeaderSet)
     {
+        if (self::HEADER_X_FORWARDED_ALL === $trustedHeaderSet) {
+            trigger_deprecation('symfony/http-foundation', '5.2', 'The "HEADER_X_FORWARDED_ALL" constant is deprecated, use either "HEADER_X_FORWARDED_FOR | HEADER_X_FORWARDED_HOST | HEADER_X_FORWARDED_PORT | HEADER_X_FORWARDED_PROTO" or "HEADER_X_FORWARDED_AWS_ELB" or "HEADER_X_FORWARDED_TRAEFIK" constants instead.');
+        }
         self::$trustedProxies = array_reduce($proxies, function ($proxies, $proxy) {
             if ('REMOTE_ADDR' !== $proxy) {
                 $proxies[] = $proxy;
@@ -609,57 +643,64 @@ class Request
 
     /**
      * Gets the list of trusted proxies.
+	 * 获取受信任代理的列表
      *
-     * @return string[]
+     * @return array
      */
-    public static function getTrustedProxies(): array
+    public static function getTrustedProxies()
     {
         return self::$trustedProxies;
     }
 
     /**
      * Gets the set of trusted headers from trusted proxies.
+	 * 从可信代理获取一组可信标头
      *
      * @return int A bit field of Request::HEADER_* that defines which headers are trusted from your proxies
      */
-    public static function getTrustedHeaderSet(): int
+    public static function getTrustedHeaderSet()
     {
         return self::$trustedHeaderSet;
     }
 
     /**
      * Sets a list of trusted host patterns.
+	 * 设置受信任主机模式的列表
      *
      * You should only list the hosts you manage using regexs.
      *
      * @param array $hostPatterns A list of trusted host patterns
-     *
-     * @return void
      */
     public static function setTrustedHosts(array $hostPatterns)
     {
-        self::$trustedHostPatterns = array_map(fn ($hostPattern) => \sprintf('{%s}i', $hostPattern), $hostPatterns);
+        self::$trustedHostPatterns = array_map(function ($hostPattern) {
+            return sprintf('{%s}i', $hostPattern);
+        }, $hostPatterns);
         // we need to reset trusted hosts on trusted host patterns change
         self::$trustedHosts = [];
     }
 
     /**
      * Gets the list of trusted host patterns.
+	 * 获取受信任主机模式的列表
      *
-     * @return string[]
+     * @return array
      */
-    public static function getTrustedHosts(): array
+    public static function getTrustedHosts()
     {
         return self::$trustedHostPatterns;
     }
 
     /**
      * Normalizes a query string.
+	 * 规范化查询字符串
      *
      * It builds a normalized query string, where keys/value pairs are alphabetized,
      * have consistent escaping and unneeded delimiters are removed.
+     *
+     * @return string
      */
-    public static function normalizeQueryString(?string $qs): string
+    public static function normalizeQueryString(?string $qs)
     {
         if ('' === ($qs ?? '')) {
             return '';
@@ -673,6 +714,7 @@ class Request
 
     /**
      * Enables support for the _method request parameter to determine the intended HTTP method.
+	 * 启用对_method请求参数的支持，以确定预期的HTTP方法。
      *
      * Be warned that enabling this feature might lead to CSRF issues in your code.
      * Check that you are using CSRF tokens when required.
@@ -681,8 +723,6 @@ class Request
      * If these methods are not protected against CSRF, this presents a possible vulnerability.
      *
      * The HTTP method can only be overridden when the real HTTP method is POST.
-     *
-     * @return void
      */
     public static function enableHttpMethodParameterOverride()
     {
@@ -691,14 +731,18 @@ class Request
 
     /**
      * Checks whether support for the _method request parameter is enabled.
+	 * 检查是否支持_method请求参数
+     *
+     * @return bool
      */
-    public static function getHttpMethodParameterOverride(): bool
+    public static function getHttpMethodParameterOverride()
     {
         return self::$httpMethodParameterOverride;
     }
 
     /**
      * Gets a "parameter" value from any bag.
+	 * 从任何包获取“参数”值。
      *
      * This method is mainly useful for libraries that want to provide some flexibility. If you don't need the
      * flexibility in controllers, it is better to explicitly get request parameters from the appropriate
@@ -706,9 +750,13 @@ class Request
      *
      * Order of precedence: PATH (routing placeholders or custom attributes), GET, POST
      *
-     * @internal use explicit input sources instead
+     * @param mixed $default The default value if the parameter key does not exist
+     *
+     * @return mixed
+     *
+     * @internal since Symfony 5.4, use explicit input sources instead
      */
-    public function get(string $key, mixed $default = null): mixed
+    public function get(string $key, $default = null)
     {
         if ($this !== $result = $this->attributes->get($key, $this)) {
             return $result;
@@ -727,10 +775,11 @@ class Request
 
     /**
      * Gets the Session.
+	 * 获取会话
      *
-     * @throws SessionNotFoundException When session is not set properly
+     * @return SessionInterface
      */
-    public function getSession(): SessionInterface
+    public function getSession()
     {
         $session = $this->session;
         if (!$session instanceof SessionInterface && null !== $session) {
@@ -747,8 +796,11 @@ class Request
     /**
      * Whether the request contains a Session which was started in one of the
      * previous requests.
+	 * 请求是否包含在其中一个先前的请求中启动的会话
+     *
+     * @return bool
      */
-    public function hasPreviousSession(): bool
+    public function hasPreviousSession()
     {
         // the check for $this->session avoids malicious users trying to fake a session cookie with proper name
         return $this->hasSession() && $this->cookies->has($this->getSession()->getName());
@@ -756,21 +808,23 @@ class Request
 
     /**
      * Whether the request contains a Session object.
+	 * 请求是否包含Session对象
      *
      * This method does not give any information about the state of the session object,
      * like whether the session is started or not. It is just a way to check if this Request
      * is associated with a Session instance.
      *
      * @param bool $skipIfUninitialized When true, ignores factories injected by `setSessionFactory`
+     *
+     * @return bool
      */
-    public function hasSession(bool $skipIfUninitialized = false): bool
+    public function hasSession(/* bool $skipIfUninitialized = false */)
     {
+        $skipIfUninitialized = \func_num_args() > 0 ? func_get_arg(0) : false;
+
         return null !== $this->session && (!$skipIfUninitialized || $this->session instanceof SessionInterface);
     }
 
-    /**
-     * @return void
-     */
     public function setSession(SessionInterface $session)
     {
         $this->session = $session;
@@ -781,13 +835,14 @@ class Request
      *
      * @param callable(): SessionInterface $factory
      */
-    public function setSessionFactory(callable $factory): void
+    public function setSessionFactory(callable $factory)
     {
-        $this->session = $factory(...);
+        $this->session = $factory;
     }
 
     /**
      * Returns the client IP addresses.
+	 * 返回客户端IP地址
      *
      * In the returned array the most trusted IP address is first, and the
      * least trusted one last. The "real" client IP address is the last one,
@@ -795,9 +850,11 @@ class Request
      *
      * Use this method carefully; you should use getClientIp() instead.
      *
+     * @return array
+     *
      * @see getClientIp()
      */
-    public function getClientIps(): array
+    public function getClientIps()
     {
         $ip = $this->server->get('REMOTE_ADDR');
 
@@ -810,6 +867,7 @@ class Request
 
     /**
      * Returns the client IP address.
+	 * 返回客户端IP地址
      *
      * This method can read the client IP address from the "X-Forwarded-For" header
      * when trusted proxies were set via "setTrustedProxies()". The "X-Forwarded-For"
@@ -821,10 +879,12 @@ class Request
      * ("Client-Ip" for instance), configure it via the $trustedHeaderSet
      * argument of the Request::setTrustedProxies() method instead.
      *
+     * @return string|null
+     *
      * @see getClientIps()
      * @see https://wikipedia.org/wiki/X-Forwarded-For
      */
-    public function getClientIp(): ?string
+    public function getClientIp()
     {
         $ipAddresses = $this->getClientIps();
 
@@ -833,14 +893,18 @@ class Request
 
     /**
      * Returns current script name.
+	 * 返回当前脚本名称
+     *
+     * @return string
      */
-    public function getScriptName(): string
+    public function getScriptName()
     {
         return $this->server->get('SCRIPT_NAME', $this->server->get('ORIG_SCRIPT_NAME', ''));
     }
 
     /**
      * Returns the path being requested relative to the executed script.
+	 * 返回被请求的相对于已执行脚本的路径
      *
      * The path info always starts with a /.
      *
@@ -853,13 +917,18 @@ class Request
      *
      * @return string The raw path (i.e. not urldecoded)
      */
-    public function getPathInfo(): string
+    public function getPathInfo()
     {
-        return $this->pathInfo ??= $this->preparePathInfo();
+        if (null === $this->pathInfo) {
+            $this->pathInfo = $this->preparePathInfo();
+        }
+
+        return $this->pathInfo;
     }
 
     /**
      * Returns the root path from which this request is executed.
+	 * 返回执行此请求的根路径
      *
      * Suppose that an index.php file instantiates this request object:
      *
@@ -870,13 +939,18 @@ class Request
      *
      * @return string The raw path (i.e. not urldecoded)
      */
-    public function getBasePath(): string
+    public function getBasePath()
     {
-        return $this->basePath ??= $this->prepareBasePath();
+        if (null === $this->basePath) {
+            $this->basePath = $this->prepareBasePath();
+        }
+
+        return $this->basePath;
     }
 
     /**
      * Returns the root URL from which this request is executed.
+	 * 返回执行此请求的根URL
      *
      * The base URL never ends with a /.
      *
@@ -885,7 +959,7 @@ class Request
      *
      * @return string The raw URL (i.e. not urldecoded)
      */
-    public function getBaseUrl(): string
+    public function getBaseUrl()
     {
         $trustedPrefix = '';
 
@@ -900,24 +974,33 @@ class Request
     /**
      * Returns the real base URL received by the webserver from which this request is executed.
      * The URL does not include trusted reverse proxy prefix.
+	 * 返回执行此请求的web服务器接收到的真实基本URL。
      *
      * @return string The raw URL (i.e. not urldecoded)
      */
     private function getBaseUrlReal(): string
     {
-        return $this->baseUrl ??= $this->prepareBaseUrl();
+        if (null === $this->baseUrl) {
+            $this->baseUrl = $this->prepareBaseUrl();
+        }
+
+        return $this->baseUrl;
     }
 
     /**
      * Gets the request's scheme.
+	 * 获取请求的模式
+     *
+     * @return string
      */
-    public function getScheme(): string
+    public function getScheme()
     {
         return $this->isSecure() ? 'https' : 'http';
     }
 
     /**
      * Returns the port on which the request is made.
+	 * 返回发出请求的端口
      *
      * This method can read the client port from the "X-Forwarded-Port" header
      * when trusted proxies were set via "setTrustedProxies()".
@@ -926,7 +1009,7 @@ class Request
      *
      * @return int|string|null Can be a string if fetched from the server bag
      */
-    public function getPort(): int|string|null
+    public function getPort()
     {
         if ($this->isFromTrustedProxy() && $host = $this->getTrustedValues(self::HEADER_X_FORWARDED_PORT)) {
             $host = $host[0];
@@ -951,26 +1034,33 @@ class Request
 
     /**
      * Returns the user.
+	 * 返回用户
+     *
+     * @return string|null
      */
-    public function getUser(): ?string
+    public function getUser()
     {
         return $this->headers->get('PHP_AUTH_USER');
     }
 
     /**
      * Returns the password.
+	 * 返回密码
+     *
+     * @return string|null
      */
-    public function getPassword(): ?string
+    public function getPassword()
     {
         return $this->headers->get('PHP_AUTH_PW');
     }
 
     /**
      * Gets the user info.
+	 * 获取用户信息
      *
      * @return string|null A user name if any and, optionally, scheme-specific information about how to gain authorization to access the server
      */
-    public function getUserInfo(): ?string
+    public function getUserInfo()
     {
         $userinfo = $this->getUser();
 
@@ -984,15 +1074,18 @@ class Request
 
     /**
      * Returns the HTTP host being requested.
+	 * 返回被请求的HTTP主机
      *
      * The port name will be appended to the host if it's non-standard.
+     *
+     * @return string
      */
-    public function getHttpHost(): string
+    public function getHttpHost()
     {
         $scheme = $this->getScheme();
         $port = $this->getPort();
 
-        if (('http' === $scheme && 80 == $port) || ('https' === $scheme && 443 == $port)) {
+        if (('http' == $scheme && 80 == $port) || ('https' == $scheme && 443 == $port)) {
             return $this->getHost();
         }
 
@@ -1001,31 +1094,42 @@ class Request
 
     /**
      * Returns the requested URI (path and query string).
+	 * 返回请求的URI(路径和查询字符串)
      *
      * @return string The raw URI (i.e. not URI decoded)
      */
-    public function getRequestUri(): string
+    public function getRequestUri()
     {
-        return $this->requestUri ??= $this->prepareRequestUri();
+        if (null === $this->requestUri) {
+            $this->requestUri = $this->prepareRequestUri();
+        }
+
+        return $this->requestUri;
     }
 
     /**
      * Gets the scheme and HTTP host.
+	 * 获取模式和HTTP主机
      *
      * If the URL was called with basic authentication, the user
      * and the password are not added to the generated string.
+     *
+     * @return string
      */
-    public function getSchemeAndHttpHost(): string
+    public function getSchemeAndHttpHost()
     {
         return $this->getScheme().'://'.$this->getHttpHost();
     }
 
     /**
      * Generates a normalized URI (URL) for the Request.
+	 * 为请求生成一个规范化的URI （URL）
+     *
+     * @return string
      *
      * @see getQueryString()
      */
-    public function getUri(): string
+    public function getUri()
     {
         if (null !== $qs = $this->getQueryString()) {
             $qs = '?'.$qs;
@@ -1036,16 +1140,20 @@ class Request
 
     /**
      * Generates a normalized URI for the given path.
+	 * 为给定路径生成规范化的URI
      *
      * @param string $path A path to use instead of the current one
+     *
+     * @return string
      */
-    public function getUriForPath(string $path): string
+    public function getUriForPath(string $path)
     {
         return $this->getSchemeAndHttpHost().$this->getBaseUrl().$path;
     }
 
     /**
      * Returns the path as relative reference from the current Request path.
+	 * 从当前请求路径返回路径作为相对引用。
      *
      * Only the URIs path component (no schema, host etc.) is relevant and must be given.
      * Both paths must be absolute and not contain relative parts.
@@ -1058,8 +1166,10 @@ class Request
      * - "/a/b/"        -> "../"
      * - "/a/b/c/other" -> "other"
      * - "/a/x/y"       -> "../../x/y"
+     *
+     * @return string
      */
-    public function getRelativeUriForPath(string $path): string
+    public function getRelativeUriForPath(string $path)
     {
         // be sure that we are dealing with an absolute path
         if (!isset($path[0]) || '/' !== $path[0]) {
@@ -1097,11 +1207,14 @@ class Request
 
     /**
      * Generates the normalized query string for the Request.
+	 * 为请求生成规范化查询字符串
      *
      * It builds a normalized query string, where keys/value pairs are alphabetized
      * and have consistent escaping.
+     *
+     * @return string|null
      */
-    public function getQueryString(): ?string
+    public function getQueryString()
     {
         $qs = static::normalizeQueryString($this->server->get('QUERY_STRING'));
 
@@ -1110,13 +1223,16 @@ class Request
 
     /**
      * Checks whether the request is secure or not.
+	 * 检查请求是否安全
      *
      * This method can read the client protocol from the "X-Forwarded-Proto" header
      * when trusted proxies were set via "setTrustedProxies()".
      *
      * The "X-Forwarded-Proto" header must contain the protocol: "https" or "http".
+     *
+     * @return bool
      */
-    public function isSecure(): bool
+    public function isSecure()
     {
         if ($this->isFromTrustedProxy() && $proto = $this->getTrustedValues(self::HEADER_X_FORWARDED_PROTO)) {
             return \in_array(strtolower($proto[0]), ['https', 'on', 'ssl', '1'], true);
@@ -1129,15 +1245,18 @@ class Request
 
     /**
      * Returns the host name.
+	 * 返回主机名
      *
      * This method can read the client host name from the "X-Forwarded-Host" header
      * when trusted proxies were set via "setTrustedProxies()".
      *
      * The "X-Forwarded-Host" header must contain the client host name.
      *
+     * @return string
+     *
      * @throws SuspiciousOperationException when the host name is invalid or not trusted
      */
-    public function getHost(): string
+    public function getHost()
     {
         if ($this->isFromTrustedProxy() && $host = $this->getTrustedValues(self::HEADER_X_FORWARDED_HOST)) {
             $host = $host[0];
@@ -1160,7 +1279,7 @@ class Request
             }
             $this->isHostValid = false;
 
-            throw new SuspiciousOperationException(\sprintf('Invalid Host "%s".', $host));
+            throw new SuspiciousOperationException(sprintf('Invalid Host "%s".', $host));
         }
 
         if (\count(self::$trustedHostPatterns) > 0) {
@@ -1183,7 +1302,7 @@ class Request
             }
             $this->isHostValid = false;
 
-            throw new SuspiciousOperationException(\sprintf('Untrusted Host "%s".', $host));
+            throw new SuspiciousOperationException(sprintf('Untrusted Host "%s".', $host));
         }
 
         return $host;
@@ -1191,8 +1310,7 @@ class Request
 
     /**
      * Sets the request method.
-     *
-     * @return void
+	 * 设置请求方法
      */
     public function setMethod(string $method)
     {
@@ -1202,6 +1320,7 @@ class Request
 
     /**
      * Gets the request "intended" method.
+	 * 获取请求"预期"方法
      *
      * If the X-HTTP-Method-Override header is set, and if the method is a POST,
      * then it is used to determine the "real" intended HTTP method.
@@ -1211,9 +1330,11 @@ class Request
      *
      * The method is always an uppercased string.
      *
+     * @return string
+     *
      * @see getRealMethod()
      */
-    public function getMethod(): string
+    public function getMethod()
     {
         if (null !== $this->method) {
             return $this->method;
@@ -1250,18 +1371,24 @@ class Request
 
     /**
      * Gets the "real" request method.
+	 * 获取"真正的"请求方法
+     *
+     * @return string
      *
      * @see getMethod()
      */
-    public function getRealMethod(): string
+    public function getRealMethod()
     {
         return strtoupper($this->server->get('REQUEST_METHOD', 'GET'));
     }
 
     /**
      * Gets the mime type associated with the format.
+	 * 获取与该格式关联的mime类型
+     *
+     * @return string|null
      */
-    public function getMimeType(string $format): ?string
+    public function getMimeType(string $format)
     {
         if (null === static::$formats) {
             static::initializeFormats();
@@ -1272,10 +1399,11 @@ class Request
 
     /**
      * Gets the mime types associated with the format.
+	 * 获取与该格式关联的mime类型
      *
-     * @return string[]
+     * @return array
      */
-    public static function getMimeTypes(string $format): array
+    public static function getMimeTypes(string $format)
     {
         if (null === static::$formats) {
             static::initializeFormats();
@@ -1286,8 +1414,11 @@ class Request
 
     /**
      * Gets the format associated with the mime type.
+	 * 获取与mime类型关联的格式
+     *
+     * @return string|null
      */
-    public function getFormat(?string $mimeType): ?string
+    public function getFormat(?string $mimeType)
     {
         $canonicalMimeType = null;
         if ($mimeType && false !== $pos = strpos($mimeType, ';')) {
@@ -1312,12 +1443,11 @@ class Request
 
     /**
      * Associates a format with mime types.
+	 * 将格式与mime类型关联
      *
-     * @param string|string[] $mimeTypes The associated mime types (the preferred one must be the first as it will be used as the content type)
-     *
-     * @return void
+     * @param string|array $mimeTypes The associated mime types (the preferred one must be the first as it will be used as the content type)
      */
-    public function setFormat(?string $format, string|array $mimeTypes)
+    public function setFormat(?string $format, $mimeTypes)
     {
         if (null === static::$formats) {
             static::initializeFormats();
@@ -1328,6 +1458,7 @@ class Request
 
     /**
      * Gets the request format.
+	 * 得到请求格式
      *
      * Here is the process to determine the format:
      *
@@ -1336,18 +1467,21 @@ class Request
      *  * $default
      *
      * @see getPreferredFormat
+     *
+     * @return string|null
      */
-    public function getRequestFormat(?string $default = 'html'): ?string
+    public function getRequestFormat(?string $default = 'html')
     {
-        $this->format ??= $this->attributes->get('_format');
+        if (null === $this->format) {
+            $this->format = $this->attributes->get('_format');
+        }
 
         return $this->format ?? $default;
     }
 
     /**
      * Sets the request format.
-     *
-     * @return void
+	 * 设置请求格式
      */
     public function setRequestFormat(?string $format)
     {
@@ -1355,31 +1489,19 @@ class Request
     }
 
     /**
-     * Gets the usual name of the format associated with the request's media type (provided in the Content-Type header).
+     * Gets the format associated with the request.
+	 * 获取与请求关联的格式
      *
-     * @deprecated since Symfony 6.2, use getContentTypeFormat() instead
+     * @return string|null
      */
-    public function getContentType(): ?string
-    {
-        trigger_deprecation('symfony/http-foundation', '6.2', 'The "%s()" method is deprecated, use "getContentTypeFormat()" instead.', __METHOD__);
-
-        return $this->getContentTypeFormat();
-    }
-
-    /**
-     * Gets the usual name of the format associated with the request's media type (provided in the Content-Type header).
-     *
-     * @see Request::$formats
-     */
-    public function getContentTypeFormat(): ?string
+    public function getContentType()
     {
         return $this->getFormat($this->headers->get('CONTENT_TYPE', ''));
     }
 
     /**
      * Sets the default locale.
-     *
-     * @return void
+	 * 设置默认区域设置
      */
     public function setDefaultLocale(string $locale)
     {
@@ -1392,16 +1514,18 @@ class Request
 
     /**
      * Get the default locale.
+	 * 得到默认区域
+     *
+     * @return string
      */
-    public function getDefaultLocale(): string
+    public function getDefaultLocale()
     {
         return $this->defaultLocale;
     }
 
     /**
      * Sets the locale.
-     *
-     * @return void
+	 * 设置区域
      */
     public function setLocale(string $locale)
     {
@@ -1410,63 +1534,81 @@ class Request
 
     /**
      * Get the locale.
+	 * 获取区域设置
+     *
+     * @return string
      */
-    public function getLocale(): string
+    public function getLocale()
     {
         return $this->locale ?? $this->defaultLocale;
     }
 
     /**
      * Checks if the request method is of specified type.
+	 * 检查请求方法是否为指定类型
      *
      * @param string $method Uppercase request method (GET, POST etc)
+     *
+     * @return bool
      */
-    public function isMethod(string $method): bool
+    public function isMethod(string $method)
     {
         return $this->getMethod() === strtoupper($method);
     }
 
     /**
      * Checks whether or not the method is safe.
+	 * 检查方法是否安全
      *
      * @see https://tools.ietf.org/html/rfc7231#section-4.2.1
+     *
+     * @return bool
      */
-    public function isMethodSafe(): bool
+    public function isMethodSafe()
     {
         return \in_array($this->getMethod(), ['GET', 'HEAD', 'OPTIONS', 'TRACE']);
     }
 
     /**
      * Checks whether or not the method is idempotent.
+	 * 检查方法是否幂等
+     *
+     * @return bool
      */
-    public function isMethodIdempotent(): bool
+    public function isMethodIdempotent()
     {
         return \in_array($this->getMethod(), ['HEAD', 'GET', 'PUT', 'DELETE', 'TRACE', 'OPTIONS', 'PURGE']);
     }
 
     /**
      * Checks whether the method is cacheable or not.
+	 * 检查方法是否可缓存
      *
      * @see https://tools.ietf.org/html/rfc7231#section-4.2.3
+     *
+     * @return bool
      */
-    public function isMethodCacheable(): bool
+    public function isMethodCacheable()
     {
         return \in_array($this->getMethod(), ['GET', 'HEAD']);
     }
 
     /**
      * Returns the protocol version.
+	 * 返回协议版本
      *
      * If the application is behind a proxy, the protocol version used in the
      * requests between the client and the proxy and between the proxy and the
      * server might be different. This returns the former (from the "Via" header)
      * if the proxy is trusted (see "setTrustedProxies()"), otherwise it returns
      * the latter (from the "SERVER_PROTOCOL" server parameter).
+     *
+     * @return string|null
      */
-    public function getProtocolVersion(): ?string
+    public function getProtocolVersion()
     {
         if ($this->isFromTrustedProxy()) {
-            preg_match('~^(HTTP/)?([1-9]\.[0-9])\b~', $this->headers->get('Via') ?? '', $matches);
+            preg_match('~^(HTTP/)?([1-9]\.[0-9]) ~', $this->headers->get('Via') ?? '', $matches);
 
             if ($matches) {
                 return 'HTTP/'.$matches[2];
@@ -1478,12 +1620,11 @@ class Request
 
     /**
      * Returns the request body content.
+	 * 返回请求正文内容
      *
      * @param bool $asResource If true, a resource will be returned
      *
      * @return string|resource
-     *
-     * @psalm-return ($asResource is true ? resource : string)
      */
     public function getContent(bool $asResource = false)
     {
@@ -1524,54 +1665,31 @@ class Request
     }
 
     /**
-     * Gets the decoded form or json request body.
-     *
-     * @throws JsonException When the body cannot be decoded to an array
-     */
-    public function getPayload(): InputBag
-    {
-        if ($this->request->count()) {
-            return clone $this->request;
-        }
-
-        if ('' === $content = $this->getContent()) {
-            return new InputBag([]);
-        }
-
-        try {
-            $content = json_decode($content, true, 512, \JSON_BIGINT_AS_STRING | \JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new JsonException('Could not decode request body.', $e->getCode(), $e);
-        }
-
-        if (!\is_array($content)) {
-            throw new JsonException(\sprintf('JSON content was expected to decode to an array, "%s" returned.', get_debug_type($content)));
-        }
-
-        return new InputBag($content);
-    }
-
-    /**
      * Gets the request body decoded as array, typically from a JSON payload.
+	 * 获取解码为数组的请求体，通常来自JSON有效负载。
      *
-     * @see getPayload() for portability between content types
+     * @return array
      *
      * @throws JsonException When the body cannot be decoded to an array
      */
-    public function toArray(): array
+    public function toArray()
     {
         if ('' === $content = $this->getContent()) {
             throw new JsonException('Request body is empty.');
         }
 
         try {
-            $content = json_decode($content, true, 512, \JSON_BIGINT_AS_STRING | \JSON_THROW_ON_ERROR);
+            $content = json_decode($content, true, 512, \JSON_BIGINT_AS_STRING | (\PHP_VERSION_ID >= 70300 ? \JSON_THROW_ON_ERROR : 0));
         } catch (\JsonException $e) {
             throw new JsonException('Could not decode request body.', $e->getCode(), $e);
         }
 
+        if (\PHP_VERSION_ID < 70300 && \JSON_ERROR_NONE !== json_last_error()) {
+            throw new JsonException('Could not decode request body: '.json_last_error_msg(), json_last_error());
+        }
+
         if (!\is_array($content)) {
-            throw new JsonException(\sprintf('JSON content was expected to decode to an array, "%s" returned.', get_debug_type($content)));
+            throw new JsonException(sprintf('JSON content was expected to decode to an array, "%s" returned.', get_debug_type($content)));
         }
 
         return $content;
@@ -1579,13 +1697,19 @@ class Request
 
     /**
      * Gets the Etags.
+	 * 得到Etags
+     *
+     * @return array
      */
-    public function getETags(): array
+    public function getETags()
     {
         return preg_split('/\s*,\s*/', $this->headers->get('If-None-Match', ''), -1, \PREG_SPLIT_NO_EMPTY);
     }
 
-    public function isNoCache(): bool
+    /**
+     * @return bool
+     */
+    public function isNoCache()
     {
         return $this->headers->hasCacheControlDirective('no-cache') || 'no-cache' == $this->headers->get('Pragma');
     }
@@ -1594,13 +1718,14 @@ class Request
      * Gets the preferred format for the response by inspecting, in the following order:
      *   * the request format set using setRequestFormat;
      *   * the values of the Accept HTTP header.
+	 * 通过检查，按以下顺序获取响应的首选格式：
      *
      * Note that if you use this method, you should send the "Vary: Accept" header
      * in the response to prevent any issues with intermediary HTTP caches.
      */
     public function getPreferredFormat(?string $default = 'html'): ?string
     {
-        if ($this->preferredFormat ??= $this->getRequestFormat(null)) {
+        if (null !== $this->preferredFormat || null !== $this->preferredFormat = $this->getRequestFormat(null)) {
             return $this->preferredFormat;
         }
 
@@ -1615,10 +1740,13 @@ class Request
 
     /**
      * Returns the preferred language.
+	 * 返回首选语言
      *
      * @param string[] $locales An array of ordered available locales
+     *
+     * @return string|null
      */
-    public function getPreferredLanguage(?array $locales = null): ?string
+    public function getPreferredLanguage(?array $locales = null)
     {
         $preferredLanguages = $this->getLanguages();
 
@@ -1648,10 +1776,11 @@ class Request
 
     /**
      * Gets a list of languages acceptable by the client browser ordered in the user browser preferences.
+	 * 获取按用户浏览器首选项排序的客户端浏览器可接受的语言列表
      *
-     * @return string[]
+     * @return array
      */
-    public function getLanguages(): array
+    public function getLanguages()
     {
         if (null !== $this->languages) {
             return $this->languages;
@@ -1689,55 +1818,74 @@ class Request
 
     /**
      * Gets a list of charsets acceptable by the client browser in preferable order.
+	 * 按优先顺序获取客户端浏览器可接受的字符集列表
      *
-     * @return string[]
+     * @return array
      */
-    public function getCharsets(): array
+    public function getCharsets()
     {
-        return $this->charsets ??= array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept-Charset'))->all()));
+        if (null !== $this->charsets) {
+            return $this->charsets;
+        }
+
+        return $this->charsets = array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept-Charset'))->all()));
     }
 
     /**
      * Gets a list of encodings acceptable by the client browser in preferable order.
+	 * 按优先顺序获取客户端浏览器可接受的编码列表
      *
-     * @return string[]
+     * @return array
      */
-    public function getEncodings(): array
+    public function getEncodings()
     {
-        return $this->encodings ??= array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept-Encoding'))->all()));
+        if (null !== $this->encodings) {
+            return $this->encodings;
+        }
+
+        return $this->encodings = array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept-Encoding'))->all()));
     }
 
     /**
      * Gets a list of content types acceptable by the client browser in preferable order.
+	 * 按优先顺序获取客户端浏览器可接受的内容类型列表
      *
-     * @return string[]
+     * @return array
      */
-    public function getAcceptableContentTypes(): array
+    public function getAcceptableContentTypes()
     {
-        return $this->acceptableContentTypes ??= array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept'))->all()));
+        if (null !== $this->acceptableContentTypes) {
+            return $this->acceptableContentTypes;
+        }
+
+        return $this->acceptableContentTypes = array_map('strval', array_keys(AcceptHeader::fromString($this->headers->get('Accept'))->all()));
     }
 
     /**
      * Returns true if the request is an XMLHttpRequest.
+	 * 如果请求是XMLHttpRequest则返回true
      *
      * It works if your JavaScript library sets an X-Requested-With HTTP header.
      * It is known to work with common JavaScript frameworks:
      *
      * @see https://wikipedia.org/wiki/List_of_Ajax_frameworks#JavaScript
+     *
+     * @return bool
      */
-    public function isXmlHttpRequest(): bool
+    public function isXmlHttpRequest()
     {
         return 'XMLHttpRequest' == $this->headers->get('X-Requested-With');
     }
 
     /**
      * Checks whether the client browser prefers safe content or not according to RFC8674.
+	 * 根据RFC8674检查客户端浏览器是否偏好安全内容
      *
      * @see https://tools.ietf.org/html/rfc8674
      */
     public function preferSafeContent(): bool
     {
-        if (isset($this->isSafeContentPreferred)) {
+        if (null !== $this->isSafeContentPreferred) {
             return $this->isSafeContentPreferred;
         }
 
@@ -1751,15 +1899,13 @@ class Request
 
     /*
      * The following methods are derived from code of the Zend Framework (1.10dev - 2010-01-24)
+	 * 下面的方法来自于Zend框架的代码
      *
      * Code subject to the new BSD license (https://framework.zend.com/license).
      *
      * Copyright (c) 2005-2010 Zend Technologies USA Inc. (https://www.zend.com/)
      */
 
-    /**
-     * @return string
-     */
     protected function prepareRequestUri()
     {
         $requestUri = '';
@@ -1806,8 +1952,11 @@ class Request
 
     /**
      * Prepares the base URL.
+	 * 准备基础URL
+     *
+     * @return string
      */
-    protected function prepareBaseUrl(): string
+    protected function prepareBaseUrl()
     {
         $filename = basename($this->server->get('SCRIPT_FILENAME', ''));
 
@@ -1873,8 +2022,11 @@ class Request
 
     /**
      * Prepares the base path.
+	 * 准备基本路径
+     *
+     * @return string
      */
-    protected function prepareBasePath(): string
+    protected function prepareBasePath()
     {
         $baseUrl = $this->getBaseUrl();
         if (empty($baseUrl)) {
@@ -1897,8 +2049,11 @@ class Request
 
     /**
      * Prepares the path info.
+	 * 准备路径信息
+     *
+     * @return string
      */
-    protected function preparePathInfo(): string
+    protected function preparePathInfo()
     {
         if (null === ($requestUri = $this->getRequestUri())) {
             return '/';
@@ -1927,8 +2082,7 @@ class Request
 
     /**
      * Initializes HTTP request formats.
-     *
-     * @return void
+	 * 初始化HTTP请求格式
      */
     protected static function initializeFormats()
     {
@@ -1956,13 +2110,14 @@ class Request
             if (class_exists(\Locale::class, false)) {
                 \Locale::setDefault($locale);
             }
-        } catch (\Exception) {
+        } catch (\Exception $e) {
         }
     }
 
     /**
      * Returns the prefix as encoded in the string when the string starts with
      * the given prefix, null otherwise.
+	 * 返回字符串开头时在字符串中编码的给定的前缀，否则为空。
      */
     private function getUrlencodedPrefix(string $string, string $prefix): ?string
     {
@@ -1978,14 +2133,14 @@ class Request
 
         $len = \strlen($prefix);
 
-        if (preg_match(\sprintf('#^(%%[[:xdigit:]]{2}|.){%d}#', $len), $string, $match)) {
+        if (preg_match(sprintf('#^(%%[[:xdigit:]]{2}|.){%d}#', $len), $string, $match)) {
             return $match[0];
         }
 
         return null;
     }
 
-    private static function createRequestFromFactory(array $query = [], array $request = [], array $attributes = [], array $cookies = [], array $files = [], array $server = [], $content = null): static
+    private static function createRequestFromFactory(array $query = [], array $request = [], array $attributes = [], array $cookies = [], array $files = [], array $server = [], $content = null): self
     {
         if (self::$requestFactory) {
             $request = (self::$requestFactory)($query, $request, $attributes, $cookies, $files, $server, $content);
@@ -2002,29 +2157,20 @@ class Request
 
     /**
      * Indicates whether this request originated from a trusted proxy.
+	 * 指明此请求是否来自受信任的代理
      *
      * This can be useful to determine whether or not to trust the
      * contents of a proxy-specific header.
+     *
+     * @return bool
      */
-    public function isFromTrustedProxy(): bool
+    public function isFromTrustedProxy()
     {
         return self::$trustedProxies && IpUtils::checkIp($this->server->get('REMOTE_ADDR', ''), self::$trustedProxies);
     }
 
-    /**
-     * This method is rather heavy because it splits and merges headers, and it's called by many other methods such as
-     * getPort(), isSecure(), getHost(), getClientIps(), getBaseUrl() etc. Thus, we try to cache the results for
-     * best performance.
-     */
     private function getTrustedValues(int $type, ?string $ip = null): array
     {
-        $cacheKey = $type."\0".((self::$trustedHeaderSet & $type) ? $this->headers->get(self::TRUSTED_HEADERS[$type]) : '');
-        $cacheKey .= "\0".$ip."\0".$this->headers->get(self::TRUSTED_HEADERS[self::HEADER_FORWARDED]);
-
-        if (isset($this->trustedValuesCache[$cacheKey])) {
-            return $this->trustedValuesCache[$cacheKey];
-        }
-
         $clientValues = [];
         $forwardedValues = [];
 
@@ -2037,6 +2183,7 @@ class Request
         if ((self::$trustedHeaderSet & self::HEADER_FORWARDED) && (isset(self::FORWARDED_PARAMS[$type])) && $this->headers->has(self::TRUSTED_HEADERS[self::HEADER_FORWARDED])) {
             $forwarded = $this->headers->get(self::TRUSTED_HEADERS[self::HEADER_FORWARDED]);
             $parts = HeaderUtils::split($forwarded, ',;=');
+            $forwardedValues = [];
             $param = self::FORWARDED_PARAMS[$type];
             foreach ($parts as $subParts) {
                 if (null === $v = HeaderUtils::combine($subParts)[$param] ?? null) {
@@ -2058,19 +2205,19 @@ class Request
         }
 
         if ($forwardedValues === $clientValues || !$clientValues) {
-            return $this->trustedValuesCache[$cacheKey] = $forwardedValues;
+            return $forwardedValues;
         }
 
         if (!$forwardedValues) {
-            return $this->trustedValuesCache[$cacheKey] = $clientValues;
+            return $clientValues;
         }
 
         if (!$this->isForwardedValid) {
-            return $this->trustedValuesCache[$cacheKey] = null !== $ip ? ['0.0.0.0', $ip] : [];
+            return null !== $ip ? ['0.0.0.0', $ip] : [];
         }
         $this->isForwardedValid = false;
 
-        throw new ConflictingHeadersException(\sprintf('The request has both a trusted "%s" header and a trusted "%s" header, conflicting with each other. You should either configure your proxy to remove one of them, or configure your project to distrust the offending one.', self::TRUSTED_HEADERS[self::HEADER_FORWARDED], self::TRUSTED_HEADERS[$type]));
+        throw new ConflictingHeadersException(sprintf('The request has both a trusted "%s" header and a trusted "%s" header, conflicting with each other. You should either configure your proxy to remove one of them, or configure your project to distrust the offending one.', self::TRUSTED_HEADERS[self::HEADER_FORWARDED], self::TRUSTED_HEADERS[$type]));
     }
 
     private function normalizeAndFilterClientIps(array $clientIps, string $ip): array
@@ -2105,7 +2252,9 @@ class Request
                 unset($clientIps[$key]);
 
                 // Fallback to this when the client IP falls into the range of trusted proxies
-                $firstTrustedIp ??= $clientIp;
+                if (null === $firstTrustedIp) {
+                    $firstTrustedIp = $clientIp;
+                }
             }
         }
 
@@ -2115,6 +2264,7 @@ class Request
 
     /**
      * Is this IIS with UrlRewriteModule?
+	 * 这是IIS与UrlRewriteModule吗
      *
      * This method consumes, caches and removed the IIS_WasUrlRewritten env var,
      * so we don't inherit it to sub-requests.

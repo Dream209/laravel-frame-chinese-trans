@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，适配器，Php单元，打印机
+ */
 
 declare(strict_types=1);
 
@@ -22,8 +25,10 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 {
     /**
      * Holds an instance of the style.
+	 * 保存样式的实例。
      *
      * Style is a class we use to interact with output.
+	 * Style是一个我们用来与输出交互的类。
      *
      * @var Style
      */
@@ -31,6 +36,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 
     /**
      * Holds the duration time of the test suite.
+	 * 保存测试套件的持续时间
      *
      * @var Timer
      */
@@ -46,6 +52,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 
     /**
      * If the test suite has failed.
+	 * 如果测试套件失败了
      *
      * @var bool
      */
@@ -53,8 +60,9 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 
     /**
      * Creates a new instance of the listener.
+	 * 创建侦听器的新实例。
      *
-     * @param  ConsoleOutput  $output
+     * @param ConsoleOutput $output
      *
      * @throws \ReflectionException
      */
@@ -69,8 +77,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
         ConfigureIO::of(new ArgvInput(), $output);
 
         $this->style = new Style($output);
-        $dummyTest = new class() extends TestCase
-        {
+        $dummyTest   = new class() extends TestCase {
         };
 
         $this->state = State::from($dummyTest);
@@ -110,7 +117,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
         $reflector = new ReflectionObject($error);
 
         if ($reflector->hasProperty('message')) {
-            $message = trim((string) preg_replace("/\r|\n/", "\n  ", $error->getMessage()));
+            $message  = trim((string) preg_replace("/\r|\n/", "\n  ", $error->getMessage()));
             $property = $reflector->getProperty('message');
             $property->setAccessible(true);
             $property->setValue($error, $message);
@@ -189,20 +196,21 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
     {
         $testCase = $this->testCaseFromTest($testCase);
 
-        if (! $this->state->existsInTestCase($testCase)) {
+        if (!$this->state->existsInTestCase($testCase)) {
             $this->state->add(TestResult::fromTestCase($testCase, TestResult::PASS));
         }
 
         if ($testCase instanceof TestCase
             && $testCase->getTestResultObject() instanceof \PHPUnit\Framework\TestResult
-            && ! $testCase->getTestResultObject()->isStrictAboutOutputDuringTests()
-            && ! $testCase->hasExpectationOnOutput()) {
+            && !$testCase->getTestResultObject()->isStrictAboutOutputDuringTests()
+            && !$testCase->hasExpectationOnOutput()) {
             $this->style->write($testCase->getActualOutput());
         }
     }
 
     /**
      * Intentionally left blank as we output things on events of the listener.
+	 * 当我们输出关于侦听器事件的内容时，故意保留空白。
      */
     public function write(string $content): void
     {
@@ -211,6 +219,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 
     /**
      * Returns a test case from the given test.
+	 * 从给定的测试返回一个测试用例。
      *
      * Note: This printer is do not work with normal Test classes - only
      * with Test Case classes. Please report an issue if you think
@@ -218,7 +227,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
      */
     private function testCaseFromTest(Test $test): TestCase
     {
-        if (! $test instanceof TestCase) {
+        if (!$test instanceof TestCase) {
             throw new ShouldNotHappen();
         }
 
@@ -227,6 +236,7 @@ final class Printer implements \PHPUnit\TextUI\ResultPrinter
 
     /**
      * Intentionally left blank as we output things on events of the listener.
+	 * 当我们输出关于侦听器事件的内容时，故意保留空白。
      */
     public function printResult(\PHPUnit\Framework\TestResult $result): void
     {

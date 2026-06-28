@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，格式化程序，输出格式化程序
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -12,21 +15,21 @@
 namespace Symfony\Component\Console\Formatter;
 
 use Symfony\Component\Console\Exception\InvalidArgumentException;
-use Symfony\Component\Console\Helper\Helper;
 
 use function Symfony\Component\String\b;
 
 /**
  * Formatter class for console output.
+ * 控制台输出的格式化程序类。
  *
  * @author Konstantin Kudryashov <ever.zet@gmail.com>
  * @author Roland Franssen <franssen.roland@gmail.com>
  */
 class OutputFormatter implements WrappableOutputFormatterInterface
 {
-    private bool $decorated;
-    private array $styles = [];
-    private OutputFormatterStyleStack $styleStack;
+    private $decorated;
+    private $styles = [];
+    private $styleStack;
 
     public function __clone()
     {
@@ -38,8 +41,11 @@ class OutputFormatter implements WrappableOutputFormatterInterface
 
     /**
      * Escapes "<" and ">" special chars in given text.
+	 * 转义给定文本中的“<”和“>”特殊字符
+     *
+     * @return string
      */
-    public static function escape(string $text): string
+    public static function escape(string $text)
     {
         $text = preg_replace('/([^\\\\]|^)([<>])/', '$1\\\\$2', $text);
 
@@ -48,6 +54,7 @@ class OutputFormatter implements WrappableOutputFormatterInterface
 
     /**
      * Escapes trailing "\" in given text.
+	 * 转义给定文本中的尾随“\”
      *
      * @internal
      */
@@ -65,6 +72,7 @@ class OutputFormatter implements WrappableOutputFormatterInterface
 
     /**
      * Initializes console output formatter.
+	 * 初始化控制台输出格式化程序
      *
      * @param OutputFormatterStyleInterface[] $styles Array of "name => FormatterStyle" instances
      */
@@ -85,47 +93,59 @@ class OutputFormatter implements WrappableOutputFormatterInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setDecorated(bool $decorated)
     {
         $this->decorated = $decorated;
     }
 
-    public function isDecorated(): bool
+    /**
+     * {@inheritdoc}
+     */
+    public function isDecorated()
     {
         return $this->decorated;
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setStyle(string $name, OutputFormatterStyleInterface $style)
     {
         $this->styles[strtolower($name)] = $style;
     }
 
-    public function hasStyle(string $name): bool
+    /**
+     * {@inheritdoc}
+     */
+    public function hasStyle(string $name)
     {
         return isset($this->styles[strtolower($name)]);
     }
 
-    public function getStyle(string $name): OutputFormatterStyleInterface
+    /**
+     * {@inheritdoc}
+     */
+    public function getStyle(string $name)
     {
         if (!$this->hasStyle($name)) {
-            throw new InvalidArgumentException(\sprintf('Undefined style: "%s".', $name));
+            throw new InvalidArgumentException(sprintf('Undefined style: "%s".', $name));
         }
 
         return $this->styles[strtolower($name)];
     }
 
-    public function format(?string $message): ?string
+    /**
+     * {@inheritdoc}
+     */
+    public function format(?string $message)
     {
         return $this->formatAndWrap($message, 0);
     }
 
     /**
-     * @return string
+     * {@inheritdoc}
      */
     public function formatAndWrap(?string $message, int $width)
     {
@@ -147,14 +167,12 @@ class OutputFormatter implements WrappableOutputFormatterInterface
                 continue;
             }
 
-            // convert byte position to character position.
-            $pos = Helper::length(substr($message, 0, $pos));
             // add the text up to the next tag
-            $output .= $this->applyCurrentStyle(Helper::substr($message, $offset, $pos - $offset), $output, $width, $currentLineLength);
-            $offset = $pos + Helper::length($text);
+            $output .= $this->applyCurrentStyle(substr($message, $offset, $pos - $offset), $output, $width, $currentLineLength);
+            $offset = $pos + \strlen($text);
 
             // opening tag?
-            if ($open = '/' !== $text[1]) {
+            if ($open = '/' != $text[1]) {
                 $tag = $matches[1][$i][0];
             } else {
                 $tag = $matches[3][$i][0] ?? '';
@@ -172,18 +190,22 @@ class OutputFormatter implements WrappableOutputFormatterInterface
             }
         }
 
-        $output .= $this->applyCurrentStyle(Helper::substr($message, $offset), $output, $width, $currentLineLength);
+        $output .= $this->applyCurrentStyle(substr($message, $offset), $output, $width, $currentLineLength);
 
         return strtr($output, ["\0" => '\\', '\\<' => '<', '\\>' => '>']);
     }
 
-    public function getStyleStack(): OutputFormatterStyleStack
+    /**
+     * @return OutputFormatterStyleStack
+     */
+    public function getStyleStack()
     {
         return $this->styleStack;
     }
 
     /**
      * Tries to create new style instance from string.
+	 * 尝试从字符串中创建新的样式实例
      */
     private function createStyleFromString(string $string): ?OutputFormatterStyleInterface
     {
@@ -223,6 +245,7 @@ class OutputFormatter implements WrappableOutputFormatterInterface
 
     /**
      * Applies current style from stack to text, if must be applied.
+	 * 如果必须应用,将当前样式从堆栈中应用到文本。
      */
     private function applyCurrentStyle(string $text, string $current, int $width, int &$currentLineLength): string
     {
@@ -239,18 +262,8 @@ class OutputFormatter implements WrappableOutputFormatterInterface
         }
 
         if ($currentLineLength) {
-            $lines = explode("\n", $text, 2);
-            $prefix = Helper::substr($lines[0], 0, $i = $width - $currentLineLength)."\n";
-            $text = Helper::substr($lines[0], $i);
-
-            if (isset($lines[1])) {
-                // $prefix may contain the full first line in which the \n is already a part of $prefix.
-                if ('' !== $text) {
-                    $text .= "\n";
-                }
-
-                $text .= $lines[1];
-            }
+            $prefix = substr($text, 0, $i = $width - $currentLineLength)."\n";
+            $text = substr($text, $i);
         } else {
             $prefix = '';
         }
@@ -259,14 +272,14 @@ class OutputFormatter implements WrappableOutputFormatterInterface
         $text = $prefix.$this->addLineBreaks($text, $width);
         $text = rtrim($text, "\n").($matches[1] ?? '');
 
-        if (!$currentLineLength && '' !== $current && !str_ends_with($current, "\n")) {
+        if (!$currentLineLength && '' !== $current && "\n" !== substr($current, -1)) {
             $text = "\n".$text;
         }
 
         $lines = explode("\n", $text);
 
-        foreach ($lines as $i => $line) {
-            $currentLineLength = 0 === $i ? $currentLineLength + Helper::length($line) : Helper::length($line);
+        foreach ($lines as $line) {
+            $currentLineLength += \strlen($line);
             if ($width <= $currentLineLength) {
                 $currentLineLength = 0;
             }

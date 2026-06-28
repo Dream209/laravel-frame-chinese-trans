@@ -8,14 +8,13 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes	API路由
+| API Routes 	API路由
 |--------------------------------------------------------------------------
 |
 | Here is where you can register API routes for your application. These
 | routes are loaded by the RouteServiceProvider within a group which
 | is assigned the "api" middleware group. Enjoy building your API!
-| 在这里您可以为应用注册API路由。
-| 这些路由被RouteServiceProvider加载并被分配到"api"中间件组。
+| 在这里你可以为你的应用程序注册API路由。
 |
 */
 

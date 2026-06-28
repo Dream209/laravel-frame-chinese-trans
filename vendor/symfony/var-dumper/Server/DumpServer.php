@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，VarDumper，服务器，转储文件服务器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,6 +20,7 @@ use Symfony\Component\VarDumper\Cloner\Stub;
 
 /**
  * A server collecting Data clones sent by a ServerDumper.
+ * 收集ServerDumper发送的数据克隆的服务器。
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  *
@@ -24,8 +28,8 @@ use Symfony\Component\VarDumper\Cloner\Stub;
  */
 class DumpServer
 {
-    private string $host;
-    private ?LoggerInterface $logger;
+    private $host;
+    private $logger;
 
     /**
      * @var resource|null
@@ -45,7 +49,7 @@ class DumpServer
     public function start(): void
     {
         if (!$this->socket = stream_socket_server($this->host, $errno, $errstr)) {
-            throw new \RuntimeException(\sprintf('Server start failed on "%s": ', $this->host).$errstr.' '.$errno);
+            throw new \RuntimeException(sprintf('Server start failed on "%s": ', $this->host).$errstr.' '.$errno);
         }
     }
 
@@ -56,19 +60,25 @@ class DumpServer
         }
 
         foreach ($this->getMessages() as $clientId => $message) {
-            $this->logger?->info('Received a payload from client {clientId}', ['clientId' => $clientId]);
+            if ($this->logger) {
+                $this->logger->info('Received a payload from client {clientId}', ['clientId' => $clientId]);
+            }
 
             $payload = @unserialize(base64_decode($message), ['allowed_classes' => [Data::class, Stub::class]]);
 
             // Impossible to decode the message, give up.
             if (false === $payload) {
-                $this->logger?->warning('Unable to decode a message from {clientId} client.', ['clientId' => $clientId]);
+                if ($this->logger) {
+                    $this->logger->warning('Unable to decode a message from {clientId} client.', ['clientId' => $clientId]);
+                }
 
                 continue;
             }
 
             if (!\is_array($payload) || \count($payload) < 2 || !$payload[0] instanceof Data || !\is_array($payload[1])) {
-                $this->logger?->warning('Invalid payload from {clientId} client. Expected an array of two elements (Data $data, array $context)', ['clientId' => $clientId]);
+                if ($this->logger) {
+                    $this->logger->warning('Invalid payload from {clientId} client. Expected an array of two elements (Data $data, array $context)', ['clientId' => $clientId]);
+                }
 
                 continue;
             }

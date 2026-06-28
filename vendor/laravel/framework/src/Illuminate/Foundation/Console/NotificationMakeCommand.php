@@ -1,37 +1,29 @@
 <?php
+/**
+ * Illuminate，基础，控制台，make:notification 通知制作命令
+ */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
-use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
-#[AsCommand(name: 'make:notification')]
 class NotificationMakeCommand extends GeneratorCommand
 {
     use CreatesMatchingTest;
 
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'make:notification';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'make:notification';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -39,6 +31,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * The type of class being generated.
+	 * 生成的类的类型
      *
      * @var string
      */
@@ -46,6 +39,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Execute the console command.
+	 * 执行控制台命令
      *
      * @return void
      */
@@ -62,6 +56,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Write the Markdown template for the mailable.
+	 * 为邮件编写Markdown模板
      *
      * @return void
      */
@@ -80,6 +75,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Build the class with the given name.
+	 * 用给定的名称构建类
      *
      * @param  string  $name
      * @return string
@@ -97,6 +93,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Get the stub file for the generator.
+	 * 获取生成器的存根文件
      *
      * @return string
      */
@@ -109,6 +106,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Resolve the fully-qualified path to the stub.
+	 * 解析到存根的全限定路径
      *
      * @param  string  $stub
      * @return string
@@ -122,6 +120,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Get the default namespace for the class.
+	 * 获取类的默认命名空间
      *
      * @param  string  $rootNamespace
      * @return string
@@ -133,6 +132,7 @@ class NotificationMakeCommand extends GeneratorCommand
 
     /**
      * Get the console command options.
+	 * 得到控制台命令选项
      *
      * @return array
      */
@@ -140,6 +140,7 @@ class NotificationMakeCommand extends GeneratorCommand
     {
         return [
             ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the notification already exists'],
+
             ['markdown', 'm', InputOption::VALUE_OPTIONAL, 'Create a new Markdown template for the notification'],
         ];
     }

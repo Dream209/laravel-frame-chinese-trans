@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 测试, 日志异常收集
+ * Illuminate，测试，日志异常集合
  */
 
 namespace Illuminate\Testing;

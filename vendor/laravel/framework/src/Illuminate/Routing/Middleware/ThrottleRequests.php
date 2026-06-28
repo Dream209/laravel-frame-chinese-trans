@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，路由，中间件，节流阀的请求
+ */
 
 namespace Illuminate\Routing\Middleware;
 
@@ -9,6 +12,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\InteractsWithTime;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,6 +22,7 @@ class ThrottleRequests
 
     /**
      * The rate limiter instance.
+	 * 速率限制器实例
      *
      * @var \Illuminate\Cache\RateLimiter
      */
@@ -25,6 +30,7 @@ class ThrottleRequests
 
     /**
      * Create a new request throttler.
+	 * 创建新的请求节流器
      *
      * @param  \Illuminate\Cache\RateLimiter  $limiter
      * @return void
@@ -36,6 +42,7 @@ class ThrottleRequests
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -70,6 +77,7 @@ class ThrottleRequests
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -81,7 +89,7 @@ class ThrottleRequests
      */
     protected function handleRequestUsingNamedLimiter($request, Closure $next, $limiterName, Closure $limiter)
     {
-        $limiterResponse = $limiter($request);
+        $limiterResponse = call_user_func($limiter, $request);
 
         if ($limiterResponse instanceof Response) {
             return $limiterResponse;
@@ -105,6 +113,7 @@ class ThrottleRequests
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -138,6 +147,7 @@ class ThrottleRequests
 
     /**
      * Resolve the number of attempts if the user is authenticated or not.
+	 * 解析用户是否通过身份验证的尝试次数
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int|string  $maxAttempts
@@ -145,7 +155,7 @@ class ThrottleRequests
      */
     protected function resolveMaxAttempts($request, $maxAttempts)
     {
-        if (str_contains($maxAttempts, '|')) {
+        if (Str::contains($maxAttempts, '|')) {
             $maxAttempts = explode('|', $maxAttempts, 2)[$request->user() ? 1 : 0];
         }
 
@@ -158,6 +168,7 @@ class ThrottleRequests
 
     /**
      * Resolve request signature.
+	 * 解析请求签名
      *
      * @param  \Illuminate\Http\Request  $request
      * @return string
@@ -177,6 +188,7 @@ class ThrottleRequests
 
     /**
      * Create a 'too many attempts' exception.
+	 * 创建一个'too many attempts'异常
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  string  $key
@@ -201,6 +213,7 @@ class ThrottleRequests
 
     /**
      * Get the number of seconds until the next retry.
+	 * 得到到下一次重试的秒数
      *
      * @param  string  $key
      * @return int
@@ -212,6 +225,7 @@ class ThrottleRequests
 
     /**
      * Add the limit header information to the given response.
+	 * 将限制头信息添加到给定的响应中
      *
      * @param  \Symfony\Component\HttpFoundation\Response  $response
      * @param  int  $maxAttempts
@@ -230,6 +244,7 @@ class ThrottleRequests
 
     /**
      * Get the limit headers information.
+	 * 得到限制标头信息
      *
      * @param  int  $maxAttempts
      * @param  int  $remainingAttempts
@@ -263,6 +278,7 @@ class ThrottleRequests
 
     /**
      * Calculate the number of remaining attempts.
+	 * 计算剩余的尝试次数
      *
      * @param  string  $key
      * @param  int  $maxAttempts

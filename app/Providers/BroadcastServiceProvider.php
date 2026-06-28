@@ -1,6 +1,6 @@
 <?php
 /**
- * App, 提供者, 广播服务提供者
+ * app，提供者，Broadcast广播服务提供者
  */
 
 namespace App\Providers;

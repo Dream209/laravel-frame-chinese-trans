@@ -1,4 +1,7 @@
 <?php
+/**
+ * Psy，Sudo
+ */
 
 /*
  * This file is part of Psy Shell.
@@ -14,11 +17,13 @@ namespace Psy;
 /**
  * Helpers for bypassing visibility restrictions, mostly used in code generated
  * by the `sudo` command.
+ * 用于绕过可见性限制的帮助程序，主要用于生成的代码。
  */
 class Sudo
 {
     /**
      * Fetch a property of an object, bypassing visibility restrictions.
+	 * 获取对象的属性，绕过可见性限制。
      *
      * @param object $object
      * @param string $property property name
@@ -34,6 +39,7 @@ class Sudo
 
     /**
      * Assign the value of a property of an object, bypassing visibility restrictions.
+	 * 为对象的属性赋值，绕过可见性限制。
      *
      * @param object $object
      * @param string $property property name
@@ -51,6 +57,7 @@ class Sudo
 
     /**
      * Call a method on an object, bypassing visibility restrictions.
+	 * 调用对象上的方法，绕过可见性限制。
      *
      * @param object $object
      * @param string $method  method name
@@ -62,15 +69,14 @@ class Sudo
     {
         $refl = new \ReflectionObject($object);
         $reflMethod = $refl->getMethod($method);
-        if (\PHP_VERSION_ID < 80100) {
-            $reflMethod->setAccessible(true);
-        }
+        $reflMethod->setAccessible(true);
 
         return $reflMethod->invokeArgs($object, $args);
     }
 
     /**
      * Fetch a property of a class, bypassing visibility restrictions.
+	 * 获取类的属性，绕过可见性限制。
      *
      * @param string|object $class    class name or instance
      * @param string        $property property name
@@ -80,15 +86,14 @@ class Sudo
     public static function fetchStaticProperty($class, string $property)
     {
         $prop = self::getProperty(new \ReflectionClass($class), $property);
-        if (\PHP_VERSION_ID < 80100) {
-            $prop->setAccessible(true);
-        }
+        $prop->setAccessible(true);
 
         return $prop->getValue();
     }
 
     /**
      * Assign the value of a static property of a class, bypassing visibility restrictions.
+	 * 为类的静态属性赋值，绕过可见性限制。
      *
      * @param string|object $class    class name or instance
      * @param string        $property property name
@@ -112,6 +117,7 @@ class Sudo
 
     /**
      * Call a static method on a class, bypassing visibility restrictions.
+	 * 调用类上的静态方法，绕过可见性限制。
      *
      * @param string|object $class   class name or instance
      * @param string        $method  method name
@@ -123,15 +129,14 @@ class Sudo
     {
         $refl = new \ReflectionClass($class);
         $reflMethod = $refl->getMethod($method);
-        if (\PHP_VERSION_ID < 80100) {
-            $reflMethod->setAccessible(true);
-        }
+        $reflMethod->setAccessible(true);
 
         return $reflMethod->invokeArgs(null, $args);
     }
 
     /**
      * Fetch a class constant, bypassing visibility restrictions.
+	 * 获取类常量，绕过可见性限制。
      *
      * @param string|object $class class name or instance
      * @param string        $const constant name
@@ -160,6 +165,7 @@ class Sudo
 
     /**
      * Construct an instance of a class, bypassing private constructors.
+	 * 构造类的实例，绕过私有构造函数。
      *
      * @param string $class   class name
      * @param mixed  $args...
@@ -170,9 +176,7 @@ class Sudo
         $instance = $refl->newInstanceWithoutConstructor();
 
         $constructor = $refl->getConstructor();
-        if (\PHP_VERSION_ID < 80100) {
-            $constructor->setAccessible(true);
-        }
+        $constructor->setAccessible(true);
         $constructor->invokeArgs($instance, $args);
 
         return $instance;
@@ -180,6 +184,7 @@ class Sudo
 
     /**
      * Get a ReflectionProperty from an object (or its parent classes).
+	 * 从对象（或它的父类）获取一个ReflectionProperty
      *
      * @throws \ReflectionException if neither the object nor any of its parents has this property
      *
@@ -194,9 +199,7 @@ class Sudo
         do {
             try {
                 $prop = $refl->getProperty($property);
-                if (\PHP_VERSION_ID < 80100) {
-                    $prop->setAccessible(true);
-                }
+                $prop->setAccessible(true);
 
                 return $prop;
             } catch (\ReflectionException $e) {

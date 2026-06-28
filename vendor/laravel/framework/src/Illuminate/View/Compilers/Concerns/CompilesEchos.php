@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，编译，问题，编译Echo
+ */
 
 namespace Illuminate\View\Compilers\Concerns;
 
@@ -9,6 +12,7 @@ trait CompilesEchos
 {
     /**
      * Custom rendering callbacks for stringable objects.
+	 * 可字符串对象的自定义呈现回调
      *
      * @var array
      */
@@ -16,6 +20,7 @@ trait CompilesEchos
 
     /**
      * Add a handler to be executed before echoing a given class.
+	 * 在回显给定类之前添加要执行的处理程序
      *
      * @param  string|callable  $class
      * @param  callable|null  $handler
@@ -32,6 +37,7 @@ trait CompilesEchos
 
     /**
      * Compile Blade echos into valid PHP.
+	 * 将Blade回显编译成有效的PHP
      *
      * @param  string  $value
      * @return string
@@ -47,6 +53,7 @@ trait CompilesEchos
 
     /**
      * Get the echo methods in the proper order for compilation.
+	 * 以适当的顺序获取echo方法以进行编译
      *
      * @return array
      */
@@ -61,6 +68,7 @@ trait CompilesEchos
 
     /**
      * Compile the "raw" echo statements.
+	 * 编译"原始"echo语句
      *
      * @param  string  $value
      * @return string
@@ -82,6 +90,7 @@ trait CompilesEchos
 
     /**
      * Compile the "regular" echo statements.
+	 * 编译"常规"echo语句
      *
      * @param  string  $value
      * @return string
@@ -103,6 +112,7 @@ trait CompilesEchos
 
     /**
      * Compile the escaped echo statements.
+	 * 编译转义的echo语句
      *
      * @param  string  $value
      * @return string
@@ -124,6 +134,7 @@ trait CompilesEchos
 
     /**
      * Add an instance of the blade echo handler to the start of the compiled string.
+	 * 将blade回显处理程序的实例添加到编译字符串的开头
      *
      * @param  string  $result
      * @return string
@@ -135,6 +146,7 @@ trait CompilesEchos
 
     /**
      * Wrap the echoable value in an echo handler if applicable.
+	 * 如果适用，将可回显值包装在回显处理程序中。
      *
      * @param  string  $value
      * @return string
@@ -143,7 +155,7 @@ trait CompilesEchos
     {
         $value = Str::of($value)
             ->trim()
-            ->when(str_ends_with($value, ';'), function ($str) {
+            ->when(Str::endsWith($value, ';'), function ($str) {
                 return $str->beforeLast(';');
             });
 
@@ -152,6 +164,7 @@ trait CompilesEchos
 
     /**
      * Apply the echo handler for the value if it exists.
+	 * 如果该值存在，则应用该值的回显处理程序。
      *
      * @param  string  $value
      * @return string

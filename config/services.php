@@ -7,7 +7,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Third Party Services	第三方服务
+    | Third Party Services 	第三方服务
     |--------------------------------------------------------------------------
     |
     | This file is for storing the credentials for third party services such
@@ -22,7 +22,6 @@ return [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
         'endpoint' => env('MAILGUN_ENDPOINT', 'api.mailgun.net'),
-        'scheme' => 'https',
     ],
 
     'postmark' => [

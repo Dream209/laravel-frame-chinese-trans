@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，事件，控制台错误事件
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,13 +20,14 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Allows to handle throwables thrown while running a command.
+ * 允许在运行命令时处理投掷的投掷。
  *
  * @author Wouter de Jong <wouter@wouterj.nl>
  */
 final class ConsoleErrorEvent extends ConsoleEvent
 {
-    private \Throwable $error;
-    private int $exitCode;
+    private $error;
+    private $exitCode;
 
     public function __construct(InputInterface $input, OutputInterface $output, \Throwable $error, ?Command $command = null)
     {
@@ -47,6 +51,7 @@ final class ConsoleErrorEvent extends ConsoleEvent
         $this->exitCode = $exitCode;
 
         $r = new \ReflectionProperty($this->error, 'code');
+        $r->setAccessible(true);
         $r->setValue($this->error, $this->exitCode);
     }
 

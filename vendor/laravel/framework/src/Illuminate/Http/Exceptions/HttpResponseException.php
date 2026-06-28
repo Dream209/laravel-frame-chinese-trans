@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，Http，异常，Http响应异常
+ * Illuminate，Http，异常，Http 响应异常
  */
 
 namespace Illuminate\Http\Exceptions;
@@ -20,6 +20,7 @@ class HttpResponseException extends RuntimeException
 
     /**
      * Create a new HTTP response exception instance.
+	 * 创建一个新的HTTP响应异常实例
      *
      * @param  \Symfony\Component\HttpFoundation\Response  $response
      * @return void
@@ -31,6 +32,7 @@ class HttpResponseException extends RuntimeException
 
     /**
      * Get the underlying response instance.
+	 * 获取底层响应实例
      *
      * @return \Symfony\Component\HttpFoundation\Response
      */

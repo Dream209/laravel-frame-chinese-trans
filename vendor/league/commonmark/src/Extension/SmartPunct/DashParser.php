@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，智能Punct，Dash 解析器
+ */
 
 declare(strict_types=1);
 

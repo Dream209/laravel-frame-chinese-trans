@@ -23,7 +23,7 @@ class PendingDispatch
 
     /**
      * Indicates if the job should be dispatched immediately after sending the response.
-	 * 指示是否应在发送响应后立即分派作业
+	 * 指明是否应在发送响应后立即分派作业
      *
      * @var bool
      */
@@ -57,7 +57,7 @@ class PendingDispatch
 
     /**
      * Set the desired queue for the job.
-	 * 为作业设置所需的队列
+	 * 为任务设置所需的队列
      *
      * @param  string|null  $queue
      * @return $this
@@ -71,6 +71,7 @@ class PendingDispatch
 
     /**
      * Set the desired connection for the chain.
+	 * 为链条设置所需的连接
      *
      * @param  string|null  $connection
      * @return $this
@@ -84,6 +85,7 @@ class PendingDispatch
 
     /**
      * Set the desired queue for the chain.
+	 * 为链设置所需的队列
      *
      * @param  string|null  $queue
      * @return $this
@@ -96,7 +98,8 @@ class PendingDispatch
     }
 
     /**
-     * Set the desired delay in seconds for the job.
+     * Set the desired delay for the job.
+	 * 为作业设置所需的延迟
      *
      * @param  \DateTimeInterface|\DateInterval|int|null  $delay
      * @return $this
@@ -110,6 +113,7 @@ class PendingDispatch
 
     /**
      * Indicate that the job should be dispatched after all database transactions have committed.
+	 * 指明应在所有数据库事务提交后分派作业
      *
      * @return $this
      */
@@ -122,6 +126,7 @@ class PendingDispatch
 
     /**
      * Indicate that the job should not wait until database transactions have been committed before dispatching.
+	 * 指示作业不应等到数据库事务提交后才进行调度
      *
      * @return $this
      */
@@ -134,6 +139,7 @@ class PendingDispatch
 
     /**
      * Set the jobs that should run if this job is successful.
+	 * 设置任务成功时应该运行的任务
      *
      * @param  array  $chain
      * @return $this
@@ -147,6 +153,7 @@ class PendingDispatch
 
     /**
      * Indicate that the job should be dispatched after the response is sent to the browser.
+	 * 指明应该在响应发送到浏览器后分派作业
      *
      * @return $this
      */
@@ -159,6 +166,7 @@ class PendingDispatch
 
     /**
      * Determine if the job should be dispatched.
+	 * 确定是否应该分派作业
      *
      * @return bool
      */
@@ -174,6 +182,7 @@ class PendingDispatch
 
     /**
      * Dynamically proxy methods to the underlying job.
+	 * 将方法动态代理到底层作业
      *
      * @param  string  $method
      * @param  array  $parameters

@@ -16,6 +16,7 @@ class PendingMail
 
     /**
      * The mailer instance.
+	 * 邮件实例
      *
      * @var \Illuminate\Contracts\Mail\Mailer
      */
@@ -23,6 +24,7 @@ class PendingMail
 
     /**
      * The locale of the message.
+	 * 消息的区域设置
      *
      * @var string
      */
@@ -30,6 +32,7 @@ class PendingMail
 
     /**
      * The "to" recipients of the message.
+	 * 收件人
      *
      * @var array
      */
@@ -37,6 +40,7 @@ class PendingMail
 
     /**
      * The "cc" recipients of the message.
+	 * 抄送人
      *
      * @var array
      */
@@ -44,6 +48,7 @@ class PendingMail
 
     /**
      * The "bcc" recipients of the message.
+	 * 密送人
      *
      * @var array
      */
@@ -51,6 +56,7 @@ class PendingMail
 
     /**
      * Create a new mailable mailer instance.
+	 * 创建一个新的可邮件邮件实例
      *
      * @param  \Illuminate\Contracts\Mail\Mailer  $mailer
      * @return void
@@ -62,6 +68,7 @@ class PendingMail
 
     /**
      * Set the locale of the message.
+	 * 设置消息的区域设置
      *
      * @param  string  $locale
      * @return $this
@@ -75,6 +82,7 @@ class PendingMail
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  mixed  $users
      * @return $this
@@ -92,6 +100,7 @@ class PendingMail
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  mixed  $users
      * @return $this
@@ -105,6 +114,7 @@ class PendingMail
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  mixed  $users
      * @return $this
@@ -118,17 +128,19 @@ class PendingMail
 
     /**
      * Send a new mailable message instance.
+	 * 发送一个新的可邮件消息实例
      *
      * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
-     * @return \Illuminate\Mail\SentMessage|null
+     * @return void
      */
     public function send(MailableContract $mailable)
     {
-        return $this->mailer->send($this->fill($mailable));
+        $this->mailer->send($this->fill($mailable));
     }
 
     /**
      * Push the given mailable onto the queue.
+	 * 将给定的可邮件推送到队列中
      *
      * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
      * @return mixed
@@ -139,7 +151,8 @@ class PendingMail
     }
 
     /**
-     * Deliver the queued message after (n) seconds.
+     * Deliver the queued message after the given delay.
+	 * 在给定的延迟之后交付排队消息
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
@@ -152,6 +165,7 @@ class PendingMail
 
     /**
      * Populate the mailable with the addresses.
+	 * 用地址填充邮件
      *
      * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
      * @return \Illuminate\Mail\Mailable

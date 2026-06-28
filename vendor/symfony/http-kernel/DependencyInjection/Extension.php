@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，依赖注入，延期 
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,27 +18,30 @@ use Symfony\Component\DependencyInjection\Extension\Extension as BaseExtension;
 
 /**
  * Allow adding classes to the class cache.
+ * 允许向类缓存中添加类。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 abstract class Extension extends BaseExtension
 {
-    private array $annotatedClasses = [];
+    private $annotatedClasses = [];
 
     /**
      * Gets the annotated classes to cache.
+	 * 获取要缓存的带注释的类
+     *
+     * @return array
      */
-    public function getAnnotatedClassesToCompile(): array
+    public function getAnnotatedClassesToCompile()
     {
         return $this->annotatedClasses;
     }
 
     /**
      * Adds annotated classes to the class cache.
+	 * 将带注释的类添加到类缓存中
      *
      * @param array $annotatedClasses An array of class patterns
-     *
-     * @return void
      */
     public function addAnnotatedClassesToCompile(array $annotatedClasses)
     {

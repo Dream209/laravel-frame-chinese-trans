@@ -1,24 +1,20 @@
 <?php
 /**
- * Illuminate，广播，广播管理者
+ * Illuminate，广播，广播管理
  */
 
 namespace Illuminate\Broadcasting;
 
 use Ably\AblyRest;
 use Closure;
-use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Broadcasting\Broadcasters\AblyBroadcaster;
 use Illuminate\Broadcasting\Broadcasters\LogBroadcaster;
 use Illuminate\Broadcasting\Broadcasters\NullBroadcaster;
 use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Broadcasting\Broadcasters\RedisBroadcaster;
-use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Broadcasting\Factory as FactoryContract;
-use Illuminate\Contracts\Broadcasting\ShouldBeUnique;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Bus\Dispatcher as BusDispatcherContract;
-use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -55,7 +51,7 @@ class BroadcastManager implements FactoryContract
 
     /**
      * Create a new manager instance.
-	 * 创建新的管理器实例
+	 * 创建新的管理者实例
      *
      * @param  \Illuminate\Contracts\Container\Container  $app
      * @return void
@@ -66,8 +62,8 @@ class BroadcastManager implements FactoryContract
     }
 
     /**
-     * Register the routes for handling broadcast channel authentication and sockets.
-	 * 注册处理广播通道认证和套接字的路由
+     * Register the routes for handling broadcast authentication and sockets.
+	 * 注册处理广播认证和套接字的路由
      *
      * @param  array|null  $attributes
      * @return void
@@ -86,43 +82,6 @@ class BroadcastManager implements FactoryContract
                 '\\'.BroadcastController::class.'@authenticate'
             )->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
         });
-    }
-
-    /**
-     * Register the routes for handling broadcast user authentication.
-	 * 注册处理广播用户认证的路由
-     *
-     * @param  array|null  $attributes
-     * @return void
-     */
-    public function userRoutes(array $attributes = null)
-    {
-        if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
-            return;
-        }
-
-        $attributes = $attributes ?: ['middleware' => ['web']];
-
-        $this->app['router']->group($attributes, function ($router) {
-            $router->match(
-                ['get', 'post'], '/broadcasting/user-auth',
-                '\\'.BroadcastController::class.'@authenticateUser'
-            )->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
-        });
-    }
-
-    /**
-     * Register the routes for handling broadcast authentication and sockets.
-	 * 注册处理广播认证和套接字的路由
-     *
-     * Alias of "routes" method.
-     *
-     * @param  array|null  $attributes
-     * @return void
-     */
-    public function channelRoutes(array $attributes = null)
-    {
-        return $this->routes($attributes);
     }
 
     /**
@@ -181,34 +140,9 @@ class BroadcastManager implements FactoryContract
             $queue = $event->queue;
         }
 
-        $broadcastEvent = new BroadcastEvent(clone $event);
-
-        if ($event instanceof ShouldBeUnique) {
-            $broadcastEvent = new UniqueBroadcastEvent(clone $event);
-
-            if ($this->mustBeUniqueAndCannotAcquireLock($broadcastEvent)) {
-                return;
-            }
-        }
-
-        $this->app->make('queue')
-            ->connection($event->connection ?? null)
-            ->pushOn($queue, $broadcastEvent);
-    }
-
-    /**
-     * Determine if the broadcastable event must be unique and determine if we can acquire the necessary lock.
-     *
-     * @param  mixed  $event
-     * @return bool
-     */
-    protected function mustBeUniqueAndCannotAcquireLock($event)
-    {
-        return ! (new UniqueLock(
-            method_exists($event, 'uniqueVia')
-                ? $event->uniqueVia()
-                : $this->app->make(Cache::class)
-        ))->acquire($event);
+        $this->app->make('queue')->connection($event->connection ?? null)->pushOn(
+            $queue, new BroadcastEvent(clone $event)
+        );
     }
 
     /**
@@ -239,6 +173,7 @@ class BroadcastManager implements FactoryContract
 
     /**
      * Attempt to get the connection from the local cache.
+	 * 尝试从本地缓存获取连接
      *
      * @param  string  $name
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
@@ -250,7 +185,7 @@ class BroadcastManager implements FactoryContract
 
     /**
      * Resolve the given broadcaster.
-	 * 解析给定广播程序
+	 * 解析给定的广播器
      *
      * @param  string  $name
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
@@ -260,10 +195,6 @@ class BroadcastManager implements FactoryContract
     protected function resolve($name)
     {
         $config = $this->getConfig($name);
-
-        if (is_null($config)) {
-            throw new InvalidArgumentException("Broadcast connection [{$name}] is not defined.");
-        }
 
         if (isset($this->customCreators[$config['driver']])) {
             return $this->callCustomCreator($config);
@@ -299,33 +230,16 @@ class BroadcastManager implements FactoryContract
      */
     protected function createPusherDriver(array $config)
     {
-        return new PusherBroadcaster($this->pusher($config));
-    }
-
-    /**
-     * Get a Pusher instance for the given configuration.
-	 * 获取给定配置的push实例
-     *
-     * @param  array  $config
-     * @return \Pusher\Pusher
-     */
-    public function pusher(array $config)
-    {
         $pusher = new Pusher(
-            $config['key'],
-            $config['secret'],
-            $config['app_id'],
-            $config['options'] ?? [],
-            isset($config['client_options']) && ! empty($config['client_options'])
-                    ? new GuzzleClient($config['client_options'])
-                    : null,
+            $config['key'], $config['secret'],
+            $config['app_id'], $config['options'] ?? []
         );
 
         if ($config['log'] ?? false) {
             $pusher->setLogger($this->app->make(LoggerInterface::class));
         }
 
-        return $pusher;
+        return new PusherBroadcaster($pusher);
     }
 
     /**
@@ -337,24 +251,12 @@ class BroadcastManager implements FactoryContract
      */
     protected function createAblyDriver(array $config)
     {
-        return new AblyBroadcaster($this->ably($config));
-    }
-
-    /**
-     * Get an Ably instance for the given configuration.
-	 * 获取给定配置的able实例
-     *
-     * @param  array  $config
-     * @return \Ably\AblyRest
-     */
-    public function ably(array $config)
-    {
-        return new AblyRest($config);
+        return new AblyBroadcaster(new AblyRest($config));
     }
 
     /**
      * Create an instance of the driver.
-	 * 创建驱动程序的实例
+	 * 创建驱动的实例
      *
      * @param  array  $config
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
@@ -422,7 +324,7 @@ class BroadcastManager implements FactoryContract
 
     /**
      * Set the default driver name.
-	 * 设置默认驱动程序名称
+	 * 设置默认的驱动程序名称
      *
      * @param  string  $name
      * @return void
@@ -441,7 +343,7 @@ class BroadcastManager implements FactoryContract
      */
     public function purge($name = null)
     {
-        $name ??= $this->getDefaultDriver();
+        $name = $name ?? $this->getDefaultDriver();
 
         unset($this->drivers[$name]);
     }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 支持, 帮助方法
+ * Illuminate，支持，帮助
  */
 
 use Illuminate\Contracts\Support\DeferringDisplayableValue;
@@ -9,11 +9,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Env;
 use Illuminate\Support\HigherOrderTapProxy;
 use Illuminate\Support\Optional;
-use Illuminate\Support\Str;
 
 if (! function_exists('append_config')) {
     /**
      * Assign high numeric IDs to a config item to force appending.
+	 * 为配置项分配高数值id以强制追加
      *
      * @param  array  $array
      * @return array
@@ -37,6 +37,7 @@ if (! function_exists('append_config')) {
 if (! function_exists('blank')) {
     /**
      * Determine if the given value is "blank".
+	 * 确定给定的值是否为"空白"
      *
      * @param  mixed  $value
      * @return bool
@@ -66,6 +67,7 @@ if (! function_exists('blank')) {
 if (! function_exists('class_basename')) {
     /**
      * Get the class "basename" of the given object / class.
+	 * 获取给定对象/类的类"basename"
      *
      * @param  string|object  $class
      * @return string
@@ -81,6 +83,7 @@ if (! function_exists('class_basename')) {
 if (! function_exists('class_uses_recursive')) {
     /**
      * Returns all traits used by a class, its parent classes and trait of their traits.
+	 * 返回一个类、它的父类和它们的性状中的性状所使用的所有性状。
      *
      * @param  object|string  $class
      * @return array
@@ -104,8 +107,9 @@ if (! function_exists('class_uses_recursive')) {
 if (! function_exists('e')) {
     /**
      * Encode HTML special characters in a string.
+	 * 在字符串中编码HTML特殊字符
      *
-     * @param  \Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|string|null  $value
+     * @param  \Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|string|null  $value
      * @param  bool  $doubleEncode
      * @return string
      */
@@ -119,10 +123,6 @@ if (! function_exists('e')) {
             return $value->toHtml();
         }
 
-        if ($value instanceof BackedEnum) {
-            $value = $value->value;
-        }
-
         return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8', $doubleEncode);
     }
 }
@@ -130,6 +130,7 @@ if (! function_exists('e')) {
 if (! function_exists('env')) {
     /**
      * Gets the value of an environment variable.
+	 * 获取环境变量的值
      *
      * @param  string  $key
      * @param  mixed  $default
@@ -144,6 +145,7 @@ if (! function_exists('env')) {
 if (! function_exists('filled')) {
     /**
      * Determine if a value is "filled".
+	 * 确定一个值是否被"填充"
      *
      * @param  mixed  $value
      * @return bool
@@ -154,22 +156,10 @@ if (! function_exists('filled')) {
     }
 }
 
-if (! function_exists('laravel_cloud')) {
-    /**
-     * Determine if the application is running on Laravel Cloud.
-     *
-     * @return bool
-     */
-    function laravel_cloud()
-    {
-        return ($_ENV['LARAVEL_CLOUD'] ?? false) === '1' ||
-               ($_SERVER['LARAVEL_CLOUD'] ?? false) === '1';
-    }
-}
-
 if (! function_exists('object_get')) {
     /**
      * Get an item from an object using "dot" notation.
+	 * 使用"点"符号从对象中获取项
      *
      * @param  object  $object
      * @param  string|null  $key
@@ -197,6 +187,7 @@ if (! function_exists('object_get')) {
 if (! function_exists('optional')) {
     /**
      * Provide access to optional objects.
+	 * 提供对可选对象的访问
      *
      * @param  mixed  $value
      * @param  callable|null  $callback
@@ -215,6 +206,7 @@ if (! function_exists('optional')) {
 if (! function_exists('preg_replace_array')) {
     /**
      * Replace a given pattern with each value in the array in sequentially.
+	 * 用数组中的每个值依次替换给定的模式
      *
      * @param  string  $pattern
      * @param  array  $replacements
@@ -224,7 +216,7 @@ if (! function_exists('preg_replace_array')) {
     function preg_replace_array($pattern, array $replacements, $subject)
     {
         return preg_replace_callback($pattern, function () use (&$replacements) {
-            foreach ($replacements as $value) {
+            foreach ($replacements as $key => $value) {
                 return array_shift($replacements);
             }
         }, $subject);
@@ -234,8 +226,9 @@ if (! function_exists('preg_replace_array')) {
 if (! function_exists('retry')) {
     /**
      * Retry an operation a given number of times.
+	 * 重试给定次数的操作
      *
-     * @param  int|array  $times
+     * @param  int  $times
      * @param  callable  $callback
      * @param  int|\Closure  $sleepMilliseconds
      * @param  callable|null  $when
@@ -246,14 +239,6 @@ if (! function_exists('retry')) {
     function retry($times, callable $callback, $sleepMilliseconds = 0, $when = null)
     {
         $attempts = 0;
-
-        $backoff = [];
-
-        if (is_array($times)) {
-            $backoff = $times;
-
-            $times = count($times) + 1;
-        }
 
         beginning:
         $attempts++;
@@ -266,10 +251,8 @@ if (! function_exists('retry')) {
                 throw $e;
             }
 
-            $sleepMilliseconds = $backoff[$attempts - 1] ?? $sleepMilliseconds;
-
             if ($sleepMilliseconds) {
-                usleep(value($sleepMilliseconds, $attempts, $e) * 1000);
+                usleep(value($sleepMilliseconds, $attempts) * 1000);
             }
 
             goto beginning;
@@ -277,37 +260,10 @@ if (! function_exists('retry')) {
     }
 }
 
-if (! function_exists('str')) {
-    /**
-     * Get a new stringable object from the given string.
-     *
-     * @param  string|null  $string
-     * @return \Illuminate\Support\Stringable|mixed
-     */
-    function str($string = null)
-    {
-        if (func_num_args() === 0) {
-            return new class
-            {
-                public function __call($method, $parameters)
-                {
-                    return Str::$method(...$parameters);
-                }
-
-                public function __toString()
-                {
-                    return '';
-                }
-            };
-        }
-
-        return Str::of($string);
-    }
-}
-
 if (! function_exists('tap')) {
     /**
      * Call the given Closure with the given value then return the value.
+	 * 用给定的值调用给定的Closure，然后返回该值。
      *
      * @param  mixed  $value
      * @param  callable|null  $callback
@@ -328,6 +284,7 @@ if (! function_exists('tap')) {
 if (! function_exists('throw_if')) {
     /**
      * Throw the given exception if the given condition is true.
+	 * 如果给定条件为真，则抛出给定异常。
      *
      * @param  mixed  $condition
      * @param  \Throwable|string  $exception
@@ -353,6 +310,7 @@ if (! function_exists('throw_if')) {
 if (! function_exists('throw_unless')) {
     /**
      * Throw the given exception unless the given condition is true.
+	 * 除非给定条件为真，否则抛出给定异常。
      *
      * @param  mixed  $condition
      * @param  \Throwable|string  $exception
@@ -372,6 +330,7 @@ if (! function_exists('throw_unless')) {
 if (! function_exists('trait_uses_recursive')) {
     /**
      * Returns all traits used by a trait and its traits.
+	 * 返回一个trait及其trait所使用的所有trait
      *
      * @param  string  $trait
      * @return array
@@ -391,6 +350,7 @@ if (! function_exists('trait_uses_recursive')) {
 if (! function_exists('transform')) {
     /**
      * Transform the given value if it is present.
+	 * 如果给定值存在，则对其进行转换。
      *
      * @param  mixed  $value
      * @param  callable  $callback
@@ -414,6 +374,7 @@ if (! function_exists('transform')) {
 if (! function_exists('windows_os')) {
     /**
      * Determine whether the current environment is Windows based.
+	 * 判断当前环境是否是基于Windows的
      *
      * @return bool
      */
@@ -426,13 +387,11 @@ if (! function_exists('windows_os')) {
 if (! function_exists('with')) {
     /**
      * Return the given value, optionally passed through the given callback.
+	 * 返回给定的值，可选地通过给定的回调传递
      *
-     * @template TValue
-     * @template TReturn
-     *
-     * @param  TValue  $value
-     * @param  (callable(TValue): (TReturn))|null  $callback
-     * @return ($callback is null ? TValue : TReturn)
+     * @param  mixed  $value
+     * @param  callable|null  $callback
+     * @return mixed
      */
     function with($value, callable $callback = null)
     {

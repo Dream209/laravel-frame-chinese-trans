@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，中间件，节流异常与Redis
+ */
 
 namespace Illuminate\Queue\Middleware;
 
@@ -14,6 +17,7 @@ class ThrottlesExceptionsWithRedis extends ThrottlesExceptions
 
     /**
      * The Redis factory implementation.
+	 * Redis工厂实现
      *
      * @var \Illuminate\Contracts\Redis\Factory
      */
@@ -21,6 +25,7 @@ class ThrottlesExceptionsWithRedis extends ThrottlesExceptions
 
     /**
      * The rate limiter instance.
+	 * 速率限制器实例
      *
      * @var \Illuminate\Redis\Limiters\DurationLimiter
      */
@@ -28,6 +33,7 @@ class ThrottlesExceptionsWithRedis extends ThrottlesExceptions
 
     /**
      * Process the job.
+	 * 处理作业
      *
      * @param  mixed  $job
      * @param  callable  $next

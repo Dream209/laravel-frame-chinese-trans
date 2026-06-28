@@ -11,6 +11,7 @@ class ConditionalRules
 {
     /**
      * The boolean condition indicating if the rules should be added to the attribute.
+	 * 指示是否应该将规则添加到属性的布尔条件
      *
      * @var callable|bool
      */
@@ -18,24 +19,27 @@ class ConditionalRules
 
     /**
      * The rules to be added to the attribute.
+	 * 要添加到属性中的规则
      *
-     * @var array|string|\Closure
+     * @var array|string
      */
     protected $rules;
 
     /**
      * The rules to be added to the attribute if the condition fails.
+	 * 如果条件失败，要添加到属性的规则。
      *
-     * @var array|string|\Closure
+     * @var array|string
      */
     protected $defaultRules;
 
     /**
      * Create a new conditional rules instance.
+	 * 创建一个新的条件规则实例
      *
      * @param  callable|bool  $condition
-     * @param  array|string|\Closure  $rules
-     * @param  array|string|\Closure  $defaultRules
+     * @param  array|string  $rules
+     * @param  array|string  $defaultRules
      * @return void
      */
     public function __construct($condition, $rules, $defaultRules = [])
@@ -47,6 +51,7 @@ class ConditionalRules
 
     /**
      * Determine if the conditional rules should be added.
+	 * 确定是否应该添加条件规则
      *
      * @param  array  $data
      * @return bool
@@ -60,27 +65,23 @@ class ConditionalRules
 
     /**
      * Get the rules.
+	 * 得到规则
      *
-     * @param  array  $data
      * @return array
      */
-    public function rules(array $data = [])
+    public function rules()
     {
-        return is_string($this->rules)
-                    ? explode('|', $this->rules)
-                    : value($this->rules, new Fluent($data));
+        return is_string($this->rules) ? explode('|', $this->rules) : $this->rules;
     }
 
     /**
      * Get the default rules.
+	 * 得到默认规则
      *
-     * @param  array  $data
      * @return array
      */
-    public function defaultRules(array $data = [])
+    public function defaultRules()
     {
-        return is_string($this->defaultRules)
-                    ? explode('|', $this->defaultRules)
-                    : value($this->defaultRules, new Fluent($data));
+        return is_string($this->defaultRules) ? explode('|', $this->defaultRules) : $this->defaultRules;
     }
 }

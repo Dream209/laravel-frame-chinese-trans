@@ -1,4 +1,7 @@
 <?php
+/**
+ * Cron，周几字段
+ */
 
 declare(strict_types=1);
 
@@ -9,6 +12,7 @@ use InvalidArgumentException;
 
 /**
  * Day of week field.  Allows: * / , - ? L #.
+ * 一周的时间。允许:* /,- ?第#。
  *
  * Days of the week can be represented as a number 0-7 (0|7 = Sunday)
  * or as a three letter string: SUN, MON, TUE, WED, THU, FRI, SAT.
@@ -104,6 +108,7 @@ class DayOfWeekField extends AbstractField
             }
 
             // The current weekday must match the targeted weekday to proceed
+			// 当前工作日必须与目标工作日相匹配
             if ((int) $date->format('N') !== $weekday) {
                 return false;
             }

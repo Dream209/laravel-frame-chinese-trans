@@ -1,6 +1,6 @@
 <?php
 /**
- * App, Http, 中间件, 验证Csrf令牌
+ * app，Http，中间件，验证Csrf令牌
  */
 
 namespace App\Http\Middleware;

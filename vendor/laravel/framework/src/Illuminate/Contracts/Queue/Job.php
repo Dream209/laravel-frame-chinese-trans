@@ -9,7 +9,7 @@ interface Job
 {
     /**
      * Get the UUID of the job.
-	 * 得到作业的UUID
+	 * 获取作业的UUID
      *
      * @return string|null
      */
@@ -17,7 +17,7 @@ interface Job
 
     /**
      * Get the job identifier.
-	 * 得到任务标识符
+	 * 获取任务标识符
      *
      * @return string
      */
@@ -33,15 +33,17 @@ interface Job
 
     /**
      * Fire the job.
-	 * 启动作业
+	 * 启动这个任务
      *
      * @return void
      */
     public function fire();
 
     /**
-     * Release the job back into the queue after (n) seconds.
-	 * 在(n)秒后将作业释放回队列
+     * Release the job back into the queue.
+	 * 将作业释放回队列
+     *
+     * Accepts a delay specified in seconds.
      *
      * @param  int  $delay
      * @return void
@@ -58,7 +60,7 @@ interface Job
 
     /**
      * Delete the job from the queue.
-	 * 从队列中删除作业
+	 * 从队列中删除任务
      *
      * @return void
      */
@@ -98,7 +100,7 @@ interface Job
 
     /**
      * Mark the job as "failed".
-	 * 标记此项作业为"失败"
+	 * 把这项工作标记为"失败"
      *
      * @return void
      */
@@ -155,7 +157,7 @@ interface Job
 
     /**
      * Get the resolved name of the queued job class.
-	 * 获取排队作业类的解析名
+	 * 获取排队作业类的解析名称
      *
      * Resolves the name of "wrapped" jobs such as class-based handlers.
      *

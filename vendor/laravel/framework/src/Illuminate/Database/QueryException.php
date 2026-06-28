@@ -13,7 +13,7 @@ class QueryException extends PDOException
 {
     /**
      * The SQL for the query.
-	 * 查询SQL
+	 * 用于查询的SQL
      *
      * @var string
      */

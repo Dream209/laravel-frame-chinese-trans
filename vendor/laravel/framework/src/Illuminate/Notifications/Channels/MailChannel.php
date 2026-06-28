@@ -12,13 +12,12 @@ use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Symfony\Component\Mailer\Header\MetadataHeader;
-use Symfony\Component\Mailer\Header\TagHeader;
 
 class MailChannel
 {
     /**
      * The mailer implementation.
+	 * 邮件发送器实现
      *
      * @var \Illuminate\Contracts\Mail\Factory
      */
@@ -26,6 +25,7 @@ class MailChannel
 
     /**
      * The markdown implementation.
+	 * 降价实现
      *
      * @var \Illuminate\Mail\Markdown
      */
@@ -33,6 +33,7 @@ class MailChannel
 
     /**
      * Create a new mail channel instance.
+	 * 创建新的邮件通道实例
      *
      * @param  \Illuminate\Contracts\Mail\Factory  $mailer
      * @param  \Illuminate\Mail\Markdown  $markdown
@@ -46,6 +47,7 @@ class MailChannel
 
     /**
      * Send the given notification.
+	 * 发送给定的通知
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -73,6 +75,7 @@ class MailChannel
 
     /**
      * Get the mailer Closure for the message.
+	 * 得到邮件的邮件封包
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -88,6 +91,7 @@ class MailChannel
 
     /**
      * Build the notification's view.
+	 * 构建通知视图
      *
      * @param  \Illuminate\Notifications\Messages\MailMessage  $message
      * @return string|array
@@ -110,6 +114,7 @@ class MailChannel
 
     /**
      * Get additional meta-data to pass along with the view data.
+	 * 获取与视图数据一起传递的附加元数据
      *
      * @param  \Illuminate\Notifications\Notification  $notification
      * @return array
@@ -128,6 +133,7 @@ class MailChannel
 
     /**
      * Build the mail message.
+	 * 构建邮件消息
      *
      * @param  \Illuminate\Mail\Message  $mailMessage
      * @param  mixed  $notifiable
@@ -146,19 +152,7 @@ class MailChannel
         $this->addAttachments($mailMessage, $message);
 
         if (! is_null($message->priority)) {
-            $mailMessage->priority($message->priority);
-        }
-
-        if ($message->tags) {
-            foreach ($message->tags as $tag) {
-                $mailMessage->getHeaders()->add(new TagHeader($tag));
-            }
-        }
-
-        if ($message->metadata) {
-            foreach ($message->metadata as $key => $value) {
-                $mailMessage->getHeaders()->add(new MetadataHeader($key, $value));
-            }
+            $mailMessage->setPriority($message->priority);
         }
 
         $this->runCallbacks($mailMessage, $message);
@@ -166,6 +160,7 @@ class MailChannel
 
     /**
      * Address the mail message.
+	 * 邮件消息的地址
      *
      * @param  \Illuminate\Mail\Message  $mailMessage
      * @param  mixed  $notifiable
@@ -194,6 +189,7 @@ class MailChannel
 
     /**
      * Add the "from" and "reply to" addresses to the message.
+	 * 在邮件中添加"发件人"和"回复"地址
      *
      * @param  \Illuminate\Mail\Message  $mailMessage
      * @param  \Illuminate\Notifications\Messages\MailMessage  $message
@@ -214,6 +210,7 @@ class MailChannel
 
     /**
      * Get the recipients of the given message.
+	 * 得到给定消息的收件人
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -235,6 +232,7 @@ class MailChannel
 
     /**
      * Add the attachments to the message.
+	 * 向邮件添加附件
      *
      * @param  \Illuminate\Mail\Message  $mailMessage
      * @param  \Illuminate\Notifications\Messages\MailMessage  $message
@@ -253,6 +251,7 @@ class MailChannel
 
     /**
      * Run the callbacks for the message.
+	 * 运行消息的回调
      *
      * @param  \Illuminate\Mail\Message  $mailMessage
      * @param  \Illuminate\Notifications\Messages\MailMessage  $message
@@ -261,7 +260,7 @@ class MailChannel
     protected function runCallbacks($mailMessage, $message)
     {
         foreach ($message->callbacks as $callback) {
-            $callback($mailMessage->getSymfonyMessage());
+            $callback($mailMessage->getSwiftMessage());
         }
 
         return $this;

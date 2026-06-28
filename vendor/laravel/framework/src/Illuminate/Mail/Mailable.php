@@ -7,36 +7,28 @@ namespace Illuminate\Mail;
 
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
-use Illuminate\Contracts\Mail\Attachable;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Contracts\Mail\Mailable as MailableContract;
 use Illuminate\Contracts\Queue\Factory as Queue;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\Localizable;
-use Illuminate\Support\Traits\Macroable;
-use Illuminate\Testing\Constraints\SeeInOrder;
 use PHPUnit\Framework\Assert as PHPUnit;
 use ReflectionClass;
 use ReflectionProperty;
-use Symfony\Component\Mailer\Header\MetadataHeader;
-use Symfony\Component\Mailer\Header\TagHeader;
-use Symfony\Component\Mime\Address;
 
 class Mailable implements MailableContract, Renderable
 {
-    use Conditionable, ForwardsCalls, Localizable, Macroable {
-        __call as macroCall;
-    }
+    use Conditionable, ForwardsCalls, Localizable;
 
     /**
      * The locale of the message.
+	 * 消息的区域设置
      *
      * @var string
      */
@@ -44,6 +36,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The person the message is from.
+	 * 发件人
      *
      * @var array
      */
@@ -51,6 +44,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The "to" recipients of the message.
+	 * 收件人
      *
      * @var array
      */
@@ -58,6 +52,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The "cc" recipients of the message.
+	 * 抄送人
      *
      * @var array
      */
@@ -65,6 +60,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The "bcc" recipients of the message.
+	 * 密件抄送人
      *
      * @var array
      */
@@ -72,6 +68,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The "reply to" recipients of the message.
+	 * 回复收件人
      *
      * @var array
      */
@@ -79,6 +76,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The subject of the message.
+	 * 消息主题
      *
      * @var string
      */
@@ -86,6 +84,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The Markdown template for the message (if applicable).
+	 * 消息的Markdown模板（如果适用）
      *
      * @var string
      */
@@ -93,6 +92,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The HTML to use for the message.
+	 * 用于消息的HTML
      *
      * @var string
      */
@@ -100,6 +100,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The view to use for the message.
+	 * 要用于消息的视图
      *
      * @var string
      */
@@ -107,6 +108,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The plain text view to use for the message.
+	 * 要用于消息的纯文本视图
      *
      * @var string
      */
@@ -114,6 +116,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The view data for the message.
+	 * 消息的视图数据
      *
      * @var array
      */
@@ -121,6 +124,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The attachments for the message.
+	 * 消息的附件
      *
      * @var array
      */
@@ -128,6 +132,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The raw attachments for the message.
+	 * 消息的原始附件
      *
      * @var array
      */
@@ -135,27 +140,15 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The attachments from a storage disk.
+	 * 来自存储磁盘的附件
      *
      * @var array
      */
     public $diskAttachments = [];
 
     /**
-     * The tags for the message.
-     *
-     * @var array
-     */
-    protected $tags = [];
-
-    /**
-     * The metadata for the message.
-     *
-     * @var array
-     */
-    protected $metadata = [];
-
-    /**
      * The callbacks for the message.
+	 * 消息的回调
      *
      * @var array
      */
@@ -163,6 +156,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The name of the theme that should be used when formatting the message.
+	 * 在格式化消息时应使用的主题名称
      *
      * @var string|null
      */
@@ -170,6 +164,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The name of the mailer that should send the message.
+	 * 应该发送邮件的邮件者的名称
      *
      * @var string
      */
@@ -177,6 +172,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The rendered mailable views for testing / assertions.
+	 * 为测试/断言呈现的可邮寄视图
      *
      * @var array
      */
@@ -184,6 +180,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * The callback that should be invoked while building the view data.
+	 * 在构建视图数据时应该调用的回调
      *
      * @var callable
      */
@@ -191,14 +188,15 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Send the message using the given mailer.
+	 * 使用给定的邮件发送器发送消息
      *
      * @param  \Illuminate\Contracts\Mail\Factory|\Illuminate\Contracts\Mail\Mailer  $mailer
-     * @return \Illuminate\Mail\SentMessage|null
+     * @return void
      */
     public function send($mailer)
     {
-        return $this->withLocale($this->locale, function () use ($mailer) {
-            $this->prepareMailableForDelivery();
+        $this->withLocale($this->locale, function () use ($mailer) {
+            Container::getInstance()->call([$this, 'build']);
 
             $mailer = $mailer instanceof MailFactory
                             ? $mailer->mailer($this->mailer)
@@ -208,8 +206,6 @@ class Mailable implements MailableContract, Renderable
                 $this->buildFrom($message)
                      ->buildRecipients($message)
                      ->buildSubject($message)
-                     ->buildTags($message)
-                     ->buildMetadata($message)
                      ->runCallbacks($message)
                      ->buildAttachments($message);
             });
@@ -218,6 +214,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Queue the message for sending.
+	 * 将消息排队等待发送
      *
      * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return mixed
@@ -238,7 +235,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Deliver the queued message after (n) seconds.
+     * Deliver the queued message after the given delay.
+	 * 在给定的延迟之后交付排队消息
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  \Illuminate\Contracts\Queue\Factory  $queue
@@ -257,12 +255,13 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Make the queued mailable job instance.
+	 * 创建排队可投递作业实例
      *
      * @return mixed
      */
     protected function newQueuedJob()
     {
-        return Container::getInstance()->make(SendQueuedMailable::class, ['mailable' => $this])
+        return (new SendQueuedMailable($this))
                     ->through(array_merge(
                         method_exists($this, 'middleware') ? $this->middleware() : [],
                         $this->middleware ?? []
@@ -271,6 +270,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Render the mailable into a view.
+	 * 将邮件呈现到视图中
      *
      * @return string
      *
@@ -279,7 +279,7 @@ class Mailable implements MailableContract, Renderable
     public function render()
     {
         return $this->withLocale($this->locale, function () {
-            $this->prepareMailableForDelivery();
+            Container::getInstance()->call([$this, 'build']);
 
             return Container::getInstance()->make('mailer')->render(
                 $this->buildView(), $this->buildViewData()
@@ -289,6 +289,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Build the view for the message.
+	 * 为消息构建视图
      *
      * @return array|string
      *
@@ -318,6 +319,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Build the Markdown view for the message.
+	 * 为消息构建Markdown视图
      *
      * @return array
      *
@@ -341,6 +343,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Build the view data for the message.
+	 * 为消息构建视图数据
      *
      * @return array
      *
@@ -365,6 +368,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Build the text view for a Markdown message.
+	 * 为Markdown消息构建文本视图
      *
      * @param  \Illuminate\Mail\Markdown  $markdown
      * @param  array  $data
@@ -378,6 +382,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Add the sender to the message.
+	 * 将发送者添加到消息中
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return $this
@@ -393,6 +398,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Add all of the recipients to the message.
+	 * 将所有收件人添加到邮件中
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return $this
@@ -410,6 +416,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the subject for the message.
+	 * 为邮件设置主题
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return $this
@@ -427,6 +434,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Add all of the attachments to the message.
+	 * 将所有附件添加到消息中
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return $this
@@ -450,6 +458,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Add all of the disk attachments to the message.
+	 * 将所有磁盘附件添加到消息中
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return void
@@ -470,41 +479,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Add all defined tags to the message.
-     *
-     * @param  \Illuminate\Mail\Message  $message
-     * @return $this
-     */
-    protected function buildTags($message)
-    {
-        if ($this->tags) {
-            foreach ($this->tags as $tag) {
-                $message->getHeaders()->add(new TagHeader($tag));
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * Add all defined metadata to the message.
-     *
-     * @param  \Illuminate\Mail\Message  $message
-     * @return $this
-     */
-    protected function buildMetadata($message)
-    {
-        if ($this->metadata) {
-            foreach ($this->metadata as $key => $value) {
-                $message->getHeaders()->add(new MetadataHeader($key, $value));
-            }
-        }
-
-        return $this;
-    }
-
-    /**
      * Run the callbacks for the message.
+	 * 运行消息的回调
      *
      * @param  \Illuminate\Mail\Message  $message
      * @return $this
@@ -512,7 +488,7 @@ class Mailable implements MailableContract, Renderable
     protected function runCallbacks($message)
     {
         foreach ($this->callbacks as $callback) {
-            $callback($message->getSymfonyMessage());
+            $callback($message->getSwiftMessage());
         }
 
         return $this;
@@ -520,6 +496,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the locale of the message.
+	 * 设置消息的区域设置
      *
      * @param  string  $locale
      * @return $this
@@ -533,8 +510,10 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the priority of this message.
+	 * 设置此消息的优先级
      *
      * The value is an integer where 1 is the highest priority and 5 is the lowest.
+	 * 整数形式，优先级为1最高，优先级为5最低。
      *
      * @param  int  $level
      * @return $this
@@ -542,7 +521,7 @@ class Mailable implements MailableContract, Renderable
     public function priority($level = 3)
     {
         $this->callbacks[] = function ($message) use ($level) {
-            $message->priority($level);
+            $message->setPriority($level);
         };
 
         return $this;
@@ -550,6 +529,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the sender of the message.
+	 * 设置消息的发送者
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -562,6 +542,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Determine if the given recipient is set on the mailable.
+	 * 确定是否在邮件上设置了给定的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -574,6 +555,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -581,15 +563,12 @@ class Mailable implements MailableContract, Renderable
      */
     public function to($address, $name = null)
     {
-        if (! $this->locale && $address instanceof HasLocalePreference) {
-            $this->locale($address->preferredLocale());
-        }
-
         return $this->setAddress($address, $name, 'to');
     }
 
     /**
      * Determine if the given recipient is set on the mailable.
+	 * 确定是否在邮件上设置了给定的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -602,6 +581,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -614,6 +594,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Determine if the given recipient is set on the mailable.
+	 * 确定是否在邮件上设置了给定的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -626,6 +607,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -638,6 +620,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Determine if the given recipient is set on the mailable.
+	 * 确定是否在邮件上设置了给定的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -650,6 +633,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the "reply to" address of the message.
+	 * 设置邮件的"回复"地址
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -662,6 +646,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Determine if the given replyTo is set on the mailable.
+	 * 确定是否在邮件上设置了给定的replyTo
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -674,6 +659,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the recipients of the message.
+	 * 设置邮件的收件人
      *
      * All recipients are stored internally as [['name' => ?, 'address' => ?]]
      *
@@ -697,18 +683,12 @@ class Mailable implements MailableContract, Renderable
             ];
         }
 
-        $this->{$property} = collect($this->{$property})
-            ->reverse()
-            ->unique('address')
-            ->reverse()
-            ->values()
-            ->all();
-
         return $this;
     }
 
     /**
      * Convert the given recipient arguments to an array.
+	 * 将给定的接收方参数转换为数组
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -725,6 +705,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Convert the given recipient into an object.
+	 * 将给定的接收者转换为对象
      *
      * @param  mixed  $recipient
      * @return object
@@ -741,10 +722,6 @@ class Mailable implements MailableContract, Renderable
             return (object) $recipient;
         } elseif (is_string($recipient)) {
             return (object) ['email' => $recipient];
-        } elseif ($recipient instanceof Address) {
-            return (object) ['email' => $recipient->getAddress(), 'name' => $recipient->getName()];
-        } elseif ($recipient instanceof Mailables\Address) {
-            return (object) ['email' => $recipient->address, 'name' => $recipient->name];
         }
 
         return $recipient;
@@ -752,6 +729,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Determine if the given recipient is set on the mailable.
+	 * 确定是否在邮件上设置了给定的收件人
      *
      * @param  object|array|string  $address
      * @param  string|null  $name
@@ -773,10 +751,6 @@ class Mailable implements MailableContract, Renderable
             'address' => $expected->email,
         ];
 
-        if ($this->hasEnvelopeRecipient($expected['address'], $expected['name'], $property)) {
-            return true;
-        }
-
         return collect($this->{$property})->contains(function ($actual) use ($expected) {
             if (! isset($expected['name'])) {
                 return $actual['address'] == $expected['address'];
@@ -787,26 +761,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Determine if the mailable "envelope" method defines a recipient.
-     *
-     * @param  string  $address
-     * @param  string|null  $name
-     * @param  string  $property
-     * @return bool
-     */
-    private function hasEnvelopeRecipient($address, $name, $property)
-    {
-        return method_exists($this, 'envelope') && match ($property) {
-            'from' => $this->envelope()->isFrom($address, $name),
-            'to' => $this->envelope()->hasTo($address, $name),
-            'cc' => $this->envelope()->hasCc($address, $name),
-            'bcc' => $this->envelope()->hasBcc($address, $name),
-            'replyTo' => $this->envelope()->hasReplyTo($address, $name),
-        };
-    }
-
-    /**
      * Set the subject of the message.
+	 * 设置邮件的主题
      *
      * @param  string  $subject
      * @return $this
@@ -819,19 +775,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Determine if the mailable has the given subject.
-     *
-     * @param  string  $subject
-     * @return bool
-     */
-    public function hasSubject($subject)
-    {
-        return $this->subject === $subject ||
-               (method_exists($this, 'envelope') && $this->envelope()->hasSubject($subject));
-    }
-
-    /**
      * Set the Markdown template for the message.
+	 * 为邮件设置Markdown模板
      *
      * @param  string  $view
      * @param  array  $data
@@ -847,6 +792,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the view and view data for the message.
+	 * 设置消息的视图和视图数据
      *
      * @param  string  $view
      * @param  array  $data
@@ -862,6 +808,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the rendered HTML content for the message.
+	 * 为消息设置呈现的HTML内容
      *
      * @param  string  $html
      * @return $this
@@ -875,6 +822,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the plain text view for the message.
+	 * 设置消息的纯文本视图
      *
      * @param  string  $textView
      * @param  array  $data
@@ -890,6 +838,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Set the view data for the message.
+	 * 设置消息的视图数据
      *
      * @param  string|array  $key
      * @param  mixed  $value
@@ -908,21 +857,14 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Attach a file to the message.
+	 * 将文件附加到消息中
      *
-     * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
+     * @param  string  $file
      * @param  array  $options
      * @return $this
      */
     public function attach($file, array $options = [])
     {
-        if ($file instanceof Attachable) {
-            $file = $file->toMailAttachment();
-        }
-
-        if ($file instanceof Attachment) {
-            return $file->attachTo($this);
-        }
-
         $this->attachments = collect($this->attachments)
                     ->push(compact('file', 'options'))
                     ->unique('file')
@@ -932,82 +874,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Attach multiple files to the message.
-     *
-     * @param  array  $files
-     * @return $this
-     */
-    public function attachMany($files)
-    {
-        foreach ($files as $file => $options) {
-            if (is_int($file)) {
-                $this->attach($options);
-            } else {
-                $this->attach($file, $options);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * Determine if the mailable has the given attachment.
-     *
-     * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
-     * @param  array  $options
-     * @return bool
-     */
-    public function hasAttachment($file, array $options = [])
-    {
-        if ($file instanceof Attachable) {
-            $file = $file->toMailAttachment();
-        }
-
-        if ($file instanceof Attachment && $this->hasEnvelopeAttachment($file)) {
-            return true;
-        }
-
-        if ($file instanceof Attachment) {
-            $parts = $file->attachWith(
-                fn ($path) => [$path, ['as' => $file->as, 'mime' => $file->mime]],
-                fn ($data) => $this->hasAttachedData($data(), $file->as, ['mime' => $file->mime])
-            );
-
-            if ($parts === true) {
-                return true;
-            }
-
-            [$file, $options] = $parts === false
-                ? [null, []]
-                : $parts;
-        }
-
-        return collect($this->attachments)->contains(
-            fn ($attachment) => $attachment['file'] === $file && array_filter($attachment['options']) === array_filter($options)
-        );
-    }
-
-    /**
-     * Determine if the mailable has the given envelope attachment.
-     *
-     * @param  \Illuminate\Mail\Attachment  $attachment
-     * @return bool
-     */
-    private function hasEnvelopeAttachment($attachment)
-    {
-        if (! method_exists($this, 'envelope')) {
-            return false;
-        }
-
-        $attachments = $this->attachments();
-
-        return Collection::make(is_object($attachments) ? [$attachments] : $attachments)
-                ->map(fn ($attached) => $attached instanceof Attachable ? $attached->toMailAttachment() : $attached)
-                ->contains(fn ($attached) => $attached->isEquivalent($attachment));
-    }
-
-    /**
      * Attach a file to the message from storage.
+	 * 将文件从存储器附加到消息上
      *
      * @param  string  $path
      * @param  string|null  $name
@@ -1021,6 +889,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Attach a file to the message from storage.
+	 * 将文件从存储器附加到消息上
      *
      * @param  string  $disk
      * @param  string  $path
@@ -1043,39 +912,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Determine if the mailable has the given attachment from storage.
-     *
-     * @param  string  $path
-     * @param  string|null  $name
-     * @param  array  $options
-     * @return bool
-     */
-    public function hasAttachmentFromStorage($path, $name = null, array $options = [])
-    {
-        return $this->hasAttachmentFromStorageDisk(null, $path, $name, $options);
-    }
-
-    /**
-     * Determine if the mailable has the given attachment from a specific storage disk.
-     *
-     * @param  string  $disk
-     * @param  string  $path
-     * @param  string|null  $name
-     * @param  array  $options
-     * @return bool
-     */
-    public function hasAttachmentFromStorageDisk($disk, $path, $name = null, array $options = [])
-    {
-        return collect($this->diskAttachments)->contains(
-            fn ($attachment) => $attachment['disk'] === $disk
-                && $attachment['path'] === $path
-                && $attachment['name'] === ($name ?? basename($path))
-                && $attachment['options'] === $options
-        );
-    }
-
-    /**
      * Attach in-memory data as an attachment.
+	 * 将内存中的数据作为附件附加
      *
      * @param  string  $data
      * @param  string  $name
@@ -1094,219 +932,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Determine if the mailable has the given data as an attachment.
-     *
-     * @param  string  $data
-     * @param  string  $name
-     * @param  array  $options
-     * @return bool
-     */
-    public function hasAttachedData($data, $name, array $options = [])
-    {
-        return collect($this->rawAttachments)->contains(
-            fn ($attachment) => $attachment['data'] === $data
-                && $attachment['name'] === $name
-                && array_filter($attachment['options']) === array_filter($options)
-        );
-    }
-
-    /**
-     * Add a tag header to the message when supported by the underlying transport.
-     *
-     * @param  string  $value
-     * @return $this
-     */
-    public function tag($value)
-    {
-        array_push($this->tags, $value);
-
-        return $this;
-    }
-
-    /**
-     * Determine if the mailable has the given tag.
-     *
-     * @param  string  $value
-     * @return bool
-     */
-    public function hasTag($value)
-    {
-        return in_array($value, $this->tags) ||
-               (method_exists($this, 'envelope') && in_array($value, $this->envelope()->tags));
-    }
-
-    /**
-     * Add a metadata header to the message when supported by the underlying transport.
-     *
-     * @param  string  $key
-     * @param  string  $value
-     * @return $this
-     */
-    public function metadata($key, $value)
-    {
-        $this->metadata[$key] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Determine if the mailable has the given metadata.
-     *
-     * @param  string  $key
-     * @param  string  $value
-     * @return bool
-     */
-    public function hasMetadata($key, $value)
-    {
-        return (isset($this->metadata[$key]) && $this->metadata[$key] === $value) ||
-               (method_exists($this, 'envelope') && $this->envelope()->hasMetadata($key, $value));
-    }
-
-    /**
-     * Assert that the mailable is from the given address.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertFrom($address, $name = null)
-    {
-        $recipient = $this->formatAssertionRecipient($address, $name);
-
-        PHPUnit::assertTrue(
-            $this->hasFrom($address, $name),
-            "Email was not from expected address [{$recipient}]."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given recipient.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertTo($address, $name = null)
-    {
-        $recipient = $this->formatAssertionRecipient($address, $name);
-
-        PHPUnit::assertTrue(
-            $this->hasTo($address, $name),
-            "Did not see expected recipient [{$recipient}] in email recipients."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given recipient.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertHasTo($address, $name = null)
-    {
-        return $this->assertTo($address, $name);
-    }
-
-    /**
-     * Assert that the mailable has the given recipient.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertHasCc($address, $name = null)
-    {
-        $recipient = $this->formatAssertionRecipient($address, $name);
-
-        PHPUnit::assertTrue(
-            $this->hasCc($address, $name),
-            "Did not see expected recipient [{$recipient}] in email recipients."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given recipient.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertHasBcc($address, $name = null)
-    {
-        $recipient = $this->formatAssertionRecipient($address, $name);
-
-        PHPUnit::assertTrue(
-            $this->hasBcc($address, $name),
-            "Did not see expected recipient [{$recipient}] in email recipients."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given "reply to" address.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return $this
-     */
-    public function assertHasReplyTo($address, $name = null)
-    {
-        $replyTo = $this->formatAssertionRecipient($address, $name);
-
-        PHPUnit::assertTrue(
-            $this->hasReplyTo($address, $name),
-            "Did not see expected address [{$replyTo}] as email 'reply to' recipient."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Format the mailable recipient for display in an assertion message.
-     *
-     * @param  object|array|string  $address
-     * @param  string|null  $name
-     * @return string
-     */
-    private function formatAssertionRecipient($address, $name = null)
-    {
-        if (! is_string($address)) {
-            $address = json_encode($address);
-        }
-
-        if (filled($name)) {
-            $address .= ' ('.$name.')';
-        }
-
-        return $address;
-    }
-
-    /**
-     * Assert that the mailable has the given subject.
-     *
-     * @param  string  $subject
-     * @return $this
-     */
-    public function assertHasSubject($subject)
-    {
-        PHPUnit::assertTrue(
-            $this->hasSubject($subject),
-            "Did not see expected text [{$subject}] in email subject."
-        );
-
-        return $this;
-    }
-
-    /**
      * Assert that the given text is present in the HTML email body.
+	 * 断言给定的文本存在于HTML电子邮件正文中
      *
      * @param  string  $string
      * @return $this
@@ -1315,9 +942,8 @@ class Mailable implements MailableContract, Renderable
     {
         [$html, $text] = $this->renderForAssertions();
 
-        PHPUnit::assertStringContainsString(
-            $string,
-            $html,
+        PHPUnit::assertTrue(
+            Str::contains($html, $string),
             "Did not see expected text [{$string}] within email body."
         );
 
@@ -1326,6 +952,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Assert that the given text is not present in the HTML email body.
+	 * 断言给定的文本不存在于HTML邮件正文中
      *
      * @param  string  $string
      * @return $this
@@ -1334,9 +961,8 @@ class Mailable implements MailableContract, Renderable
     {
         [$html, $text] = $this->renderForAssertions();
 
-        PHPUnit::assertStringNotContainsString(
-            $string,
-            $html,
+        PHPUnit::assertFalse(
+            Str::contains($html, $string),
             "Saw unexpected text [{$string}] within email body."
         );
 
@@ -1344,22 +970,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Assert that the given text strings are present in order in the HTML email body.
-     *
-     * @param  array  $strings
-     * @return $this
-     */
-    public function assertSeeInOrderInHtml($strings)
-    {
-        [$html, $text] = $this->renderForAssertions();
-
-        PHPUnit::assertThat($strings, new SeeInOrder($html));
-
-        return $this;
-    }
-
-    /**
      * Assert that the given text is present in the plain-text email body.
+	 * 断言给定的文本存在于纯文本电子邮件正文中
      *
      * @param  string  $string
      * @return $this
@@ -1368,9 +980,8 @@ class Mailable implements MailableContract, Renderable
     {
         [$html, $text] = $this->renderForAssertions();
 
-        PHPUnit::assertStringContainsString(
-            $string,
-            $text,
+        PHPUnit::assertTrue(
+            Str::contains($text, $string),
             "Did not see expected text [{$string}] within text email body."
         );
 
@@ -1379,6 +990,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Assert that the given text is not present in the plain-text email body.
+	 * 断言给定的文本不存在于纯文本电子邮件正文中
      *
      * @param  string  $string
      * @return $this
@@ -1387,9 +999,8 @@ class Mailable implements MailableContract, Renderable
     {
         [$html, $text] = $this->renderForAssertions();
 
-        PHPUnit::assertStringNotContainsString(
-            $string,
-            $text,
+        PHPUnit::assertFalse(
+            Str::contains($text, $string),
             "Saw unexpected text [{$string}] within text email body."
         );
 
@@ -1397,135 +1008,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Assert that the given text strings are present in order in the plain-text email body.
-     *
-     * @param  array  $strings
-     * @return $this
-     */
-    public function assertSeeInOrderInText($strings)
-    {
-        [$html, $text] = $this->renderForAssertions();
-
-        PHPUnit::assertThat($strings, new SeeInOrder($text));
-
-        return $this;
-    }
-
-    /**
-     * Assert the mailable has the given attachment.
-     *
-     * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
-     * @param  array  $options
-     * @return $this
-     */
-    public function assertHasAttachment($file, array $options = [])
-    {
-        $this->renderForAssertions();
-
-        PHPUnit::assertTrue(
-            $this->hasAttachment($file, $options),
-            'Did not find the expected attachment.'
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert the mailable has the given data as an attachment.
-     *
-     * @param  string  $data
-     * @param  string  $name
-     * @param  array  $options
-     * @return $this
-     */
-    public function assertHasAttachedData($data, $name, array $options = [])
-    {
-        $this->renderForAssertions();
-
-        PHPUnit::assertTrue(
-            $this->hasAttachedData($data, $name, $options),
-            'Did not find the expected attachment.'
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert the mailable has the given attachment from storage.
-     *
-     * @param  string  $path
-     * @param  string|null  $name
-     * @param  array  $options
-     * @return $this
-     */
-    public function assertHasAttachmentFromStorage($path, $name = null, array $options = [])
-    {
-        $this->renderForAssertions();
-
-        PHPUnit::assertTrue(
-            $this->hasAttachmentFromStorage($path, $name, $options),
-            'Did not find the expected attachment.'
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert the mailable has the given attachment from a specific storage disk.
-     *
-     * @param  string  $disk
-     * @param  string  $path
-     * @param  string|null  $name
-     * @param  array  $options
-     * @return $this
-     */
-    public function assertHasAttachmentFromStorageDisk($disk, $path, $name = null, array $options = [])
-    {
-        $this->renderForAssertions();
-
-        PHPUnit::assertTrue(
-            $this->hasAttachmentFromStorageDisk($disk, $path, $name, $options),
-            'Did not find the expected attachment.'
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given tag.
-     *
-     * @param  string  $tag
-     * @return $this
-     */
-    public function assertHasTag($tag)
-    {
-        PHPUnit::assertTrue(
-            $this->hasTag($tag),
-            "Did not see expected tag [{$tag}] in email tags."
-        );
-
-        return $this;
-    }
-
-    /**
-     * Assert that the mailable has the given metadata.
-     *
-     * @param  string  $key
-     * @param  string  $value
-     * @return $this
-     */
-    public function assertHasMetadata($key, $value)
-    {
-        PHPUnit::assertTrue(
-            $this->hasMetadata($key, $value),
-            "Did not see expected key [{$key}] and value [{$value}] in email metadata."
-        );
-
-        return $this;
-    }
-
-    /**
      * Render the HTML and plain-text version of the mailable into views for assertions.
+	 * 将可邮件的HTML和纯文本版本呈现到断言视图中
      *
      * @return array
      *
@@ -1538,7 +1022,7 @@ class Mailable implements MailableContract, Renderable
         }
 
         return $this->assertionableRenderStrings = $this->withLocale($this->locale, function () {
-            $this->prepareMailableForDelivery();
+            Container::getInstance()->call([$this, 'build']);
 
             $html = Container::getInstance()->make('mailer')->render(
                 $view = $this->buildView(), $this->buildViewData()
@@ -1548,7 +1032,7 @@ class Mailable implements MailableContract, Renderable
                 $text = $view[1];
             }
 
-            $text ??= $view['text'] ?? '';
+            $text = $text ?? $view['text'] ?? '';
 
             if (! empty($text) && ! $text instanceof Htmlable) {
                 $text = Container::getInstance()->make('mailer')->render(
@@ -1561,149 +1045,8 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Prepare the mailable instance for delivery.
-     *
-     * @return void
-     */
-    private function prepareMailableForDelivery()
-    {
-        if (method_exists($this, 'build')) {
-            Container::getInstance()->call([$this, 'build']);
-        }
-
-        $this->ensureHeadersAreHydrated();
-        $this->ensureEnvelopeIsHydrated();
-        $this->ensureContentIsHydrated();
-        $this->ensureAttachmentsAreHydrated();
-    }
-
-    /**
-     * Ensure the mailable's headers are hydrated from the "headers" method.
-     *
-     * @return void
-     */
-    private function ensureHeadersAreHydrated()
-    {
-        if (! method_exists($this, 'headers')) {
-            return;
-        }
-
-        $headers = $this->headers();
-
-        $this->withSymfonyMessage(function ($message) use ($headers) {
-            if ($headers->messageId) {
-                $message->getHeaders()->addIdHeader('Message-Id', $headers->messageId);
-            }
-
-            if (count($headers->references) > 0) {
-                $message->getHeaders()->addTextHeader('References', $headers->referencesString());
-            }
-
-            foreach ($headers->text as $key => $value) {
-                $message->getHeaders()->addTextHeader($key, $value);
-            }
-        });
-    }
-
-    /**
-     * Ensure the mailable's "envelope" data is hydrated from the "envelope" method.
-     *
-     * @return void
-     */
-    private function ensureEnvelopeIsHydrated()
-    {
-        if (! method_exists($this, 'envelope')) {
-            return;
-        }
-
-        $envelope = $this->envelope();
-
-        if (isset($envelope->from)) {
-            $this->from($envelope->from->address, $envelope->from->name);
-        }
-
-        foreach (['to', 'cc', 'bcc', 'replyTo'] as $type) {
-            foreach ($envelope->{$type} as $address) {
-                $this->{$type}($address->address, $address->name);
-            }
-        }
-
-        if ($envelope->subject) {
-            $this->subject($envelope->subject);
-        }
-
-        foreach ($envelope->tags as $tag) {
-            $this->tag($tag);
-        }
-
-        foreach ($envelope->metadata as $key => $value) {
-            $this->metadata($key, $value);
-        }
-
-        foreach ($envelope->using as $callback) {
-            $this->withSymfonyMessage($callback);
-        }
-    }
-
-    /**
-     * Ensure the mailable's content is hydrated from the "content" method.
-     *
-     * @return void
-     */
-    private function ensureContentIsHydrated()
-    {
-        if (! method_exists($this, 'content')) {
-            return;
-        }
-
-        $content = $this->content();
-
-        if ($content->view) {
-            $this->view($content->view);
-        }
-
-        if ($content->html) {
-            $this->view($content->html);
-        }
-
-        if ($content->text) {
-            $this->text($content->text);
-        }
-
-        if ($content->markdown) {
-            $this->markdown($content->markdown);
-        }
-
-        if ($content->htmlString) {
-            $this->html($content->htmlString);
-        }
-
-        foreach ($content->with as $key => $value) {
-            $this->with($key, $value);
-        }
-    }
-
-    /**
-     * Ensure the mailable's attachments are hydrated from the "attachments" method.
-     *
-     * @return void
-     */
-    private function ensureAttachmentsAreHydrated()
-    {
-        if (! method_exists($this, 'attachments')) {
-            return;
-        }
-
-        $attachments = $this->attachments();
-
-        Collection::make(is_object($attachments) ? [$attachments] : $attachments)
-            ->each(function ($attachment) {
-                $this->attach($attachment);
-            });
-    }
-
-    /**
      * Set the name of the mailer that should send the message.
+	 * 设置应该发送邮件的邮件发件人的名称
      *
      * @param  string  $mailer
      * @return $this
@@ -1716,12 +1059,13 @@ class Mailable implements MailableContract, Renderable
     }
 
     /**
-     * Register a callback to be called with the Symfony message instance.
+     * Register a callback to be called with the Swift message instance.
+	 * 在Swift消息实例中注册一个回调函数
      *
      * @param  callable  $callback
      * @return $this
      */
-    public function withSymfonyMessage($callback)
+    public function withSwiftMessage($callback)
     {
         $this->callbacks[] = $callback;
 
@@ -1730,6 +1074,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Register a callback to be called while building the view data.
+	 * 注册一个在构建视图数据时调用的回调
      *
      * @param  callable  $callback
      * @return void
@@ -1741,6 +1086,7 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Dynamically bind parameters to the message.
+	 * 动态地将参数绑定到消息
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -1750,11 +1096,7 @@ class Mailable implements MailableContract, Renderable
      */
     public function __call($method, $parameters)
     {
-        if (static::hasMacro($method)) {
-            return $this->macroCall($method, $parameters);
-        }
-
-        if (str_starts_with($method, 'with')) {
+        if (Str::startsWith($method, 'with')) {
             return $this->with(Str::camel(substr($method, 4)), $parameters[0]);
         }
 

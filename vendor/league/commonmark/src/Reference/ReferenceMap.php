@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，引用，引用映射
+ */
 
 declare(strict_types=1);
 
@@ -20,6 +23,7 @@ use League\CommonMark\Normalizer\TextNormalizer;
 
 /**
  * A collection of references, indexed by label
+ * 引用的集合,由标签索引
  */
 final class ReferenceMap implements ReferenceMapInterface
 {

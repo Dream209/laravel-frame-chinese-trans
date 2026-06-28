@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，Http，客户端，事件，响应接收
+ */
 
 namespace Illuminate\Http\Client\Events;
 
@@ -9,6 +12,7 @@ class ResponseReceived
 {
     /**
      * The request instance.
+	 * 请求实例
      *
      * @var \Illuminate\Http\Client\Request
      */
@@ -16,6 +20,7 @@ class ResponseReceived
 
     /**
      * The response instance.
+	 * 响应实例
      *
      * @var \Illuminate\Http\Client\Response
      */
@@ -23,6 +28,7 @@ class ResponseReceived
 
     /**
      * Create a new event instance.
+	 * 创建新的事件实例
      *
      * @param  \Illuminate\Http\Client\Request  $request
      * @param  \Illuminate\Http\Client\Response  $response

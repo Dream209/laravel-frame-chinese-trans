@@ -9,6 +9,7 @@ interface DatabasePresenceVerifierInterface extends PresenceVerifierInterface
 {
     /**
      * Set the connection to be used.
+	 * 设置要使用的连接
      *
      * @param  string  $connection
      * @return void

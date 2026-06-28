@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，异常，错误请求异常
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,7 +16,8 @@ namespace Symfony\Component\HttpFoundation\Exception;
 
 /**
  * Raised when a user sends a malformed request.
+ * 当用户发送格式错误的请求时引发
  */
-class BadRequestException extends UnexpectedValueException implements RequestExceptionInterface
+class BadRequestException extends \UnexpectedValueException implements RequestExceptionInterface
 {
 }

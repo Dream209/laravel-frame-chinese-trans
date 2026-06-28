@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，序列化模型
+ */
 
 namespace Illuminate\Queue;
 
@@ -10,7 +13,48 @@ trait SerializesModels
     use SerializesAndRestoresModelIdentifiers;
 
     /**
+     * Prepare the instance for serialization.
+	 * 为序列化准备实例
+     *
+     * @return array
+     */
+    public function __sleep()
+    {
+        $properties = (new ReflectionClass($this))->getProperties();
+
+        foreach ($properties as $property) {
+            $property->setValue($this, $this->getSerializedPropertyValue(
+                $this->getPropertyValue($property)
+            ));
+        }
+
+        return array_values(array_filter(array_map(function ($p) {
+            return $p->isStatic() ? null : $p->getName();
+        }, $properties)));
+    }
+
+    /**
+     * Restore the model after serialization.
+	 * 序列化后恢复模型
+     *
+     * @return void
+     */
+    public function __wakeup()
+    {
+        foreach ((new ReflectionClass($this))->getProperties() as $property) {
+            if ($property->isStatic()) {
+                continue;
+            }
+
+            $property->setValue($this, $this->getRestoredPropertyValue(
+                $this->getPropertyValue($property)
+            ));
+        }
+    }
+
+    /**
      * Prepare the instance values for serialization.
+	 * 为序列化准备实例值
      *
      * @return array
      */
@@ -33,12 +77,6 @@ trait SerializesModels
                 continue;
             }
 
-            $value = $this->getPropertyValue($property);
-
-            if ($property->hasDefaultValue() && $value === $property->getDefaultValue()) {
-                continue;
-            }
-
             $name = $property->getName();
 
             if ($property->isPrivate()) {
@@ -47,7 +85,9 @@ trait SerializesModels
                 $name = "\0*\0{$name}";
             }
 
-            $values[$name] = $this->getSerializedPropertyValue($value);
+            $values[$name] = $this->getSerializedPropertyValue(
+                $this->getPropertyValue($property)
+            );
         }
 
         return $values;
@@ -55,6 +95,7 @@ trait SerializesModels
 
     /**
      * Restore the model after serialization.
+	 * 序列化后恢复模型
      *
      * @param  array  $values
      * @return void
@@ -92,6 +133,7 @@ trait SerializesModels
 
     /**
      * Get the property value for the given property.
+	 * 得到给定属性的属性值
      *
      * @param  \ReflectionProperty  $property
      * @return mixed

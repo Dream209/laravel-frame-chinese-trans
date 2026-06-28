@@ -1,5 +1,9 @@
 <?php declare(strict_types=1);
 
+/**
+ * PhpParser，节点，数组项
+ */
+
 namespace PhpParser\Node;
 
 use PhpParser\NodeAbstract;
@@ -16,6 +20,7 @@ class ArrayItem extends NodeAbstract {
 
     /**
      * Constructs an array item node.
+	 * 构造数组项节点
      *
      * @param Expr $value Value
      * @param null|Expr $key Key

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 测试, 测试组件
+ * Illuminate，测试，测试组件
  */
 
 namespace Illuminate\Testing;
@@ -20,6 +20,7 @@ class TestComponent
 
     /**
      * The rendered component contents.
+	 * 呈现的组件内容
      *
      * @var string
      */
@@ -27,6 +28,7 @@ class TestComponent
 
     /**
      * Create a new test component instance.
+	 * 创建新的测试组件实例
      *
      * @param  \Illuminate\View\Component  $component
      * @param  \Illuminate\View\View  $view
@@ -41,6 +43,7 @@ class TestComponent
 
     /**
      * Assert that the given string is contained within the rendered component.
+	 * 断言给定的字符串包含在呈现的组件中
      *
      * @param  string  $value
      * @param  bool  $escape
@@ -57,6 +60,7 @@ class TestComponent
 
     /**
      * Assert that the given strings are contained in order within the rendered component.
+	 * 断言给定的字符串按顺序包含在呈现的组件中
      *
      * @param  array  $values
      * @param  bool  $escape
@@ -73,6 +77,7 @@ class TestComponent
 
     /**
      * Assert that the given string is contained within the rendered component text.
+	 * 断言给定的字符串包含在呈现的组件文本中
      *
      * @param  string  $value
      * @param  bool  $escape
@@ -89,6 +94,7 @@ class TestComponent
 
     /**
      * Assert that the given strings are contained in order within the rendered component text.
+	 * 断言给定的字符串按顺序包含在呈现的组件文本中
      *
      * @param  array  $values
      * @param  bool  $escape
@@ -105,6 +111,7 @@ class TestComponent
 
     /**
      * Assert that the given string is not contained within the rendered component.
+	 * 断言给定的字符串不包含在呈现的组件中
      *
      * @param  string  $value
      * @param  bool  $escape
@@ -121,6 +128,7 @@ class TestComponent
 
     /**
      * Assert that the given string is not contained within the rendered component text.
+	 * 断言给定的字符串不包含在呈现的组件文本中
      *
      * @param  string  $value
      * @param  bool  $escape
@@ -137,6 +145,7 @@ class TestComponent
 
     /**
      * Get the string contents of the rendered component.
+	 * 获取呈现组件的字符串内容
      *
      * @return string
      */
@@ -147,6 +156,7 @@ class TestComponent
 
     /**
      * Dynamically access properties on the underlying component.
+	 * 动态访问底层组件上的属性
      *
      * @param  string  $attribute
      * @return mixed
@@ -158,6 +168,7 @@ class TestComponent
 
     /**
      * Dynamically call methods on the underlying component.
+	 * 动态调用底层组件上的方法
      *
      * @param  string  $method
      * @param  array  $parameters

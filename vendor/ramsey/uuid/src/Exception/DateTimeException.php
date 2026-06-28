@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，异常，日期时间异常
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -18,6 +21,7 @@ use RuntimeException as PhpRuntimeException;
 
 /**
  * Thrown to indicate that the PHP DateTime extension encountered an exception/error
+ * 抛出,以表明PHP DateTime扩展遇到异常/错误
  */
 class DateTimeException extends PhpRuntimeException implements UuidExceptionInterface
 {

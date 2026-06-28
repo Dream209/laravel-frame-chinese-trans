@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Collection，队列接口
+ */
 
 /**
  * This file is part of the ramsey/collection library
@@ -20,6 +23,7 @@ use RuntimeException;
 /**
  * A queue is a collection in which the entities in the collection are kept in
  * order.
+ * 队列是集合中的实体保存在其中的集合排序。
  *
  * The principal operations on the queue are the addition of entities to the end
  * (tail), also known as *enqueue*, and removal of entities from the front
@@ -129,10 +133,12 @@ interface QueueInterface extends ArrayInterface
      *     Implementations should use a more-specific exception that extends
      *     `\RuntimeException`.
      */
-    public function add(mixed $element): bool;
+    // phpcs:ignore SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
+    public function add($element): bool;
 
     /**
      * Retrieves, but does not remove, the head of this queue.
+	 * 检索,但不删除,队列的头。
      *
      * This method differs from `peek()` only in that it throws an exception if
      * this queue is empty.
@@ -143,7 +149,7 @@ interface QueueInterface extends ArrayInterface
      *
      * @throws NoSuchElementException if this queue is empty.
      */
-    public function element(): mixed;
+    public function element();
 
     /**
      * Inserts the specified element into this queue if it is possible to do so
@@ -159,7 +165,8 @@ interface QueueInterface extends ArrayInterface
      *
      * @return bool `true` if the element was added to this queue, else `false`.
      */
-    public function offer(mixed $element): bool;
+    // phpcs:ignore SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
+    public function offer($element): bool;
 
     /**
      * Retrieves, but does not remove, the head of this queue, or returns `null`
@@ -167,9 +174,9 @@ interface QueueInterface extends ArrayInterface
      *
      * @see self::element()
      *
-     * @return T | null the head of this queue, or `null` if this queue is empty.
+     * @return T|null the head of this queue, or `null` if this queue is empty.
      */
-    public function peek(): mixed;
+    public function peek();
 
     /**
      * Retrieves and removes the head of this queue, or returns `null`
@@ -177,12 +184,13 @@ interface QueueInterface extends ArrayInterface
      *
      * @see self::remove()
      *
-     * @return T | null the head of this queue, or `null` if this queue is empty.
+     * @return T|null the head of this queue, or `null` if this queue is empty.
      */
-    public function poll(): mixed;
+    public function poll();
 
     /**
      * Retrieves and removes the head of this queue.
+	 * 检索并删除队列的头。
      *
      * This method differs from `poll()` only in that it throws an exception if
      * this queue is empty.
@@ -193,10 +201,11 @@ interface QueueInterface extends ArrayInterface
      *
      * @throws NoSuchElementException if this queue is empty.
      */
-    public function remove(): mixed;
+    public function remove();
 
     /**
      * Returns the type associated with this queue.
+	 * 返回与此队列相关的类型。
      */
     public function getType(): string;
 }

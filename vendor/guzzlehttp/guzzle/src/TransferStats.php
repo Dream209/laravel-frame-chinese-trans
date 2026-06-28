@@ -1,4 +1,7 @@
 <?php
+/**
+ * GuzzleHttp，传输数据
+ */
 
 namespace GuzzleHttp;
 
@@ -9,6 +12,7 @@ use Psr\Http\Message\UriInterface;
 /**
  * Represents data at the point after it was transferred either successfully
  * or after a network error.
+ * 在被转移后,表示数据。
  */
 final class TransferStats
 {
@@ -65,6 +69,7 @@ final class TransferStats
 
     /**
      * Returns the response that was received (if any).
+	 * 返回被接收的响应(如果有的话)
      */
     public function getResponse(): ?ResponseInterface
     {
@@ -81,6 +86,7 @@ final class TransferStats
 
     /**
      * Gets handler specific error data.
+	 * 获取特定于处理程序的错误数据
      *
      * This might be an exception, a integer representing an error code, or
      * anything else. Relying on this value assumes that you know what handler
@@ -95,6 +101,7 @@ final class TransferStats
 
     /**
      * Get the effective URI the request was sent to.
+	 * 获取请求被发送到的有效URI
      */
     public function getEffectiveUri(): UriInterface
     {
@@ -103,6 +110,7 @@ final class TransferStats
 
     /**
      * Get the estimated time the request was being transferred by the handler.
+	 * 获取处理程序传输请求的估计时间
      *
      * @return float|null Time in seconds.
      */
@@ -113,6 +121,7 @@ final class TransferStats
 
     /**
      * Gets an array of all of the handler specific transfer data.
+	 * 获取所有特定于处理程序的传输数据的数组
      */
     public function getHandlerStats(): array
     {
@@ -121,6 +130,7 @@ final class TransferStats
 
     /**
      * Get a specific handler statistic from the handler by name.
+	 * 按名称从处理程序获取特定的处理程序统计信息
      *
      * @param string $stat Handler specific transfer stat to retrieve.
      *

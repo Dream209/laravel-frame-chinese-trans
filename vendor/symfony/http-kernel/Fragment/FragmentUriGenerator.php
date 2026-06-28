@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，碎片，片段Uri生成器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,20 +16,21 @@ namespace Symfony\Component\HttpKernel\Fragment;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
+use Symfony\Component\HttpKernel\UriSigner;
 
 /**
  * Generates a fragment URI.
+ * 生成一个片段URI。
  *
  * @author Kévin Dunglas <kevin@dunglas.fr>
  * @author Fabien Potencier <fabien@symfony.com>
  */
 final class FragmentUriGenerator implements FragmentUriGeneratorInterface
 {
-    private string $fragmentPath;
-    private ?UriSigner $signer;
-    private ?RequestStack $requestStack;
+    private $fragmentPath;
+    private $signer;
+    private $requestStack;
 
     public function __construct(string $fragmentPath, ?UriSigner $signer = null, ?RequestStack $requestStack = null)
     {
@@ -35,6 +39,9 @@ final class FragmentUriGenerator implements FragmentUriGeneratorInterface
         $this->requestStack = $requestStack;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function generate(ControllerReference $controller, ?Request $request = null, bool $absolute = false, bool $strict = true, bool $sign = true): string
     {
         if (null === $request && (null === $this->requestStack || null === $request = $this->requestStack->getCurrentRequest())) {
@@ -83,7 +90,7 @@ final class FragmentUriGenerator implements FragmentUriGeneratorInterface
             if (\is_array($value)) {
                 $this->checkNonScalar($value);
             } elseif (!\is_scalar($value) && null !== $value) {
-                throw new \LogicException(\sprintf('Controller attributes cannot contain non-scalar/non-null values (value for key "%s" is not a scalar or null).', $key));
+                throw new \LogicException(sprintf('Controller attributes cannot contain non-scalar/non-null values (value for key "%s" is not a scalar or null).', $key));
             }
         }
     }

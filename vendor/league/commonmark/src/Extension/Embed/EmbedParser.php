@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，内嵌，嵌入解析器
+ */
 
 declare(strict_types=1);
 

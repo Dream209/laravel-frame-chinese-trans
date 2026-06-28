@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Translation，目录，合并操作
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -25,7 +28,7 @@ use Symfony\Component\Translation\MessageCatalogueInterface;
 class MergeOperation extends AbstractOperation
 {
     /**
-     * @return void
+     * {@inheritdoc}
      */
     protected function processDomain(string $domain)
     {
@@ -35,18 +38,6 @@ class MergeOperation extends AbstractOperation
             'obsolete' => [],
         ];
         $intlDomain = $domain.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX;
-
-        foreach ($this->target->getCatalogueMetadata('', $domain) ?? [] as $key => $value) {
-            if (null === $this->result->getCatalogueMetadata($key, $domain)) {
-                $this->result->setCatalogueMetadata($key, $value, $domain);
-            }
-        }
-
-        foreach ($this->target->getCatalogueMetadata('', $intlDomain) ?? [] as $key => $value) {
-            if (null === $this->result->getCatalogueMetadata($key, $intlDomain)) {
-                $this->result->setCatalogueMetadata($key, $value, $intlDomain);
-            }
-        }
 
         foreach ($this->source->all($domain) as $id => $message) {
             $this->messages[$domain]['all'][$id] = $message;

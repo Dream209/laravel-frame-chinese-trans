@@ -7,11 +7,9 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Reflector;
-use ReflectionClass;
 use ReflectionFunctionAbstract;
 use ReflectionMethod;
 use ReflectionParameter;
-use stdClass;
 
 trait RouteDependencyResolverTrait
 {
@@ -37,6 +35,7 @@ trait RouteDependencyResolverTrait
 
     /**
      * Resolve the given method's type-hinted dependencies.
+	 * 解析给定方法的类型提示依赖项
      *
      * @param  array  $parameters
      * @param  \ReflectionFunctionAbstract  $reflector
@@ -48,7 +47,7 @@ trait RouteDependencyResolverTrait
 
         $values = array_values($parameters);
 
-        $skippableValue = new stdClass;
+        $skippableValue = new \stdClass;
 
         foreach ($reflector->getParameters() as $key => $parameter) {
             $instance = $this->transformDependency($parameter, $parameters, $skippableValue);
@@ -68,6 +67,7 @@ trait RouteDependencyResolverTrait
 
     /**
      * Attempt to transform the given parameter into a class instance.
+	 * 尝试将给定的参数转换为类实例
      *
      * @param  \ReflectionParameter  $parameter
      * @param  array  $parameters
@@ -81,12 +81,9 @@ trait RouteDependencyResolverTrait
         // If the parameter has a type-hinted class, we will check to see if it is already in
         // the list of parameters. If it is we will just skip it as it is probably a model
         // binding and we do not want to mess with those; otherwise, we resolve it here.
+		// 如果形参有一个类型暗示类，我们将检查它是否在参数列表中已经存在。
         if ($className && ! $this->alreadyInParameters($className, $parameters)) {
-            $isEnum = method_exists(ReflectionClass::class, 'isEnum') && (new ReflectionClass($className))->isEnum();
-
-            return $parameter->isDefaultValueAvailable()
-                ? ($isEnum ? $parameter->getDefaultValue() : null)
-                : $this->container->make($className);
+            return $parameter->isDefaultValueAvailable() ? null : $this->container->make($className);
         }
 
         return $skippableValue;
@@ -94,6 +91,7 @@ trait RouteDependencyResolverTrait
 
     /**
      * Determine if an object of the given class is in a list of parameters.
+	 * 确定给定类的对象是否在参数列表中
      *
      * @param  string  $class
      * @param  array  $parameters
@@ -101,7 +99,9 @@ trait RouteDependencyResolverTrait
      */
     protected function alreadyInParameters($class, array $parameters)
     {
-        return ! is_null(Arr::first($parameters, fn ($value) => $value instanceof $class));
+        return ! is_null(Arr::first($parameters, function ($value) use ($class) {
+            return $value instanceof $class;
+        }));
     }
 
     /**

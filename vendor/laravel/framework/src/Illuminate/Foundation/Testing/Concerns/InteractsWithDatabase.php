@@ -1,11 +1,13 @@
 <?php
+/**
+ * Illuminate，基础，测试，问题，与数据库交互
+ */
 
 namespace Illuminate\Foundation\Testing\Concerns;
 
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\Constraints\CountInDatabase;
@@ -18,6 +20,7 @@ trait InteractsWithDatabase
 {
     /**
      * Assert that a given where condition exists in the database.
+	 * 断言给定的where条件存在于数据库中
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @param  array  $data
@@ -27,7 +30,7 @@ trait InteractsWithDatabase
     protected function assertDatabaseHas($table, array $data, $connection = null)
     {
         $this->assertThat(
-            $this->getTable($table), new HasInDatabase($this->getConnection($connection, $table), $data)
+            $this->getTable($table), new HasInDatabase($this->getConnection($connection), $data)
         );
 
         return $this;
@@ -35,6 +38,7 @@ trait InteractsWithDatabase
 
     /**
      * Assert that a given where condition does not exist in the database.
+	 * 断言给定的where条件在数据库中不存在
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @param  array  $data
@@ -44,7 +48,7 @@ trait InteractsWithDatabase
     protected function assertDatabaseMissing($table, array $data, $connection = null)
     {
         $constraint = new ReverseConstraint(
-            new HasInDatabase($this->getConnection($connection, $table), $data)
+            new HasInDatabase($this->getConnection($connection), $data)
         );
 
         $this->assertThat($this->getTable($table), $constraint);
@@ -54,6 +58,7 @@ trait InteractsWithDatabase
 
     /**
      * Assert the count of table entries.
+	 * 断言表项的计数
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @param  int  $count
@@ -63,30 +68,35 @@ trait InteractsWithDatabase
     protected function assertDatabaseCount($table, int $count, $connection = null)
     {
         $this->assertThat(
-            $this->getTable($table), new CountInDatabase($this->getConnection($connection, $table), $count)
+            $this->getTable($table), new CountInDatabase($this->getConnection($connection), $count)
         );
 
         return $this;
     }
 
     /**
-     * Assert that the given table has no entries.
+     * Assert the given record has been deleted.
+	 * 断言给定的记录已被删除
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
+     * @param  array  $data
      * @param  string|null  $connection
      * @return $this
      */
-    protected function assertDatabaseEmpty($table, $connection = null)
+    protected function assertDeleted($table, array $data = [], $connection = null)
     {
-        $this->assertThat(
-            $this->getTable($table), new CountInDatabase($this->getConnection($connection, $table), 0)
-        );
+        if ($table instanceof Model) {
+            return $this->assertDatabaseMissing($table->getTable(), [$table->getKeyName() => $table->getKey()], $table->getConnectionName());
+        }
+
+        $this->assertDatabaseMissing($this->getTable($table), $data, $connection);
 
         return $this;
     }
 
     /**
      * Assert the given record has been "soft deleted".
+	 * 断言给定的记录已被"软删除"
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @param  array  $data
@@ -106,7 +116,7 @@ trait InteractsWithDatabase
         }
 
         $this->assertThat(
-            $this->getTable($table), new SoftDeletedInDatabase($this->getConnection($connection, $table), $data, $deletedAtColumn)
+            $this->getTable($table), new SoftDeletedInDatabase($this->getConnection($connection), $data, $deletedAtColumn)
         );
 
         return $this;
@@ -114,6 +124,7 @@ trait InteractsWithDatabase
 
     /**
      * Assert the given record has not been "soft deleted".
+	 * 断言给定的记录没有被"软删除"
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @param  array  $data
@@ -133,7 +144,7 @@ trait InteractsWithDatabase
         }
 
         $this->assertThat(
-            $this->getTable($table), new NotSoftDeletedInDatabase($this->getConnection($connection, $table), $data, $deletedAtColumn)
+            $this->getTable($table), new NotSoftDeletedInDatabase($this->getConnection($connection), $data, $deletedAtColumn)
         );
 
         return $this;
@@ -141,6 +152,7 @@ trait InteractsWithDatabase
 
     /**
      * Assert the given model exists in the database.
+	 * 断言给定的模型存在于数据库中
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
      * @return $this
@@ -156,6 +168,7 @@ trait InteractsWithDatabase
 
     /**
      * Assert the given model does not exist in the database.
+	 * 断言给定的模型在数据库中不存在
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
      * @return $this
@@ -170,37 +183,8 @@ trait InteractsWithDatabase
     }
 
     /**
-     * Specify the number of database queries that should occur throughout the test.
-     *
-     * @param  int  $expected
-     * @param  string|null  $connection
-     * @return $this
-     */
-    public function expectsDatabaseQueryCount($expected, $connection = null)
-    {
-        with($this->getConnection($connection), function ($connectionInstance) use ($expected, $connection) {
-            $actual = 0;
-
-            $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection) {
-                if (is_null($connection) || $connectionInstance === $event->connection) {
-                    $actual++;
-                }
-            });
-
-            $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance) {
-                $this->assertSame(
-                    $actual,
-                    $expected,
-                    "Expected {$expected} database queries on the [{$connectionInstance->getName()}] connection. {$actual} occurred."
-                );
-            });
-        });
-
-        return $this;
-    }
-
-    /**
      * Determine if the argument is a soft deletable model.
+	 * 确定参数是否是软可删除模型
      *
      * @param  mixed  $model
      * @return bool
@@ -213,8 +197,9 @@ trait InteractsWithDatabase
 
     /**
      * Cast a JSON string to a database compatible type.
+	 * 将JSON字符串强制转换为数据库兼容类型
      *
-     * @param  array|object|string  $value
+     * @param  array|string  $value
      * @return \Illuminate\Database\Query\Expression
      */
     public function castAsJson($value)
@@ -227,62 +212,40 @@ trait InteractsWithDatabase
 
         $value = DB::connection()->getPdo()->quote($value);
 
-        return DB::raw(
-            DB::connection()->getQueryGrammar()->compileJsonValueCast($value)
-        );
+        return DB::raw("CAST($value AS JSON)");
     }
 
     /**
      * Get the database connection.
+	 * 得到数据库连接
      *
      * @param  string|null  $connection
-     * @param  string|null  $table
      * @return \Illuminate\Database\Connection
      */
-    protected function getConnection($connection = null, $table = null)
+    protected function getConnection($connection = null)
     {
         $database = $this->app->make('db');
 
-        $connection = $connection ?: $this->getTableConnection($table) ?: $database->getDefaultConnection();
+        $connection = $connection ?: $database->getDefaultConnection();
 
         return $database->connection($connection);
     }
 
     /**
      * Get the table name from the given model or string.
+	 * 从给定的模型或字符串中获取表名
      *
      * @param  \Illuminate\Database\Eloquent\Model|string  $table
      * @return string
      */
     protected function getTable($table)
     {
-        return $this->newModelFor($table)?->getTable() ?: $table;
-    }
-
-    /**
-     * Get the table connection specified in the given model.
-     *
-     * @param  \Illuminate\Database\Eloquent\Model|string  $table
-     * @return string|null
-     */
-    protected function getTableConnection($table)
-    {
-        return $this->newModelFor($table)?->getConnectionName();
-    }
-
-    /**
-     * Get the model entity from the given model or string.
-     *
-     * @param  \Illuminate\Database\Eloquent\Model|string  $table
-     * @return \Illuminate\Database\Eloquent\Model|null
-     */
-    protected function newModelFor($table)
-    {
-        return is_subclass_of($table, Model::class) ? (new $table) : null;
+        return is_subclass_of($table, Model::class) ? (new $table)->getTable() : $table;
     }
 
     /**
      * Seed a given database connection.
+	 * 为给定的数据库连接播种
      *
      * @param  array|string  $class
      * @return $this

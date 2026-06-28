@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，捆绑，捆绑接口
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -11,28 +14,26 @@
 
 namespace Symfony\Component\HttpKernel\Bundle;
 
+use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 
 /**
  * BundleInterface.
+ * 捆绑接口
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-interface BundleInterface
+interface BundleInterface extends ContainerAwareInterface
 {
     /**
      * Boots the Bundle.
-     *
-     * @return void
+	 * 引导Bundle
      */
     public function boot();
 
     /**
      * Shutdowns the Bundle.
-     *
-     * @return void
      */
     public function shutdown();
 
@@ -40,35 +41,40 @@ interface BundleInterface
      * Builds the bundle.
      *
      * It is only ever called once when the cache is empty.
-     *
-     * @return void
      */
     public function build(ContainerBuilder $container);
 
     /**
      * Returns the container extension that should be implicitly loaded.
+	 * 返回应该隐式加载的容器扩展
+     *
+     * @return ExtensionInterface|null
      */
-    public function getContainerExtension(): ?ExtensionInterface;
+    public function getContainerExtension();
 
     /**
      * Returns the bundle name (the class short name).
+	 * 返回包名（类的短名称）
+     *
+     * @return string
      */
-    public function getName(): string;
+    public function getName();
 
     /**
      * Gets the Bundle namespace.
+	 * 获取Bundle命名空间
+     *
+     * @return string
      */
-    public function getNamespace(): string;
+    public function getNamespace();
 
     /**
      * Gets the Bundle directory path.
+	 * 获取Bundle目录路径。
      *
      * The path should always be returned as a Unix path (with /).
+     *
+     * @return string
      */
-    public function getPath(): string;
-
-    /**
-     * @return void
-     */
-    public function setContainer(?ContainerInterface $container);
+    public function getPath();
 }

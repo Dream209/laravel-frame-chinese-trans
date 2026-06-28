@@ -1,16 +1,19 @@
 <?php
+/**
+ * Illuminate，Session，中间件，身份验证会话
+ */
 
 namespace Illuminate\Session\Middleware;
 
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
-use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 
-class AuthenticateSession implements AuthenticatesSessions
+class AuthenticateSession
 {
     /**
      * The authentication factory implementation.
+	 * 身份验证工厂实现
      *
      * @var \Illuminate\Contracts\Auth\Factory
      */
@@ -18,6 +21,7 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Create a new middleware instance.
+	 * 创建新的中间件实例
      *
      * @param  \Illuminate\Contracts\Auth\Factory  $auth
      * @return void
@@ -29,6 +33,7 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Handle an incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -41,7 +46,7 @@ class AuthenticateSession implements AuthenticatesSessions
         }
 
         if ($this->guard()->viaRemember()) {
-            $passwordHash = explode('|', $request->cookies->get($this->guard()->getRecallerName()))[2] ?? null;
+            $passwordHash = explode('|', $request->cookies->get($this->auth->getRecallerName()))[2] ?? null;
 
             if (! $passwordHash || $passwordHash != $request->user()->getAuthPassword()) {
                 $this->logout($request);
@@ -65,6 +70,7 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Store the user's current password hash in the session.
+	 * 将用户的当前密码散列存储在会话中
      *
      * @param  \Illuminate\Http\Request  $request
      * @return void
@@ -82,6 +88,7 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Log the user out of the application.
+	 * 将用户从应用程序中注销
      *
      * @param  \Illuminate\Http\Request  $request
      * @return void
@@ -99,6 +106,7 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Get the guard instance that should be used by the middleware.
+	 * 获取中间件应该使用的保护实例
      *
      * @return \Illuminate\Contracts\Auth\Factory|\Illuminate\Contracts\Auth\Guard
      */

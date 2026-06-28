@@ -5,17 +5,13 @@
 
 namespace Illuminate\Contracts\Support;
 
-/**
- * @template TKey of array-key
- * @template TValue
- */
 interface Arrayable
 {
     /**
      * Get the instance as an array.
-	 * 得到实例为数组
+	 * 以数组的形式获取实例
      *
-     * @return array<TKey, TValue>
+     * @return array
      */
     public function toArray();
 }

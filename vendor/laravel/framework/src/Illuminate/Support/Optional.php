@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 支持, 选配
+ * Illuminate，支持，可选择的
  */
 
 namespace Illuminate\Support;
@@ -17,6 +17,7 @@ class Optional implements ArrayAccess
 
     /**
      * The underlying object.
+	 * 底层对象
      *
      * @var mixed
      */
@@ -24,6 +25,7 @@ class Optional implements ArrayAccess
 
     /**
      * Create a new optional instance.
+	 * 创建一个新的可选实例
      *
      * @param  mixed  $value
      * @return void
@@ -35,6 +37,7 @@ class Optional implements ArrayAccess
 
     /**
      * Dynamically access a property on the underlying object.
+	 * 动态访问基础对象上的属性
      *
      * @param  string  $key
      * @return mixed
@@ -48,6 +51,7 @@ class Optional implements ArrayAccess
 
     /**
      * Dynamically check a property exists on the underlying object.
+	 * 动态检查基础对象上是否存在属性
      *
      * @param  mixed  $name
      * @return bool
@@ -67,34 +71,40 @@ class Optional implements ArrayAccess
 
     /**
      * Determine if an item exists at an offset.
+	 * 确定某项是否存在于偏移量处
      *
      * @param  mixed  $key
      * @return bool
      */
-    public function offsetExists($key): bool
+    #[\ReturnTypeWillChange]
+    public function offsetExists($key)
     {
         return Arr::accessible($this->value) && Arr::exists($this->value, $key);
     }
 
     /**
      * Get an item at a given offset.
+	 * 获取给定偏移量处的项
      *
      * @param  mixed  $key
      * @return mixed
      */
-    public function offsetGet($key): mixed
+    #[\ReturnTypeWillChange]
+    public function offsetGet($key)
     {
         return Arr::get($this->value, $key);
     }
 
     /**
      * Set the item at a given offset.
+	 * 在给定的偏移量处设置项
      *
      * @param  mixed  $key
      * @param  mixed  $value
      * @return void
      */
-    public function offsetSet($key, $value): void
+    #[\ReturnTypeWillChange]
+    public function offsetSet($key, $value)
     {
         if (Arr::accessible($this->value)) {
             $this->value[$key] = $value;
@@ -103,11 +113,13 @@ class Optional implements ArrayAccess
 
     /**
      * Unset the item at a given offset.
+	 * 在给定的偏移量处取消项的设置
      *
      * @param  string  $key
      * @return void
      */
-    public function offsetUnset($key): void
+    #[\ReturnTypeWillChange]
+    public function offsetUnset($key)
     {
         if (Arr::accessible($this->value)) {
             unset($this->value[$key]);
@@ -116,6 +128,7 @@ class Optional implements ArrayAccess
 
     /**
      * Dynamically pass a method to the underlying object.
+	 * 动态地将方法传递给底层对象
      *
      * @param  string  $method
      * @param  array  $parameters

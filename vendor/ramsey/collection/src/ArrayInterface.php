@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Collection，数组接口
+ */
 
 /**
  * This file is part of the ramsey/collection library
@@ -17,9 +20,11 @@ namespace Ramsey\Collection;
 use ArrayAccess;
 use Countable;
 use IteratorAggregate;
+use Serializable;
 
 /**
  * `ArrayInterface` provides traversable array functionality to data types.
+ * “ArrayInterface”向数据类型提供可传输的数组功能。
  *
  * @template T
  * @extends ArrayAccess<array-key, T>
@@ -28,15 +33,18 @@ use IteratorAggregate;
 interface ArrayInterface extends
     ArrayAccess,
     Countable,
-    IteratorAggregate
+    IteratorAggregate,
+    Serializable
 {
     /**
      * Removes all items from this array.
+	 * 从该数组中删除所有项
      */
     public function clear(): void;
 
     /**
      * Returns a native PHP array representation of this array object.
+	 * 返回这个数组对象的本地PHP数组表示
      *
      * @return array<array-key, T>
      */

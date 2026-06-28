@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，工具，规范阅读器
+ */
 
 declare(strict_types=1);
 
@@ -17,6 +20,7 @@ use League\CommonMark\Exception\IOException;
 
 /**
  * Reads in a CommonMark spec document and extracts the input/output examples for testing against them
+ * 读取CommonMark规范文档并提取输入/输出示例以进行测试
  */
 final class SpecReader
 {

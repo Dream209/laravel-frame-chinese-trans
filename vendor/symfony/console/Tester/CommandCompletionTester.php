@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，测试员，命令完成测试器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,12 +20,13 @@ use Symfony\Component\Console\Completion\CompletionSuggestions;
 
 /**
  * Eases the testing of command completion.
+ * 消除命令完成的测试。
  *
  * @author Jérôme Tamarelle <jerome@tamarelle.net>
  */
 class CommandCompletionTester
 {
-    private Command $command;
+    private $command;
 
     public function __construct(Command $command)
     {
@@ -31,6 +35,7 @@ class CommandCompletionTester
 
     /**
      * Create completion suggestions from input tokens.
+	 * 从输入令牌创建完成建议
      */
     public function complete(array $input): array
     {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 支持, 时间盒
+ * Illuminate，支持，时间盒
  */
 
 namespace Illuminate\Support;
@@ -9,6 +9,7 @@ class Timebox
 {
     /**
      * Indicates if the timebox is allowed to return early.
+	 * 指明是否允许时间框提前返回
      *
      * @var bool
      */
@@ -16,12 +17,11 @@ class Timebox
 
     /**
      * Invoke the given callback within the specified timebox minimum.
+	 * 在指定的最小时间框内调用给定的回调
      *
-     * @template TCallReturnType
-     *
-     * @param  (callable($this): TCallReturnType)  $callback
+     * @param  callable  $callback
      * @param  int  $microseconds
-     * @return TCallReturnType
+     * @return mixed
      */
     public function call(callable $callback, int $microseconds)
     {
@@ -29,7 +29,7 @@ class Timebox
 
         $result = $callback($this);
 
-        $remainder = intval($microseconds - ((microtime(true) - $start) * 1000000));
+        $remainder = $microseconds - ((microtime(true) - $start) * 1000000);
 
         if (! $this->earlyReturn && $remainder > 0) {
             $this->usleep($remainder);
@@ -40,6 +40,7 @@ class Timebox
 
     /**
      * Indicate that the timebox can return early.
+	 * 表示时间盒可以提前返回
      *
      * @return $this
      */
@@ -52,6 +53,7 @@ class Timebox
 
     /**
      * Indicate that the timebox cannot return early.
+	 * 指定时间盒不能提前返回
      *
      * @return $this
      */
@@ -64,11 +66,12 @@ class Timebox
 
     /**
      * Sleep for the specified number of microseconds.
+	 * 休眠指定的微秒数
      *
-     * @param  int  $microseconds
+     * @param  $microseconds
      * @return void
      */
-    protected function usleep(int $microseconds)
+    protected function usleep($microseconds)
     {
         usleep($microseconds);
     }

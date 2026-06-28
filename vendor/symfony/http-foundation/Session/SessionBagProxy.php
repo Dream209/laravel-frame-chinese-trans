@@ -1,7 +1,11 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，Session，会话包代理
+ */
 
 /*
  * This file is part of the Symfony package.
+ * 该文件是Symfony包的一部分
  *
  * (c) Fabien Potencier <fabien@symfony.com>
  *
@@ -18,17 +22,17 @@ namespace Symfony\Component\HttpFoundation\Session;
  */
 final class SessionBagProxy implements SessionBagInterface
 {
-    private SessionBagInterface $bag;
-    private array $data;
-    private ?int $usageIndex;
-    private ?\Closure $usageReporter;
+    private $bag;
+    private $data;
+    private $usageIndex;
+    private $usageReporter;
 
     public function __construct(SessionBagInterface $bag, array &$data, ?int &$usageIndex, ?callable $usageReporter)
     {
         $this->bag = $bag;
         $this->data = &$data;
         $this->usageIndex = &$usageIndex;
-        $this->usageReporter = null === $usageReporter ? null : $usageReporter(...);
+        $this->usageReporter = $usageReporter;
     }
 
     public function getBag(): SessionBagInterface
@@ -54,11 +58,17 @@ final class SessionBagProxy implements SessionBagInterface
         return empty($this->data[$this->bag->getStorageKey()]);
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function getName(): string
     {
         return $this->bag->getName();
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function initialize(array &$array): void
     {
         ++$this->usageIndex;
@@ -71,12 +81,18 @@ final class SessionBagProxy implements SessionBagInterface
         $this->bag->initialize($array);
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function getStorageKey(): string
     {
         return $this->bag->getStorageKey();
     }
 
-    public function clear(): mixed
+    /**
+     * {@inheritdoc}
+     */
+    public function clear()
     {
         return $this->bag->clear();
     }

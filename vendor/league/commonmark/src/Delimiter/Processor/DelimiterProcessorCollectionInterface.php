@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，分隔符，处理器，分隔符处理器集合接口
+ */
 
 declare(strict_types=1);
 
@@ -25,6 +28,7 @@ interface DelimiterProcessorCollectionInterface extends \Countable
 {
     /**
      * Add the given delim processor to the collection
+	 * 将给定的delim处理器添加到集合中
      *
      * @param DelimiterProcessorInterface $processor The delim processor to add
      *
@@ -34,11 +38,13 @@ interface DelimiterProcessorCollectionInterface extends \Countable
 
     /**
      * Returns the delim processor which handles the given character if one exists
+	 * 返回处理给定字符（如果存在）的delim处理器
      */
     public function getDelimiterProcessor(string $char): ?DelimiterProcessorInterface;
 
     /**
      * Returns an array of delimiter characters who have associated processors
+	 * 返回具有关联处理器的分隔符字符数组
      *
      * @return string[]
      */

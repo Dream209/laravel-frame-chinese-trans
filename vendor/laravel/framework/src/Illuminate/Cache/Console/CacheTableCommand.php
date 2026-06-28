@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，缓存，控制台，缓存表命令
+ * Illuminate，缓存，控制台，cache:table 缓存表命令
  */
 
 namespace Illuminate\Cache\Console;
@@ -8,9 +8,7 @@ namespace Illuminate\Cache\Console;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Composer;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'cache:table')]
 class CacheTableCommand extends Command
 {
     /**
@@ -20,18 +18,6 @@ class CacheTableCommand extends Command
      * @var string
      */
     protected $name = 'cache:table';
-
-    /**
-     * The name of the console command.
-	 * 控制台命令描述
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'cache:table';
 
     /**
      * The console command description.
@@ -56,7 +42,7 @@ class CacheTableCommand extends Command
 
     /**
      * Create a new cache table command instance.
-	 * 创建一个新的缓存表命令实例
+	 * 创建新的缓存表命令实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  \Illuminate\Support\Composer  $composer
@@ -82,7 +68,7 @@ class CacheTableCommand extends Command
 
         $this->files->put($fullPath, $this->files->get(__DIR__.'/stubs/cache.stub'));
 
-        $this->components->info('Migration created successfully.');
+        $this->info('Migration created successfully!');
 
         $this->composer->dumpAutoloads();
     }

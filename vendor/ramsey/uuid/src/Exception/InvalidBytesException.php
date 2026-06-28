@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，异常，无效字节异常
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -18,6 +21,7 @@ use RuntimeException as PhpRuntimeException;
 
 /**
  * Thrown to indicate that the bytes being operated on are invalid in some way
+ * 抛出,以表明在某些方面操作的字节无效
  */
 class InvalidBytesException extends PhpRuntimeException implements UuidExceptionInterface
 {
