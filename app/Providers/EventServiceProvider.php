@@ -1,6 +1,6 @@
 <?php
 /**
- * app，提供者，Event事件服务提供者
+ * app，提供者，事件服务提供者
  */
 
 namespace App\Providers;

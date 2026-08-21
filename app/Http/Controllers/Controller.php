@@ -1,6 +1,6 @@
 <?php
 /**
- * app，Http，控制器，控制器
+ * app，Http，控制器，Controller
  */
 
 namespace App\Http\Controllers;

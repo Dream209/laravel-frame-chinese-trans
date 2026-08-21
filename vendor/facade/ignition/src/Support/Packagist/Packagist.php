@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，Ignition，支持，包装机构，包装机构
+ * Facade，Ignition，支持，包装机构，Packagist
  */
 
 namespace Facade\Ignition\Support\Packagist;

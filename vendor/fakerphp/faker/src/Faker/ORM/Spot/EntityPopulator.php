@@ -134,6 +134,7 @@ class EntityPopulator
 
         foreach ($relations as $relation) {
             // We don't need any other relation here.
+			// 我们不需要其他关系
             if ($relation instanceof BelongsTo) {
                 $fieldName = $relation->localKey();
                 $entityName = $relation->entityName();
@@ -150,6 +151,7 @@ class EntityPopulator
                     if ($required && $this->useExistingData) {
                         // We did not add anything like this, but it's required,
                         // So let's find something existing in DB.
+						// 我们没有添加这样的东西，但这是必需的，我们来找DB中存在的东西。
                         $mapper = $locator->mapper($entityName);
                         $records = $mapper->all()->limit(self::RELATED_FETCH_COUNT)->toArray();
 

@@ -56,6 +56,7 @@ function debug_resource($value = null)
  * 选择并创建基于环境的默认处理程序
  *
  * The returned handler is not wrapped by any default middlewares.
+ * 返回的处理程序没有被任何默认中间件包装。
  *
  * @return callable(\Psr\Http\Message\RequestInterface, array): \GuzzleHttp\Promise\PromiseInterface Returns the best handler for the given system.
  *
@@ -70,6 +71,7 @@ function choose_handler(): callable
 
 /**
  * Get the default User-Agent string to use with Guzzle.
+ * 获取用于Guzzle的默认User-Agent字符串
  *
  * @deprecated default_user_agent will be removed in guzzlehttp/guzzle:8.0. Use Utils::defaultUserAgent instead.
  */
@@ -102,6 +104,7 @@ function default_ca_bundle(): string
 /**
  * Creates an associative array of lowercase header names to the actual
  * header casing.
+ * 创建一个关联数组，将小写标题名称映射到实际的标题大小写形式。
  *
  * @deprecated normalize_header_keys will be removed in guzzlehttp/guzzle:8.0. Use Utils::normalizeHeaderKeys instead.
  */

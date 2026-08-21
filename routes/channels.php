@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Broadcast;
 | application supports. The given channel authorization callbacks are
 | used to check if an authenticated user can listen to the channel.
 | 在这里，您可以注册您的应用程序支持的所有事件广播通道。
+| 给定的通道授权回调用于检查已认证用户是否可以监听该通道。
 |
 */
 

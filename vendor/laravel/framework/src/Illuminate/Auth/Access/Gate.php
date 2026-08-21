@@ -466,6 +466,7 @@ class Gate implements GateContract
         // After calling the authorization callback, we will call the "after" callbacks
         // that are registered with the Gate, which allows a developer to do logging
         // if that is required for this application. Then we'll return the result.
+		// 在调用授权回调之后，我们将调用“After”回调，这些都是在Gate上注册的，它允许开发人员进行日志记录。
         return tap($this->callAfterCallbacks(
             $user, $ability, $arguments, $result
         ), function ($result) use ($user, $ability, $arguments) {

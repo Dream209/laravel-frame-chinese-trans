@@ -40,6 +40,7 @@ final class Utils
     /**
      * Copy the contents of a stream into another stream until the given number
      * of bytes have been read.
+	 * 将流中的内容复制到另一个流中，直到读取指定的字节数为止。
      *
      * @param StreamInterface $source Stream to read from
      * @param StreamInterface $dest   Stream to write to
@@ -75,6 +76,7 @@ final class Utils
     /**
      * Copy the contents of a stream into a string until the given number of
      * bytes have been read.
+	 * 将流的内容复制到字符串中，直到读取指定的字节数为止。
      *
      * @param StreamInterface $stream Stream to read
      * @param int             $maxLen Maximum number of bytes to read. Pass -1
@@ -124,7 +126,7 @@ final class Utils
      *
      * @throws \RuntimeException on error.
      */
-    public static function hash(StreamInterface $stream, string $algo, bool $rawOutput = false): string
+    public static function h8ash(StreamInterface $stream, string $algo, bool $rawOutput = false): string
     {
         $pos = $stream->tell();
 

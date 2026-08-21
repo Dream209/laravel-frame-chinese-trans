@@ -39,8 +39,10 @@ class SetCookie
     public static function fromString(string $cookie): self
     {
         // Create the default return array
+		// 创建默认的返回数组
         $data = self::$defaults;
         // Explode the cookie string using a series of semicolons
+		// 使用一系列分号对cookie字符串进行semicolons
         $pieces = \array_filter(\array_map('trim', \explode(';', $cookie)));
         // The name of the cookie (first kvp) must exist and include an equal sign.
         if (!isset($pieces[0]) || \strpos($pieces[0], '=') === false) {
@@ -48,6 +50,7 @@ class SetCookie
         }
 
         // Add the cookie pieces into the parsed data array
+		// 将cookie片段添加到解析后的数据数组中
         foreach ($pieces as $part) {
             $cookieParts = \explode('=', $part, 2);
             $key = \trim($cookieParts[0]);
@@ -56,6 +59,7 @@ class SetCookie
                 : true;
 
             // Only check for non-cookies when cookies have been found
+			// 只有在发现cookie时才检查非cookie
             if (!isset($data['Name'])) {
                 $data['Name'] = $key;
                 $data['Value'] = $value;
@@ -128,6 +132,7 @@ class SetCookie
         }
 
         // Extract the Expires value and turn it into a UNIX timestamp if needed
+		// 提取Expires值，并根据需要将其转换为UNIX时间戳。
         if (!$this->getExpires() && $this->getMaxAge()) {
             // Calculate the Expires date
             $this->setExpires(\time() + $this->getMaxAge());

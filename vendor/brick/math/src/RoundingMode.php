@@ -16,6 +16,7 @@ namespace Brick\Math;
  * exact numerical result, the discarded digits will be referred to as the discarded fraction
  * regardless the digits' contribution to the value of the number. In other words, considered
  * as a numerical value, the discarded fraction could have an absolute value greater than one.
+ * 每种舍入模式表示对舍入结果中最低有效位的计算方式。
  */
 final class RoundingMode
 {
@@ -35,6 +36,7 @@ final class RoundingMode
      *
      * If this rounding mode is specified on an operation that yields a result that
      * cannot be represented at the requested scale, a RoundingNecessaryException is thrown.
+	 * 如果在运算中指定了此舍入模式，而结果无法以请求的精度表示，则会抛出 RoundingNecessaryException 异常。
      */
     public const UNNECESSARY = 0;
 
@@ -76,6 +78,7 @@ final class RoundingMode
 
     /**
      * Rounds towards "nearest neighbor" unless both neighbors are equidistant, in which case round up.
+	 * 向“最近邻居”舍入，除非两个邻居距离相等，在这种情况下，舍入。
      *
      * Behaves as for UP if the discarded fraction is >= 0.5; otherwise, behaves as for DOWN.
      * Note that this is the rounding mode commonly taught at school.

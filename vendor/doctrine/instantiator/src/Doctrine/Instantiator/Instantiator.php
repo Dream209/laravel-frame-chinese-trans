@@ -85,6 +85,7 @@ final class Instantiator implements InstantiatorInterface
 
     /**
      * Builds the requested object and caches it in static properties for performance
+	 * 生成所请求的对象并将其缓存到静态属性中以提高性能
      *
      * @phpstan-param class-string<T> $className
      *

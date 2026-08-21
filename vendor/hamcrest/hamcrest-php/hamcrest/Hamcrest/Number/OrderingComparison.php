@@ -1,4 +1,8 @@
 <?php
+/**
+ * Hamcrest，数字，排序和比较
+ */
+
 namespace Hamcrest\Number;
 
 /*
@@ -55,6 +59,7 @@ class OrderingComparison extends TypeSafeMatcher
 
     /**
      * The value is not > $value, nor < $value.
+	 * 该值不是> $value，也不是< $value。
      *
      * @factory
      */

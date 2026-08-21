@@ -1,6 +1,6 @@
 <?php
 /**
- * app，提供者，Auth认证服务提供者
+ * app，提供者，认证服务提供者
  */
 
 namespace App\Providers;

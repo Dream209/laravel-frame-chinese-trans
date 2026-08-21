@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，FlareClient，加剧
+ * Facade，FlareClient，闪光
  */
 
 namespace Facade\FlareClient;

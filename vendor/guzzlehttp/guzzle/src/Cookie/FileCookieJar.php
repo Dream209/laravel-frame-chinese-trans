@@ -25,6 +25,7 @@ class FileCookieJar extends CookieJar
 
     /**
      * Create a new FileCookieJar object
+	 * 创建一个新的FileCookieJar对象
      *
      * @param string $cookieFile          File to store the cookie data
      * @param bool   $storeSessionCookies Set to true to store session cookies
@@ -81,6 +82,7 @@ class FileCookieJar extends CookieJar
 	 * 从JSON格式的文件中加载cookie。
      *
      * Old cookies are kept unless overwritten by newly loaded ones.
+	 * 旧的cookie将被保留，除非被新加载的cookie覆盖。
      *
      * @param string $filename Cookie file to load.
      *

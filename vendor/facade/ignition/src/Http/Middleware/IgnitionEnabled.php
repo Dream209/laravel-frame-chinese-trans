@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，Ignition，Http，中间件，启用点火
+ * Facade，Ignition，Http，中间件，点火启用
  */
 
 namespace Facade\Ignition\Http\Middleware;

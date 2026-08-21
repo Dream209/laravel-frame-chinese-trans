@@ -60,6 +60,7 @@ class TaskQueue implements TaskQueueInterface
     /**
      * The task queue will be run and exhausted by default when the process
      * exits IFF the exit is not the result of a PHP E_ERROR error.
+	 * 默认情况下，当进程退出时，任务队列将被运行并耗尽，前提是退出不是由 PHP 的 E_ERROR 错误引起的。
      *
      * You can disable running the automatic shutdown of the queue by calling
      * this function. If you disable the task queue shutdown process, then you

@@ -12,6 +12,7 @@ use Psr\Http\Message\StreamInterface;
 /**
  * Stream that when read returns bytes for a streaming multipart or
  * multipart/form-data stream.
+ * 当读取时返回字节，用于流式多部分或多部分/表单数据流。
  */
 final class MultipartStream implements StreamInterface
 {
@@ -137,6 +138,7 @@ final class MultipartStream implements StreamInterface
         }
 
         // Set a default content-length header if one was no provided
+		// 如果没有提供，则设置默认的内容长度头。
         $length = self::getHeader($headers, 'content-length');
         if (!$length) {
             if ($length = $stream->getSize()) {
@@ -145,6 +147,7 @@ final class MultipartStream implements StreamInterface
         }
 
         // Set a default Content-Type if one was not supplied
+		// 如果没有提供，请设置默认的Content-Type。
         $type = self::getHeader($headers, 'content-type');
         if (!$type && ($filename === '0' || $filename)) {
             $headers['Content-Type'] = MimeType::fromFilename($filename) ?? 'application/octet-stream';

@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，FlareClient，枚举，信息的水平
+ * Facade，FlareClient，枚举，信息的级别
  */
 
 namespace Facade\FlareClient\Enums;

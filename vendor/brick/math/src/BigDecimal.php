@@ -27,6 +27,7 @@ final class BigDecimal extends BigNumber
      * This is a string of digits with an optional leading minus sign.
      * No leading zero must be present.
      * No leading minus sign must be present if the value is 0.
+	 * 这是一个带有可选前导减号的数字字符串
      *
      * @var string
      */

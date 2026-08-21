@@ -36,6 +36,7 @@ final class Reader
      * We provide the file path as the key, and its content as the value. If
      * short circuit mode is enabled, then the returned array with have length
      * at most one. File paths that couldn't be read are omitted entirely.
+	 * 我们以文件路径作为键，其内容作为值。如果启用了短路模式，则返回的数组长度最多为一。无法读取的文件路径将被完全省略。
      *
      * @param string[]    $filePaths
      * @param bool        $shortCircuit

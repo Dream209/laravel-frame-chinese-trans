@@ -1,6 +1,6 @@
 <?php
 /**
- * Egulias，EmailValidator，警告，不赞成的评论
+ * Egulias，EmailValidator，警告，弃用的评论
  */
 
 namespace Egulias\EmailValidator\Warning;

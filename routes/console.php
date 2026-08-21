@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Artisan;
 | commands. Each Closure is bound to a command instance allowing a
 | simple approach to interacting with each command's IO methods.
 | 您可以在此文件中定义所有基于控制台指令的闭包。
+| 每个闭包都绑定到一个命令实例，从而可以轻松地调用每个命令的输入输出方法。
 |
 */
 

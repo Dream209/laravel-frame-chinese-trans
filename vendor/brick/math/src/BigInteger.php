@@ -20,6 +20,7 @@ use Brick\Math\Internal\Calculator;
  *
  * All methods accepting a number as a parameter accept either a BigInteger instance,
  * an integer, or a string representing an arbitrary size integer.
+ * 所有接受数字作为参数的方法，均可接受 BigInteger 对象、整数，或表示任意大小整数的字符串。
  *
  * @psalm-immutable
  */
@@ -31,6 +32,7 @@ final class BigInteger extends BigNumber
      *
      * No leading zeros must be present.
      * No leading minus sign must be present if the number is zero.
+	 * 不能有前导零。如果数字为零，则前导减号必须不存在。
      *
      * @var string
      */
@@ -114,11 +116,13 @@ final class BigInteger extends BigNumber
 
         if ($number === '') {
             // The result will be the same in any base, avoid further calculation.
+			// 结果在任何基数下都是一样的，避免进一步的计算。
             return BigInteger::zero();
         }
 
         if ($number === '1') {
             // The result will be the same in any base, avoid further calculation.
+			// 结果在任何基数下都是一样的，避免进一步的计算。
             return new BigInteger($sign . '1');
         }
 
@@ -130,6 +134,7 @@ final class BigInteger extends BigNumber
 
         if ($base === 10) {
             // The number is usable as is, avoid further calculation.
+			// 这个数字是可用的，避免进一步计算。
             return new BigInteger($sign . $number);
         }
 
@@ -143,6 +148,7 @@ final class BigInteger extends BigNumber
 	 * 在任意的基础上,使用自定义的字母表来解析包含一个整数的字符串。
      *
      * Because this method accepts an alphabet with any character, including dash, it does not handle negative numbers.
+	 * 因为此方法接受包含任何字符（包括破折号）的字母表，所以它不处理负数。
      *
      * @param string $number   The number to parse.
      * @param string $alphabet The alphabet, for example '01' for base 2, or '01234567' for base 8.
@@ -179,6 +185,7 @@ final class BigInteger extends BigNumber
 
     /**
      * Translates a string of bytes containing the binary representation of a BigInteger into a BigInteger.
+	 * 将包含BigInteger二进制表示形式的字节串转换为BigInteger。
      *
      * The input string is assumed to be in big-endian byte-order: the most significant byte is in the zeroth element.
      *
@@ -226,6 +233,7 @@ final class BigInteger extends BigNumber
 	 * 在0到2 ^ numBits - 1的范围内生成一个伪随机数。
      *
      * Using the default random bytes generator, this method is suitable for cryptographic use.
+	 * 使用默认的随机字节生成器，此方法适合加密使用。
      *
      * @psalm-param callable(int): string $randomBytesGenerator
      *

@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，FlareClient，Http，异常，坏响应码
+ * Facade，FlareClient，Http，异常，不良响应码
  */
 
 namespace Facade\FlareClient\Http\Exceptions;

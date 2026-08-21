@@ -1,6 +1,6 @@
 <?php
 /**
- * Doctrine，Common，Lexer，Lexer 抽象
+ * Doctrine，Common，Lexer，抽象 Lexer
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ abstract class AbstractLexer
 {
     /**
      * Lexer original input string.
+	 * Lexer原始输入字符串。
      *
      * @var string
      */
@@ -36,6 +37,7 @@ abstract class AbstractLexer
 
     /**
      * Array of scanned tokens.
+	 * 扫描令牌数组。
      *
      * Each token is an associative array containing three items:
      *  - 'value'    : the string value of the token in the input string
@@ -50,6 +52,7 @@ abstract class AbstractLexer
 
     /**
      * Current lexer position in input string.
+	 * 输入字符串中的当前词法分析器位置
      *
      * @var int
      */
@@ -57,6 +60,7 @@ abstract class AbstractLexer
 
     /**
      * Current peek of current lexer position.
+	 * 当前词法分析器位置的当前顶点
      *
      * @var int
      */
@@ -64,6 +68,7 @@ abstract class AbstractLexer
 
     /**
      * The next token in the input.
+	 * 输入中的下一个令牌
      *
      * @var mixed[]|null
      * @psalm-var Token|null
@@ -72,6 +77,7 @@ abstract class AbstractLexer
 
     /**
      * The last matched/seen token.
+	 * 最后匹配/看到的标记
      *
      * @var mixed[]|null
      * @psalm-var Token|null
@@ -80,6 +86,7 @@ abstract class AbstractLexer
 
     /**
      * Composed regex for input parsing.
+	 * 用于输入解析的组合正则表达式
      *
      * @var string|null
      */
@@ -87,9 +94,11 @@ abstract class AbstractLexer
 
     /**
      * Sets the input data to be tokenized.
+	 * 设置要标记的输入数据。
      *
      * The Lexer is immediately reset and the new input tokenized.
      * Any unprocessed tokens from any previous input are lost.
+	 * 词法分析器立即重置，并对新的输入进行分词处理。任何先前输入中未处理的令牌都将丢失。
      *
      * @param string $input The input to be tokenized.
      *
@@ -106,6 +115,7 @@ abstract class AbstractLexer
 
     /**
      * Resets the lexer.
+	 * 重置词法分析器
      *
      * @return void
      */
@@ -119,6 +129,7 @@ abstract class AbstractLexer
 
     /**
      * Resets the peek pointer to 0.
+	 * 将peek指针重置为0
      *
      * @return void
      */
@@ -129,6 +140,7 @@ abstract class AbstractLexer
 
     /**
      * Resets the lexer position on the input to the given position.
+	 * 将输入上的词法分析器位置重置为给定位置
      *
      * @param int $position Position to place the lexical scanner.
      *
@@ -141,6 +153,7 @@ abstract class AbstractLexer
 
     /**
      * Retrieve the original lexer's input until a given position.
+	 * 检索原始词法分析器的输入，直到给定位置。
      *
      * @param int $position
      *
@@ -153,6 +166,7 @@ abstract class AbstractLexer
 
     /**
      * Checks whether a given token matches the current lookahead.
+	 * 检查给定的令牌是否与当前的前瞻匹配
      *
      * @param int|string $type
      *
@@ -165,6 +179,7 @@ abstract class AbstractLexer
 
     /**
      * Checks whether any of the given tokens matches the current lookahead.
+	 * 检查是否有任何给定的令牌与当前的前瞻匹配
      *
      * @param list<int|string> $types
      *
@@ -177,6 +192,7 @@ abstract class AbstractLexer
 
     /**
      * Moves to the next token in the input string.
+	 * 移动到输入字符串中的下一个标记
      *
      * @return bool
      */
@@ -192,6 +208,7 @@ abstract class AbstractLexer
 
     /**
      * Tells the lexer to skip input tokens until it sees a token with the given value.
+	 * 告诉词法分析器跳过输入标记，直到它看到具有给定值的标记。
      *
      * @param string $type The token type to skip until.
      *
@@ -206,6 +223,7 @@ abstract class AbstractLexer
 
     /**
      * Checks if given value is identical to the given token.
+	 * 检查给定值是否与给定令牌相同
      *
      * @param mixed      $value
      * @param int|string $token
@@ -219,6 +237,7 @@ abstract class AbstractLexer
 
     /**
      * Moves the lookahead token forward.
+	 * 向前移动forward令牌
      *
      * @return mixed[]|null The next token or NULL if there are no more tokens ahead.
      * @psalm-return Token|null
@@ -234,6 +253,7 @@ abstract class AbstractLexer
 
     /**
      * Peeks at the next token, returns it and immediately resets the peek.
+	 * 窥视下一个令牌，返回它并立即重置窥视。
      *
      * @return mixed[]|null The next token or NULL if there are no more tokens ahead.
      * @psalm-return Token|null
@@ -248,6 +268,7 @@ abstract class AbstractLexer
 
     /**
      * Scans the input string for tokens.
+	 * 扫描输入字符串查找令牌
      *
      * @param string $input A query string.
      *
@@ -286,6 +307,7 @@ abstract class AbstractLexer
 
     /**
      * Gets the literal for a given token.
+	 * 获取给定标记的文字
      *
      * @param int|string $token
      *
@@ -308,6 +330,7 @@ abstract class AbstractLexer
 
     /**
      * Regex modifiers
+	 * Regex修饰符
      *
      * @return string
      */
@@ -318,6 +341,7 @@ abstract class AbstractLexer
 
     /**
      * Lexical catchable patterns.
+	 * 词汇可捕捉模式
      *
      * @return string[]
      */
@@ -325,6 +349,7 @@ abstract class AbstractLexer
 
     /**
      * Lexical non-catchable patterns.
+	 * 词汇不可捕捉的模式
      *
      * @return string[]
      */
@@ -332,6 +357,7 @@ abstract class AbstractLexer
 
     /**
      * Retrieve token type. Also processes the token value if necessary.
+	 * 检索令牌类型。必要时还处理令牌值。
      *
      * @param string $value
      *

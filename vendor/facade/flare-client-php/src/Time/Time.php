@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，FlareClient，时间，时间 
+ * Facade，FlareClient，时间，Time 
  */
 
 namespace Facade\FlareClient\Time;

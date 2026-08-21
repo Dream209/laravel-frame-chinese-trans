@@ -260,6 +260,7 @@ final class ASCII
 
     /**
      * Returns an replacement array for ASCII methods with a mix of multiple languages.
+	 * 返回包含多种语言的ASCII方法的替换数组。
      *
      * EXAMPLE: <code>
      * $array = ASCII::charsArrayWithMultiLanguageValues();

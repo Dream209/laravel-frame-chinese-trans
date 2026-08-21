@@ -124,6 +124,7 @@ class DomainPart extends Parser
 
         $IPv6       = substr($addressLiteral, 5);
         //Daniel Marschall's new IPv6 testing strategy
+		// Daniel Marschall的新IPv6测试策略
         $matchesIP  = explode(':', $IPv6);
         $groupCount = count($matchesIP);
         $colons     = strpos($IPv6, '::');
@@ -325,6 +326,7 @@ class DomainPart extends Parser
         $matchesIP  = array();
 
         // Extract IPv4 part from the end of the address-literal (if there is one)
+		// 从地址字面值的末尾提取IPv4部分（如果有的话）
         if (preg_match(
             '/\\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/',
             $addressLiteral,

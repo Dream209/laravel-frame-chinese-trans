@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，Ignition，转储记录器，转储记录器
+ * Facade，Ignition，转储处理程序，Dump Handler
  */
 
 namespace Facade\Ignition\DumpRecorder;

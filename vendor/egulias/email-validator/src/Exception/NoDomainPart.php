@@ -1,4 +1,7 @@
 <?php
+/**
+ * Egulias，EmailValidator，异常，无域部件
+ */
 
 namespace Egulias\EmailValidator\Exception;
 

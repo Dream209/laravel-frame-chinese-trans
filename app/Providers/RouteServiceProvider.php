@@ -18,6 +18,7 @@ class RouteServiceProvider extends ServiceProvider
 	 * 到应用程序"home"路由的路径
      *
      * This is used by Laravel authentication to redirect users after login.
+	 * 这是Laravel认证在登录后重定向用户时使用的。
      *
      * @var string
      */
@@ -36,6 +37,7 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Define your route model bindings, pattern filters, etc.
+	 * 定义你的路由模型绑定、模式过滤器等。
      *
      * @return void
      */

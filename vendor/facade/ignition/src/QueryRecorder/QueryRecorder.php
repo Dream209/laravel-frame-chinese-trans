@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，Ignition，查询记录器，查询记录器
+ * Facade，Ignition，查询记录器，Query Recorder
  */
 
 namespace Facade\Ignition\QueryRecorder;

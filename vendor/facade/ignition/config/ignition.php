@@ -1,13 +1,17 @@
 <?php
+/**
+ * Facade，Ignition
+ */
 
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Editor
+    | Editor	编辑
     |--------------------------------------------------------------------------
     |
     | Choose your preferred editor to use when clicking any edit button.
+	| 在点击任何编辑按钮时,选择你喜欢的编辑器。
     |
     | Supported: "phpstorm", "vscode", "vscode-insiders", "vscodium", "textmate", "emacs",
     |            "sublime", "atom", "nova", "macvim", "idea", "netbeans",
@@ -19,10 +23,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Theme
+    | Theme		主题
     |--------------------------------------------------------------------------
     |
     | Here you may specify which theme Ignition should use.
+	| 在这里，您可以指定应该使用哪个主题。
     |
     | Supported: "light", "dark", "auto"
     |
@@ -32,11 +37,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Sharing
+    | Sharing	共享
     |--------------------------------------------------------------------------
     |
     | You can share local errors with colleagues or others around the world.
     | Sharing is completely free and doesn't require an account on Flare.
+	| 您可以与同事或世界各地的其他人分享本地错误。
     |
     | If necessary, you can completely disable sharing below.
     |

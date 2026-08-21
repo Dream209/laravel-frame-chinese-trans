@@ -1,13 +1,13 @@
 <?php
 /**
- * 配置，CORS跨域资源共享
+ * 配置，CORS 跨域资源共享
  */
 
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cross-Origin Resource Sharing (CORS) Configuration 	CORS配置
+    | Cross-Origin Resource Sharing (CORS) Configuration 	CORS 配置
     |--------------------------------------------------------------------------
     |
     | Here you may configure your settings for cross-origin resource sharing

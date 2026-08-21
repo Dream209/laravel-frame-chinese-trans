@@ -21,6 +21,7 @@ use RuntimeException;
  * due to run, the next run date and previous run date of a CRON expression.
  * The determinations made by this class are accurate if checked run once per
  * minute (seconds are dropped from date time comparisons).
+ * 用于解析CRON表达式的工具，可判断某个CRON表达式是否应执行、下一次执行日期以及上一次执行日期。
  *
  * Schedule parts must map to:
  * minute [0-59], hour [0-23], day of month, month [1-12|JAN-DEC], day of week
@@ -142,6 +143,7 @@ class CronExpression
     /**
      * Returns all registered aliases as an associated array where the aliases are the key
      * and their associated expressions are the values.
+	 * 返回所有已注册的别名，以关联数组的形式，其中别名作为键，其对应的表达式作为值。
      *
      * @return array<string, string>
      */
@@ -424,6 +426,8 @@ class CronExpression
      * Determine if the cron is due to run based on the current date or a
      * specific date.  This method assumes that the current number of
      * seconds are irrelevant, and should be called once per minute.
+	 * 根据当前日期或特定日期判断 cron 是否需要执行。
+	 * 该方法假设当前的秒数无关紧要，应每分钟调用一次。
      *
      * @param string|\DateTimeInterface $currentTime Relative calculation date
      * @param null|string               $timeZone    TimeZone to use instead of the system default

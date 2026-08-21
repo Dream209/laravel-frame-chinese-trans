@@ -12,6 +12,7 @@ use DateTimeZone;
 
 /**
  * Hours field.  Allows: * , / -.
+ * 小时字段
  */
 class HoursField extends AbstractField
 {

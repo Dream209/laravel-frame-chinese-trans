@@ -14,6 +14,7 @@ return [
     | API, giving you convenient access to each back-end using the same
     | syntax for every one. Here you may define a default connection.
 	| Laravel的队列API通过单个API支持各种后端，使您能够使用相同的语法方便地访问每个后端。
+	| 在这里，您可以定义一个默认连接。
     |
     */
 
@@ -28,6 +29,7 @@ return [
     | is used by your application. A default configuration has been added
     | for each back-end shipped with Laravel. You are free to add more.
 	| 在这里，您可以配置应用程序使用的每个服务器的连接信息。
+	| Laravel 含带的每个后端都已添加了默认配置，您可以自由添加更多。
     |
     | Drivers: "sync", "database", "beanstalkd", "sqs", "redis", "null"
     |
@@ -87,6 +89,7 @@ return [
     | can control which database and table are used to store the jobs that
     | have failed. You may change them to any database / table you wish.
 	| 这些选项配置失败队列作业日志记录的行为，以便您可以控制使用哪个数据库和表来存储失败的作业。
+	| 您可以将它们更改为您希望的任何数据库/表。
     |
     */
 

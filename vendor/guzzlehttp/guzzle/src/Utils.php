@@ -85,6 +85,7 @@ final class Utils
 	 * 选择并创建基于环境的默认处理程序
      *
      * The returned handler is not wrapped by any default middlewares.
+	 * 返回的处理程序没有被任何默认中间件包装。
      *
      * @return callable(\Psr\Http\Message\RequestInterface, array): \GuzzleHttp\Promise\PromiseInterface Returns the best handler for the given system.
      *
@@ -199,6 +200,7 @@ EOT
     /**
      * Creates an associative array of lowercase header names to the actual
      * header casing.
+	 * 创建一个关联数组，将小写标题名称映射到实际的标题大小写形式。
      */
     public static function normalizeHeaderKeys(array $headers): array
     {

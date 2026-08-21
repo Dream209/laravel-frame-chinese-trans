@@ -14,6 +14,7 @@ return [
     | framework when an event needs to be broadcast. You may set this to
     | any of the connections defined in the "connections" array below.
 	| 控件将使用的默认广播器当事件需要广播时，使用框架。
+	| 您可以将此设置为下方“connections”数组中定义的任意连接。
     |
     | Supported: "pusher", "ably", "redis", "log", "null"
     |
@@ -30,6 +31,7 @@ return [
     | to broadcast events to other systems or over websockets. Samples of
     | each available type of connection are provided inside this array.
 	| 在这里，您可以定义所有的广播连接以便将事件广播到其他系统。
+	| 此数组中提供了每种可用连接类型的示例。
     |
     */
 

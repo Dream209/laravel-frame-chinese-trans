@@ -1,4 +1,8 @@
 <?php
+/**
+ * Hamcrest，功能匹配器
+ */
+
 namespace Hamcrest;
 
 /*
@@ -9,6 +13,7 @@ namespace Hamcrest;
  * Supporting class for matching a feature of an object. Implement
  * <code>featureValueOf()</code> in a subclass to pull out the feature to be
  * matched against.
+ * 用于匹配对象特征的支持类。
  */
 abstract class FeatureMatcher extends TypeSafeDiagnosingMatcher
 {
@@ -19,6 +24,7 @@ abstract class FeatureMatcher extends TypeSafeDiagnosingMatcher
 
     /**
      * Constructor.
+	 * 构造方法
      *
      * @param string $type
      * @param string $subtype
@@ -37,6 +43,7 @@ abstract class FeatureMatcher extends TypeSafeDiagnosingMatcher
 
     /**
      * Implement this to extract the interesting feature.
+	 * 实现此操作以提取感兴趣的特性
      *
      * @param mixed $actual the target object
      *

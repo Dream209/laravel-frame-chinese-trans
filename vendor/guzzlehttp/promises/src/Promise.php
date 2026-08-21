@@ -1,6 +1,6 @@
 <?php
 /**
- * GuzzleHttp，许诺，许诺
+ * GuzzleHttp，许诺，Promise
  */
 
 declare(strict_types=1);
@@ -9,6 +9,7 @@ namespace GuzzleHttp\Promise;
 
 /**
  * Promises/A+ implementation that avoids recursion when possible.
+ * 承诺/A+实现，尽可能避免递归。
  *
  * @see https://promisesaplus.com/
  *
@@ -49,6 +50,7 @@ class Promise implements PromiseInterface
         }
 
         // Return a fulfilled promise and immediately invoke any callbacks.
+		// 返回一个完成的promise并立即调用任何回调
         if ($this->state === self::FULFILLED) {
             $promise = Create::promiseFor($this->result);
 
@@ -57,6 +59,7 @@ class Promise implements PromiseInterface
 
         // It's either cancelled or rejected, so return a rejected promise
         // and immediately invoke any callbacks.
+		// 它要么被取消，要么被拒绝，因此返回一个被拒绝的 Promise，并立即调用任何回调函数。
         $rejection = Create::rejectionFor($this->result);
 
         return $onRejected ? $rejection->then(null, $onRejected) : $rejection;
@@ -127,6 +130,7 @@ class Promise implements PromiseInterface
     {
         if ($this->state !== self::PENDING) {
             // Ignore calls with the same resolution.
+			// 忽略具有相同分辨率的调用
             if ($state === $this->state && $value === $this->result) {
                 return;
             }

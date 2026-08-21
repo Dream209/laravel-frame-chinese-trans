@@ -1,4 +1,7 @@
 <?php
+/**
+ * Egulias，EmailValidator，警告，域太长
+ */
 
 namespace Egulias\EmailValidator\Warning;
 

@@ -39,6 +39,7 @@ class PrettyPageHandler extends Handler
 	 * 搜索需要扫描的资源路径
      *
      * Stored in the reverse order they're declared.
+	 * 以与声明相反的顺序存储。
      *
      * @var array
      */
@@ -108,6 +109,8 @@ class PrettyPageHandler extends Handler
      * Either a string, or a calalble that resolves a string, that can be used
      * to open a given file in an editor. If the string contains the special
      * substrings %file or %line, they will be replaced with the correct data.
+	 * 要么是字符串,要么是解析字符串的calalble,可以用来在编辑器中打开给定的文件。
+	 * 如果字符串包含特殊的子字符串文件或%行,它们将被替换为正确的数据。
      *
      * @example
      *   "txmt://open?url=%file&line=%line"

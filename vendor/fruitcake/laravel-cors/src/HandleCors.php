@@ -117,6 +117,7 @@ class HandleCors
     protected function isMatchingPath(Request $request): bool
     {
         // Get the paths from the config or the middleware
+		// 从配置或中间件中获取路径
         $paths = $this->getPathsByHost($request->getHost());
 
         foreach ($paths as $path) {

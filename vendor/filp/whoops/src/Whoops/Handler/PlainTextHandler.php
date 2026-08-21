@@ -20,7 +20,7 @@ use Whoops\Exception\Frame;
 * Handler outputing plaintext error messages. Can be used
 * directly, or will be instantiated automagically by Whoops\Run
 * if passed to Run::pushHandler
-* 处理程序输出明文错误消息。
+* 处理程序输出明文错误消息。可直接使用，或由 Whoops\Run 自动实例化。
 */
 class PlainTextHandler extends Handler
 {
@@ -63,6 +63,7 @@ class PlainTextHandler extends Handler
 
     /**
      * Constructor.
+	 * 构造方法
      * @throws InvalidArgumentException     If argument is not null or a LoggerInterface
      * @param  \Psr\Log\LoggerInterface|null $logger
      */
@@ -73,6 +74,7 @@ class PlainTextHandler extends Handler
 
     /**
      * Set the output logger interface.
+	 * 设置输出记录器接口。
      * @throws InvalidArgumentException     If argument is not null or a LoggerInterface
      * @param  \Psr\Log\LoggerInterface|null $logger
      */

@@ -615,6 +615,7 @@ class Generator
     /**
      * With the unique generator you are guaranteed to never get the same two
      * values.
+	 * 使用独特的生成器，您将确保永远不会得到相同的两个值。
      *
      * <code>
      * // will never return twice the same value
@@ -659,8 +660,10 @@ class Generator
     /**
      * To make sure the value meet some criteria, pass a callable that verifies the
      * output. If the validator fails, the generator will try again.
+	 * 为确保值满足某些条件，需传入一个可调用函数来验证输出。如果验证失败，生成器将重试。
      *
      * The value validity is determined by a function passed as first argument.
+	 * 值的有效性由作为第一个参数传递的函数确定。
      *
      * <code>
      * $values = array();
@@ -808,6 +811,7 @@ class Generator
 
     /**
      * Get a random resis value
+	 * 得到一个随机的阻抗值
      *
      * @example '+'
      */

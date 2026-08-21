@@ -48,6 +48,7 @@ class DayOfWeekField extends AbstractField
 
     /**
      * Constructor
+	 * 构造方法
      */
     public function __construct()
     {
@@ -65,6 +66,7 @@ class DayOfWeekField extends AbstractField
         }
 
         // Convert text day of the week values to integers
+		// 将文本中的星期数值转换为整数
         $value = $this->convertLiterals($value);
 
         $currentYear = (int) $date->format('Y');
@@ -72,6 +74,7 @@ class DayOfWeekField extends AbstractField
         $lastDayOfMonth = (int) $date->format('t');
 
         // Find out if this is the last specific weekday of the month
+		// 弄清楚这是否是这个月的最后一个工作日
         if ($lPosition = strpos($value, 'L')) {
             $weekday = $this->convertLiterals(substr($value, 0, $lPosition));
             $weekday %= 7;

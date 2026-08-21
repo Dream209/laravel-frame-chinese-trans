@@ -22,6 +22,8 @@ class NativeCalculator extends Calculator
     /**
      * The max number of digits the platform can natively add, subtract, multiply or divide without overflow.
      * For multiplication, this represents the max sum of the lengths of both operands.
+	 * 平台在不发生溢出的情况下，可原生进行加法、减法、乘法或除法运算的最大数字位数。
+	 * 对于乘法运算，这表示两个操作数长度之和的最大值。
      *
      * For addition, it is assumed that an extra digit can hold a carry (1) without overflowing.
      * Example: 32-bit: max number 1,999,999,999 (9 digits + carry)

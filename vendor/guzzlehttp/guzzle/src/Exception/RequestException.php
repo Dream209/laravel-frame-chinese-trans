@@ -40,6 +40,7 @@ class RequestException extends TransferException implements RequestExceptionInte
         array $handlerContext = []
     ) {
         // Set the code of the exception if the response is set and not future.
+		// 如果响应是设置的而不是future，则设置异常的代码。
         $code = $response ? $response->getStatusCode() : 0;
         parent::__construct($message, $code, $previous);
         $this->request = $request;
@@ -49,6 +50,7 @@ class RequestException extends TransferException implements RequestExceptionInte
 
     /**
      * Wrap non-RequestExceptions with a RequestException
+	 * 用RequestException包装非RequestException
      */
     public static function wrapException(RequestInterface $request, \Throwable $e): RequestException
     {
@@ -151,6 +153,8 @@ class RequestException extends TransferException implements RequestExceptionInte
      * using. It may also be just an empty array. Relying on this data will
      * couple you to a specific handler, but can give more debug information
      * when needed.
+	 * 此数组的内容会根据您使用的处理器而有所不同。
+	 * 它也可能是空数组。依赖此数据会将你绑定到特定的处理程序，但在需要时可提供更多的调试信息。
      */
     public function getHandlerContext(): array
     {

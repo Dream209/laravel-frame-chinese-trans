@@ -16,6 +16,7 @@ use Brick\Math\RoundingMode;
  *
  * Unless otherwise specified, all parameters must be validated as non-empty strings of digits,
  * without leading zero, and with an optional leading minus sign if the number is not zero.
+ * 除非另有说明，所有参数都必须验证为非空的数字字符串，不得以零开头，且如果数值不为零，则可选择以负号开头。
  *
  * Any other parameter format will lead to undefined behaviour.
  * All methods must return strings respecting this format, unless specified otherwise.
@@ -51,6 +52,7 @@ abstract class Calculator
 	 * 设置使用的计算器实例。
      *
      * An instance is typically set only in unit tests: the autodetect is usually the best option.
+	 * 实例通常只在单元测试中设置：自动检测通常是最好的选择。
      *
      * @param Calculator|null $calculator The calculator instance, or NULL to revert to autodetect.
      *
@@ -66,6 +68,7 @@ abstract class Calculator
 	 * 返回计算器实例使用
      *
      * If none has been explicitly set, the fastest available implementation will be returned.
+	 * 如果没有显式设置，则返回最快的可用实现。
      *
      * @return Calculator
      *
@@ -138,6 +141,7 @@ abstract class Calculator
 
     /**
      * Negates a number.
+	 * 否定一个数字
      *
      * @param string $n The number.
      *
@@ -158,6 +162,7 @@ abstract class Calculator
 
     /**
      * Compares two numbers.
+	 * 比较两个数字
      *
      * @param string $a The first number.
      * @param string $b The second number.
@@ -192,6 +197,7 @@ abstract class Calculator
 
     /**
      * Adds two numbers.
+	 * 两个数相加
      *
      * @param string $a The augend.
      * @param string $b The addend.
@@ -202,6 +208,7 @@ abstract class Calculator
 
     /**
      * Subtracts two numbers.
+	 * 减去两个数
      *
      * @param string $a The minuend.
      * @param string $b The subtrahend.
@@ -212,6 +219,7 @@ abstract class Calculator
 
     /**
      * Multiplies two numbers.
+	 * 两个数相乘
      *
      * @param string $a The multiplicand.
      * @param string $b The multiplier.
@@ -280,8 +288,10 @@ abstract class Calculator
 	 * 返回模块化乘法逆的x $ m。
      *
      * If $x has no multiplicative inverse mod m, this method must return null.
+	 * 如果$x没有对m取模的乘法逆，则此方法必须返回null。
      *
      * This method can be overridden by the concrete implementation if the underlying library has built-in support.
+	 * 如果底层库具有内置支持，则可以通过具体实现重写此方法。
      *
      * @param string $x
      * @param string $m The modulus; must not be negative or zero.
@@ -329,6 +339,7 @@ abstract class Calculator
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for GCD calculations.
+	 * 如果底层库已内置对GCD计算的支持，此方法可由具体实现进行覆盖。
      *
      * @param string $a The first number.
      * @param string $b The second number.
@@ -383,6 +394,7 @@ abstract class Calculator
 
     /**
      * Converts a number from an arbitrary base.
+	 * 从任意进制转换数字。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for base conversion.
@@ -399,9 +411,11 @@ abstract class Calculator
 
     /**
      * Converts a number to an arbitrary base.
+	 * 将数字转换为任意进制。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for base conversion.
+	 * 如果底层库已内置基数转换支持，此方法可由具体实现进行覆盖。
      *
      * @param string $number The number to convert, following the Calculator conventions.
      * @param int    $base   The base to convert to, validated from 2 to 36.
@@ -507,6 +521,7 @@ abstract class Calculator
 	 * 执行一个圆形的除法。
      *
      * Rounding is performed when the remainder of the division is not zero.
+	 * 当除法的余数不为零时执行舍入。
      *
      * @param string $a            The dividend.
      * @param string $b            The divisor, must not be zero.
@@ -594,6 +609,7 @@ abstract class Calculator
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
+	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
      *
      * @param string $a
      * @param string $b
@@ -611,6 +627,7 @@ abstract class Calculator
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
+	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
      *
      * @param string $a
      * @param string $b
@@ -628,6 +645,7 @@ abstract class Calculator
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
+	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
      *
      * @param string $a
      * @param string $b
@@ -641,6 +659,7 @@ abstract class Calculator
 
     /**
      * Performs a bitwise operation on a decimal number.
+	 * 对十进制数执行按位运算
      *
      * @param string $operator The operator to use, must be "and", "or" or "xor".
      * @param string $a        The left operand.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Facade，Ignition，视图，引擎，编译引擎
+ * Facade，Ignition，视图，引擎，编译器引擎
  */
 
 namespace Facade\Ignition\Views\Engines;

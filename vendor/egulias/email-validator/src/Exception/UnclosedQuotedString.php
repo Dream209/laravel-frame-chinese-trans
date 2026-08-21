@@ -1,4 +1,7 @@
 <?php
+/**
+ * Egulias，EmailValidator，异常，未关闭引号字符串
+ */
 
 namespace Egulias\EmailValidator\Exception;
 

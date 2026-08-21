@@ -17,6 +17,7 @@ use Brick\Math\Exception\RoundingNecessaryException;
  * 任意大的有理数
  *
  * This class is immutable.
+ * 这个类是不可变的。
  *
  * @psalm-immutable
  */
@@ -84,6 +85,7 @@ final class BigRational extends BigNumber
 
     /**
      * Creates a BigRational out of a numerator and a denominator.
+	 * 从分子和分母中创建一个BigRational。
      *
      * If the denominator is negative, the signs of both the numerator and the denominator
      * will be inverted to ensure that the denominator is always positive.
@@ -248,6 +250,7 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the difference of this number and the given one.
+	 * 返回此数与给定数之差。
      *
      * @param BigNumber|int|float|string $that The number to subtract.
      *
@@ -288,6 +291,7 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the result of the division of this number by the given one.
+	 * 返回该数除以给定数的结果
      *
      * @param BigNumber|int|float|string $that The divisor.
      *
@@ -307,6 +311,7 @@ final class BigRational extends BigNumber
 
     /**
      * Returns this number exponentiated to the given value.
+	 * 返回该数字的指数为给定值
      *
      * @param int $exponent The exponent.
      *
@@ -338,6 +343,7 @@ final class BigRational extends BigNumber
 	 * 回报这二化的倒数
      *
      * The reciprocal has the numerator and denominator swapped.
+	 * 倒数的分子和分母互换了。
      *
      * @return BigRational
      *
@@ -361,6 +367,7 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the negated value of this BigRational.
+	 * 返回此BigRational的负值
      *
      * @return BigRational
      */
@@ -371,6 +378,7 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the simplified value of this BigRational.
+	 * 返回此BigRational的简化值
      *
      * @return BigRational
      */

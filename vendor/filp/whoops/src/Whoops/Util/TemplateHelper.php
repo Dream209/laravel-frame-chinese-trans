@@ -24,6 +24,7 @@ class TemplateHelper
 {
     /**
      * An array of variables to be passed to all templates
+	 * 传递给所有模板的变量数组
      * @var array
      */
     private $variables = [];
