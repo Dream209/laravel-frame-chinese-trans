@@ -11,7 +11,7 @@ class ConnectionResolver implements ConnectionResolverInterface
      * All of the registered connections.
 	 * 所有已注册的连接
      *
-     * @var \Illuminate\Database\ConnectionInterface[]
+     * @var array
      */
     protected $connections = [];
 
@@ -25,9 +25,9 @@ class ConnectionResolver implements ConnectionResolverInterface
 
     /**
      * Create a new connection resolver instance.
-	 * 创建新的连接解析器实例
+	 * 创建一个新的连接解析器实例
      *
-     * @param  array<string, \Illuminate\Database\ConnectionInterface>  $connections
+     * @param  array  $connections
      * @return void
      */
     public function __construct(array $connections = [])
@@ -39,7 +39,7 @@ class ConnectionResolver implements ConnectionResolverInterface
 
     /**
      * Get a database connection instance.
-	 * 得到数据库连接实例
+	 * 获取数据库连接实例
      *
      * @param  string|null  $name
      * @return \Illuminate\Database\ConnectionInterface

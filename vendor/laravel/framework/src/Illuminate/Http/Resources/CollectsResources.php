@@ -5,19 +5,17 @@
 
 namespace Illuminate\Http\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\AbstractCursorPaginator;
 use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use LogicException;
 use ReflectionClass;
-use Traversable;
 
 trait CollectsResources
 {
     /**
      * Map the given collection resource into its individual resources.
+	 * 将给定的集合资源映射到它的各个资源
      *
      * @param  mixed  $resource
      * @return mixed
@@ -45,30 +43,26 @@ trait CollectsResources
 
     /**
      * Get the resource that this resource collects.
+	 * 获取此资源收集的资源
      *
      * @return string|null
      */
     protected function collects()
     {
-        $collects = null;
-
         if ($this->collects) {
-            $collects = $this->collects;
-        } elseif (str_ends_with(class_basename($this), 'Collection') &&
+            return $this->collects;
+        }
+
+        if (Str::endsWith(class_basename($this), 'Collection') &&
             (class_exists($class = Str::replaceLast('Collection', '', get_class($this))) ||
              class_exists($class = Str::replaceLast('Collection', 'Resource', get_class($this))))) {
-            $collects = $class;
+            return $class;
         }
-
-        if (! $collects || is_a($collects, JsonResource::class, true)) {
-            return $collects;
-        }
-
-        throw new LogicException('Resource collections must collect instances of '.JsonResource::class.'.');
     }
 
     /**
      * Get the JSON serialization options that should be applied to the resource response.
+	 * 获取应该应用于资源响应的JSON序列化选项
      *
      * @return int
      */
@@ -87,10 +81,12 @@ trait CollectsResources
 
     /**
      * Get an iterator for the resource collection.
+	 * 获取资源集合的迭代器
      *
      * @return \ArrayIterator
      */
-    public function getIterator(): Traversable
+    #[\ReturnTypeWillChange]
+    public function getIterator()
     {
         return $this->collection->getIterator();
     }

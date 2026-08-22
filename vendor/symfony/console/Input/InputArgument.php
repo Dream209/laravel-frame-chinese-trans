@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，输入，输入参数
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -11,15 +14,12 @@
 
 namespace Symfony\Component\Console\Input;
 
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Completion\CompletionInput;
-use Symfony\Component\Console\Completion\CompletionSuggestions;
-use Symfony\Component\Console\Completion\Suggestion;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Exception\LogicException;
 
 /**
  * Represents a command line argument.
+ * 表示命令行参数。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -29,77 +29,77 @@ class InputArgument
     public const OPTIONAL = 2;
     public const IS_ARRAY = 4;
 
-    private string $name;
-    private int $mode;
-    private string|int|bool|array|float|null $default;
-    private array|\Closure $suggestedValues;
-    private string $description;
+    private $name;
+    private $mode;
+    private $default;
+    private $description;
 
     /**
-     * @param string                                                                        $name            The argument name
-     * @param int|null                                                                      $mode            The argument mode: a bit mask of self::REQUIRED, self::OPTIONAL and self::IS_ARRAY
-     * @param string                                                                        $description     A description text
-     * @param string|bool|int|float|array|null                                              $default         The default value (for self::OPTIONAL mode only)
-     * @param array|\Closure(CompletionInput,CompletionSuggestions):list<string|Suggestion> $suggestedValues The values used for input completion
+     * @param string                           $name        The argument name
+     * @param int|null                         $mode        The argument mode: a bit mask of self::REQUIRED, self::OPTIONAL and self::IS_ARRAY
+     * @param string                           $description A description text
+     * @param string|bool|int|float|array|null $default     The default value (for self::OPTIONAL mode only)
      *
      * @throws InvalidArgumentException When argument mode is not valid
      */
-    public function __construct(string $name, ?int $mode = null, string $description = '', string|bool|int|float|array|null $default = null, \Closure|array $suggestedValues = [])
+    public function __construct(string $name, ?int $mode = null, string $description = '', $default = null)
     {
         if (null === $mode) {
             $mode = self::OPTIONAL;
         } elseif ($mode > 7 || $mode < 1) {
-            throw new InvalidArgumentException(\sprintf('Argument mode "%s" is not valid.', $mode));
+            throw new InvalidArgumentException(sprintf('Argument mode "%s" is not valid.', $mode));
         }
 
         $this->name = $name;
         $this->mode = $mode;
         $this->description = $description;
-        $this->suggestedValues = $suggestedValues;
 
         $this->setDefault($default);
     }
 
     /**
      * Returns the argument name.
+	 * 返回参数名称
+     *
+     * @return string
      */
-    public function getName(): string
+    public function getName()
     {
         return $this->name;
     }
 
     /**
      * Returns true if the argument is required.
+	 * 如果需要论证,返回true
      *
      * @return bool true if parameter mode is self::REQUIRED, false otherwise
      */
-    public function isRequired(): bool
+    public function isRequired()
     {
         return self::REQUIRED === (self::REQUIRED & $this->mode);
     }
 
     /**
      * Returns true if the argument can take multiple values.
+	 * 如果参数可以取多个值,返回true。
      *
      * @return bool true if mode is self::IS_ARRAY, false otherwise
      */
-    public function isArray(): bool
+    public function isArray()
     {
         return self::IS_ARRAY === (self::IS_ARRAY & $this->mode);
     }
 
     /**
      * Sets the default value.
+	 * 设置默认值
      *
-     * @return void
+     * @param string|bool|int|float|array|null $default
      *
      * @throws LogicException When incorrect default value is given
      */
-    public function setDefault(string|bool|int|float|array|null $default = null)
+    public function setDefault($default = null)
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/console', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         if ($this->isRequired() && null !== $default) {
             throw new LogicException('Cannot set a default value except for InputArgument::OPTIONAL mode.');
         }
@@ -117,37 +117,22 @@ class InputArgument
 
     /**
      * Returns the default value.
+	 * 返回默认值
+     *
+     * @return string|bool|int|float|array|null
      */
-    public function getDefault(): string|bool|int|float|array|null
+    public function getDefault()
     {
         return $this->default;
     }
 
-    public function hasCompletion(): bool
-    {
-        return [] !== $this->suggestedValues;
-    }
-
-    /**
-     * Adds suggestions to $suggestions for the current completion input.
-     *
-     * @see Command::complete()
-     */
-    public function complete(CompletionInput $input, CompletionSuggestions $suggestions): void
-    {
-        $values = $this->suggestedValues;
-        if ($values instanceof \Closure && !\is_array($values = $values($input))) {
-            throw new LogicException(\sprintf('Closure for argument "%s" must return an array. Got "%s".', $this->name, get_debug_type($values)));
-        }
-        if ($values) {
-            $suggestions->suggestValues($values);
-        }
-    }
-
     /**
      * Returns the description text.
+	 * 返回描述文本
+     *
+     * @return string
      */
-    public function getDescription(): string
+    public function getDescription()
     {
         return $this->description;
     }

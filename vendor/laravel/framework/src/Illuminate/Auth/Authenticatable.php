@@ -9,7 +9,7 @@ trait Authenticatable
 {
     /**
      * The column name of the "remember me" token.
-	 * "记得我"令牌名
+	 * "记住我"令牌的列名
      *
      * @var string
      */

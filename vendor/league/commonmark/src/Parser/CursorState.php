@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，解析器，游标状态 
+ */
 
 declare(strict_types=1);
 
@@ -15,6 +18,7 @@ namespace League\CommonMark\Parser;
 
 /**
  * Encapsulates the current state of a cursor in case you need to rollback later.
+ * 封装游标的当前状态，以便以后需要回滚。
  *
  * WARNING: Do not attempt to use this class for ANYTHING except for
  * type hinting and passing this object back into restoreState().

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，Config，只读配置
+ */
 
 declare(strict_types=1);
 
@@ -15,6 +18,7 @@ namespace League\Config;
 
 /**
  * Provides read-only access to a given Configuration object
+ * 为给定的配置对象提供只读访问
  */
 final class ReadOnlyConfiguration implements ConfigurationInterface
 {

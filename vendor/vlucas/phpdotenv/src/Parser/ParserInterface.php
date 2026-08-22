@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，分析程序，解析器接口
+ */
 
 declare(strict_types=1);
 
@@ -8,6 +11,7 @@ interface ParserInterface
 {
     /**
      * Parse content into an entry array.
+	 * 将内容解析为条目数组
      *
      * @param string $content
      *

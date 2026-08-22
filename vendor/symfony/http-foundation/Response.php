@@ -1,7 +1,11 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，响应
+ */
 
 /*
  * This file is part of the Symfony package.
+ * 该文件是Symfony包的一部分
  *
  * (c) Fabien Potencier <fabien@symfony.com>
  *
@@ -16,6 +20,7 @@ class_exists(ResponseHeaderBag::class);
 
 /**
  * Response represents an HTTP response.
+ * Response表示HTTP响应
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -98,8 +103,6 @@ class Response
         'proxy_revalidate' => false,
         'max_age' => true,
         's_maxage' => true,
-        'stale_if_error' => true,         // RFC5861
-        'stale_while_revalidate' => true, // RFC5861
         'immutable' => false,
         'last_modified' => true,
         'etag' => true,
@@ -137,6 +140,7 @@ class Response
 
     /**
      * Status codes translation table.
+	 * 状态码转换表
      *
      * The list of codes is complete according to the
      * {@link https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml Hypertext Transfer Protocol (HTTP) Status Code Registry}
@@ -212,13 +216,6 @@ class Response
     ];
 
     /**
-     * Tracks headers already sent in informational responses.
-     */
-    private array $sentHeaders;
-
-    /**
-     * @param int $status The HTTP status code (200 "OK" by default)
-     *
      * @throws \InvalidArgumentException When the HTTP status code is not valid
      */
     public function __construct(?string $content = '', int $status = 200, array $headers = [])
@@ -230,24 +227,48 @@ class Response
     }
 
     /**
+     * Factory method for chainability.
+	 * 可链性的工厂方法
+     *
+     * Example:
+     *
+     *     return Response::create($body, 200)
+     *         ->setSharedMaxAge(300);
+     *
+     * @return static
+     *
+     * @deprecated since Symfony 5.1, use __construct() instead.
+     */
+    public static function create(?string $content = '', int $status = 200, array $headers = [])
+    {
+        trigger_deprecation('symfony/http-foundation', '5.1', 'The "%s()" method is deprecated, use "new %s()" instead.', __METHOD__, static::class);
+
+        return new static($content, $status, $headers);
+    }
+
+    /**
      * Returns the Response as an HTTP string.
+	 * 以HTTP字符串的形式返回响应
      *
      * The string representation of the Response is the same as the
      * one that will be sent to the client only if the prepare() method
      * has been called before.
      *
+     * @return string
+     *
      * @see prepare()
      */
-    public function __toString(): string
+    public function __toString()
     {
         return
-            \sprintf('HTTP/%s %s %s', $this->version, $this->statusCode, $this->statusText)."\r\n".
+            sprintf('HTTP/%s %s %s', $this->version, $this->statusCode, $this->statusText)."\r\n".
             $this->headers."\r\n".
             $this->getContent();
     }
 
     /**
      * Clones the current Response instance.
+	 * 克隆当前的Response实例
      */
     public function __clone()
     {
@@ -256,6 +277,7 @@ class Response
 
     /**
      * Prepares the Response before it is sent to the client.
+	 * 在发送到客户端之前准备响应
      *
      * This method tweaks the Response to ensure that it is
      * compliant with RFC 2616. Most of the changes are based on
@@ -263,7 +285,7 @@ class Response
      *
      * @return $this
      */
-    public function prepare(Request $request): static
+    public function prepare(Request $request)
     {
         $headers = $this->headers;
 
@@ -330,52 +352,22 @@ class Response
 
     /**
      * Sends HTTP headers.
-     *
-     * @param positive-int|null $statusCode The status code to use, override the statusCode property if set and not null
+	 * 发送HTTP报头
      *
      * @return $this
      */
-    public function sendHeaders(/* int $statusCode = null */): static
+    public function sendHeaders()
     {
         // headers have already been sent by the developer
         if (headers_sent()) {
             return $this;
         }
 
-        $statusCode = \func_num_args() > 0 ? func_get_arg(0) : null;
-        $informationalResponse = $statusCode >= 100 && $statusCode < 200;
-        if ($informationalResponse && !\function_exists('headers_send')) {
-            // skip informational responses if not supported by the SAPI
-            return $this;
-        }
-
         // headers
         foreach ($this->headers->allPreserveCaseWithoutCookies() as $name => $values) {
-            $newValues = $values;
-            $replace = false;
-
-            // As recommended by RFC 8297, PHP automatically copies headers from previous 103 responses, we need to deal with that if headers changed
-            $previousValues = $this->sentHeaders[$name] ?? null;
-            if ($previousValues === $values) {
-                // Header already sent in a previous response, it will be automatically copied in this response by PHP
-                continue;
-            }
-
             $replace = 0 === strcasecmp($name, 'Content-Type');
-
-            if (null !== $previousValues && array_diff($previousValues, $values)) {
-                header_remove($name);
-                $previousValues = null;
-            }
-
-            $newValues = null === $previousValues ? $values : array_diff($values, $previousValues);
-
-            foreach ($newValues as $value) {
+            foreach ($values as $value) {
                 header($name.': '.$value, $replace, $this->statusCode);
-            }
-
-            if ($informationalResponse) {
-                $this->sentHeaders[$name] = $values;
             }
         }
 
@@ -384,26 +376,19 @@ class Response
             header('Set-Cookie: '.$cookie, false, $this->statusCode);
         }
 
-        if ($informationalResponse) {
-            headers_send($statusCode);
-
-            return $this;
-        }
-
-        $statusCode ??= $this->statusCode;
-
         // status
-        header(\sprintf('HTTP/%s %s %s', $this->version, $statusCode, $this->statusText), true, $statusCode);
+        header(sprintf('HTTP/%s %s %s', $this->version, $this->statusCode, $this->statusText), true, $this->statusCode);
 
         return $this;
     }
 
     /**
      * Sends content for the current web response.
+	 * 为当前web响应发送内容
      *
      * @return $this
      */
-    public function sendContent(): static
+    public function sendContent()
     {
         echo $this->content;
 
@@ -412,26 +397,20 @@ class Response
 
     /**
      * Sends HTTP headers and content.
-     *
-     * @param bool $flush Whether output buffers should be flushed
+	 * 发送HTTP头和内容
      *
      * @return $this
      */
-    public function send(/* bool $flush = true */): static
+    public function send()
     {
         $this->sendHeaders();
         $this->sendContent();
-
-        $flush = 1 <= \func_num_args() ? func_get_arg(0) : true;
-        if (!$flush) {
-            return $this;
-        }
 
         if (\function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         } elseif (\function_exists('litespeed_finish_request')) {
             litespeed_finish_request();
-        } elseif (!\in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true)) {
+        } elseif (!\in_array(\PHP_SAPI, ['cli', 'phpdbg'], true)) {
             static::closeOutputBuffers(0, true);
             flush();
         }
@@ -441,10 +420,11 @@ class Response
 
     /**
      * Sets the response content.
+	 * 设置响应内容
      *
      * @return $this
      */
-    public function setContent(?string $content): static
+    public function setContent(?string $content)
     {
         $this->content = $content ?? '';
 
@@ -453,20 +433,24 @@ class Response
 
     /**
      * Gets the current response content.
+	 * 获取当前响应内容
+     *
+     * @return string|false
      */
-    public function getContent(): string|false
+    public function getContent()
     {
         return $this->content;
     }
 
     /**
      * Sets the HTTP protocol version (1.0 or 1.1).
+	 * 设置HTTP协议版本（1.0或1.1）
      *
      * @return $this
      *
      * @final
      */
-    public function setProtocolVersion(string $version): static
+    public function setProtocolVersion(string $version): object
     {
         $this->version = $version;
 
@@ -475,6 +459,7 @@ class Response
 
     /**
      * Gets the HTTP protocol version.
+	 * 获取HTTP协议版本
      *
      * @final
      */
@@ -485,6 +470,7 @@ class Response
 
     /**
      * Sets the response status code.
+	 * 设置响应状态码
      *
      * If the status text is null it will be automatically populated for the known
      * status codes and left empty otherwise.
@@ -495,15 +481,21 @@ class Response
      *
      * @final
      */
-    public function setStatusCode(int $code, ?string $text = null): static
+    public function setStatusCode(int $code, ?string $text = null): object
     {
         $this->statusCode = $code;
         if ($this->isInvalid()) {
-            throw new \InvalidArgumentException(\sprintf('The HTTP status code "%s" is not valid.', $code));
+            throw new \InvalidArgumentException(sprintf('The HTTP status code "%s" is not valid.', $code));
         }
 
         if (null === $text) {
             $this->statusText = self::$statusTexts[$code] ?? 'unknown status';
+
+            return $this;
+        }
+
+        if (false === $text) {
+            $this->statusText = '';
 
             return $this;
         }
@@ -515,6 +507,7 @@ class Response
 
     /**
      * Retrieves the status code for the current web response.
+	 * 检索当前web响应的状态码
      *
      * @final
      */
@@ -525,12 +518,13 @@ class Response
 
     /**
      * Sets the response charset.
+	 * 设置响应字符集
      *
      * @return $this
      *
      * @final
      */
-    public function setCharset(string $charset): static
+    public function setCharset(string $charset): object
     {
         $this->charset = $charset;
 
@@ -539,6 +533,7 @@ class Response
 
     /**
      * Retrieves the response charset.
+	 * 检索响应字符集
      *
      * @final
      */
@@ -549,6 +544,7 @@ class Response
 
     /**
      * Returns true if the response may safely be kept in a shared (surrogate) cache.
+	 * 如果响应可以安全地保存在共享（代理）缓存中，则返回true。
      *
      * Responses marked "private" with an explicit Cache-Control directive are
      * considered uncacheable.
@@ -579,6 +575,7 @@ class Response
 
     /**
      * Returns true if the response is "fresh".
+	 * 如果响应为"fresh"则返回true
      *
      * Fresh responses may be served from cache without any interaction with the
      * origin. A response is considered fresh when it includes a Cache-Control/max-age
@@ -594,6 +591,7 @@ class Response
     /**
      * Returns true if the response includes headers that can be used to validate
      * the response with the origin server using a conditional GET request.
+	 * 如果响应包含可用于验证的标头，则返回true。
      *
      * @final
      */
@@ -604,6 +602,7 @@ class Response
 
     /**
      * Marks the response as "private".
+	 * 将响应标记为"私有"
      *
      * It makes the response ineligible for serving other clients.
      *
@@ -611,7 +610,7 @@ class Response
      *
      * @final
      */
-    public function setPrivate(): static
+    public function setPrivate(): object
     {
         $this->headers->removeCacheControlDirective('public');
         $this->headers->addCacheControlDirective('private');
@@ -621,6 +620,7 @@ class Response
 
     /**
      * Marks the response as "public".
+	 * 将回复标记为"公开"
      *
      * It makes the response eligible for serving other clients.
      *
@@ -628,7 +628,7 @@ class Response
      *
      * @final
      */
-    public function setPublic(): static
+    public function setPublic(): object
     {
         $this->headers->addCacheControlDirective('public');
         $this->headers->removeCacheControlDirective('private');
@@ -638,12 +638,13 @@ class Response
 
     /**
      * Marks the response as "immutable".
+	 * 将响应标记为"不可变"
      *
      * @return $this
      *
      * @final
      */
-    public function setImmutable(bool $immutable = true): static
+    public function setImmutable(bool $immutable = true): object
     {
         if ($immutable) {
             $this->headers->addCacheControlDirective('immutable');
@@ -656,6 +657,7 @@ class Response
 
     /**
      * Returns true if the response is marked as "immutable".
+	 * 如果响应被标记为"不可变"则返回true
      *
      * @final
      */
@@ -666,6 +668,7 @@ class Response
 
     /**
      * Returns true if the response must be revalidated by shared caches once it has become stale.
+	 * 如果响应过时后必须由共享缓存重新验证，则返回true。
      *
      * This method indicates that the response must not be served stale by a
      * cache in any circumstance without first revalidating with the origin.
@@ -681,26 +684,31 @@ class Response
 
     /**
      * Returns the Date header as a DateTime instance.
+	 * 返回Date头作为DateTime实例
      *
      * @throws \RuntimeException When the header is not parseable
      *
      * @final
      */
-    public function getDate(): ?\DateTimeImmutable
+    public function getDate(): ?\DateTimeInterface
     {
         return $this->headers->getDate('Date');
     }
 
     /**
      * Sets the Date header.
+	 * 设置日期头
      *
      * @return $this
      *
      * @final
      */
-    public function setDate(\DateTimeInterface $date): static
+    public function setDate(\DateTimeInterface $date): object
     {
-        $date = \DateTimeImmutable::createFromInterface($date);
+        if ($date instanceof \DateTime) {
+            $date = \DateTimeImmutable::createFromMutable($date);
+        }
+
         $date = $date->setTimezone(new \DateTimeZone('UTC'));
         $this->headers->set('Date', $date->format('D, d M Y H:i:s').' GMT');
 
@@ -709,6 +717,7 @@ class Response
 
     /**
      * Returns the age of the response in seconds.
+	 * 以秒为单位返回响应的年纪
      *
      * @final
      */
@@ -723,10 +732,11 @@ class Response
 
     /**
      * Marks the response stale by setting the Age header to be equal to the maximum age of the response.
+	 * 通过将Age头设置为等于响应的最大年龄来标记响应过期。
      *
      * @return $this
      */
-    public function expire(): static
+    public function expire()
     {
         if ($this->isFresh()) {
             $this->headers->set('Age', $this->getMaxAge());
@@ -738,21 +748,23 @@ class Response
 
     /**
      * Returns the value of the Expires header as a DateTime instance.
+	 * 返回Expires报头的值作为DateTime实例
      *
      * @final
      */
-    public function getExpires(): ?\DateTimeImmutable
+    public function getExpires(): ?\DateTimeInterface
     {
         try {
             return $this->headers->getDate('Expires');
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $e) {
             // according to RFC 2616 invalid date formats (e.g. "0" and "-1") must be treated as in the past
-            return \DateTimeImmutable::createFromFormat('U', time() - 172800);
+            return \DateTime::createFromFormat('U', time() - 172800);
         }
     }
 
     /**
      * Sets the Expires HTTP header with a DateTime instance.
+	 * 使用DateTime实例设置Expires HTTP报头
      *
      * Passing null as value will remove the header.
      *
@@ -760,18 +772,18 @@ class Response
      *
      * @final
      */
-    public function setExpires(?\DateTimeInterface $date = null): static
+    public function setExpires(?\DateTimeInterface $date = null): object
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/http-foundation', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         if (null === $date) {
             $this->headers->remove('Expires');
 
             return $this;
         }
 
-        $date = \DateTimeImmutable::createFromInterface($date);
+        if ($date instanceof \DateTime) {
+            $date = \DateTimeImmutable::createFromMutable($date);
+        }
+
         $date = $date->setTimezone(new \DateTimeZone('UTC'));
         $this->headers->set('Expires', $date->format('D, d M Y H:i:s').' GMT');
 
@@ -781,6 +793,7 @@ class Response
     /**
      * Returns the number of seconds after the time specified in the response's Date
      * header when the response should no longer be considered fresh.
+	 * 返回响应的Date中指定的时间之后的秒数，响应不再被认为是新鲜的。
      *
      * First, it checks for a s-maxage directive, then a max-age directive, and then it falls
      * back on an expires header. It returns null when no maximum age can be established.
@@ -808,6 +821,7 @@ class Response
 
     /**
      * Sets the number of seconds after which the response should no longer be considered fresh.
+	 * 设置响应不再被视为新鲜的秒数
      *
      * This methods sets the Cache-Control max-age directive.
      *
@@ -815,7 +829,7 @@ class Response
      *
      * @final
      */
-    public function setMaxAge(int $value): static
+    public function setMaxAge(int $value): object
     {
         $this->headers->addCacheControlDirective('max-age', $value);
 
@@ -823,39 +837,8 @@ class Response
     }
 
     /**
-     * Sets the number of seconds after which the response should no longer be returned by shared caches when backend is down.
-     *
-     * This method sets the Cache-Control stale-if-error directive.
-     *
-     * @return $this
-     *
-     * @final
-     */
-    public function setStaleIfError(int $value): static
-    {
-        $this->headers->addCacheControlDirective('stale-if-error', $value);
-
-        return $this;
-    }
-
-    /**
-     * Sets the number of seconds after which the response should no longer return stale content by shared caches.
-     *
-     * This method sets the Cache-Control stale-while-revalidate directive.
-     *
-     * @return $this
-     *
-     * @final
-     */
-    public function setStaleWhileRevalidate(int $value): static
-    {
-        $this->headers->addCacheControlDirective('stale-while-revalidate', $value);
-
-        return $this;
-    }
-
-    /**
      * Sets the number of seconds after which the response should no longer be considered fresh by shared caches.
+	 * 设置共享缓存不再将响应视为新鲜的秒数。
      *
      * This methods sets the Cache-Control s-maxage directive.
      *
@@ -863,7 +846,7 @@ class Response
      *
      * @final
      */
-    public function setSharedMaxAge(int $value): static
+    public function setSharedMaxAge(int $value): object
     {
         $this->setPublic();
         $this->headers->addCacheControlDirective('s-maxage', $value);
@@ -873,6 +856,7 @@ class Response
 
     /**
      * Returns the response's time-to-live in seconds.
+	 * 返回响应的生存时间，以秒为单位。
      *
      * It returns null when no freshness information is present in the response.
      *
@@ -890,6 +874,7 @@ class Response
 
     /**
      * Sets the response's time-to-live for shared caches in seconds.
+	 * 为共享缓存设置响应的生存时间（以秒为单位）
      *
      * This method adjusts the Cache-Control/s-maxage directive.
      *
@@ -897,7 +882,7 @@ class Response
      *
      * @final
      */
-    public function setTtl(int $seconds): static
+    public function setTtl(int $seconds): object
     {
         $this->setSharedMaxAge($this->getAge() + $seconds);
 
@@ -906,6 +891,7 @@ class Response
 
     /**
      * Sets the response's time-to-live for private/client caches in seconds.
+	 * 为私有/客户端缓存设置响应的生存时间（以秒为单位）
      *
      * This method adjusts the Cache-Control/max-age directive.
      *
@@ -913,7 +899,7 @@ class Response
      *
      * @final
      */
-    public function setClientTtl(int $seconds): static
+    public function setClientTtl(int $seconds): object
     {
         $this->setMaxAge($this->getAge() + $seconds);
 
@@ -922,18 +908,20 @@ class Response
 
     /**
      * Returns the Last-Modified HTTP header as a DateTime instance.
+	 * 返回最后修改的HTTP报头作为DateTime实例
      *
      * @throws \RuntimeException When the HTTP header is not parseable
      *
      * @final
      */
-    public function getLastModified(): ?\DateTimeImmutable
+    public function getLastModified(): ?\DateTimeInterface
     {
         return $this->headers->getDate('Last-Modified');
     }
 
     /**
      * Sets the Last-Modified HTTP header with a DateTime instance.
+	 * 用DateTime实例设置最后修改的HTTP报头
      *
      * Passing null as value will remove the header.
      *
@@ -941,18 +929,18 @@ class Response
      *
      * @final
      */
-    public function setLastModified(?\DateTimeInterface $date = null): static
+    public function setLastModified(?\DateTimeInterface $date = null): object
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/http-foundation', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         if (null === $date) {
             $this->headers->remove('Last-Modified');
 
             return $this;
         }
 
-        $date = \DateTimeImmutable::createFromInterface($date);
+        if ($date instanceof \DateTime) {
+            $date = \DateTimeImmutable::createFromMutable($date);
+        }
+
         $date = $date->setTimezone(new \DateTimeZone('UTC'));
         $this->headers->set('Last-Modified', $date->format('D, d M Y H:i:s').' GMT');
 
@@ -961,6 +949,7 @@ class Response
 
     /**
      * Returns the literal value of the ETag HTTP header.
+	 * 返回ETag HTTP报头的文字值
      *
      * @final
      */
@@ -971,6 +960,7 @@ class Response
 
     /**
      * Sets the ETag value.
+	 * 设置ETag值
      *
      * @param string|null $etag The ETag unique identifier or null to remove the header
      * @param bool        $weak Whether you want a weak ETag or not
@@ -979,11 +969,8 @@ class Response
      *
      * @final
      */
-    public function setEtag(?string $etag = null, bool $weak = false): static
+    public function setEtag(?string $etag = null, bool $weak = false): object
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/http-foundation', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         if (null === $etag) {
             $this->headers->remove('Etag');
         } else {
@@ -999,6 +986,7 @@ class Response
 
     /**
      * Sets the response's cache headers (validation and/or expiration).
+	 * 设置响应的缓存头（验证和/或过期）
      *
      * Available options are: must_revalidate, no_cache, no_store, no_transform, public, private, proxy_revalidate, max_age, s_maxage, immutable, last_modified and etag.
      *
@@ -1008,10 +996,10 @@ class Response
      *
      * @final
      */
-    public function setCache(array $options): static
+    public function setCache(array $options): object
     {
         if ($diff = array_diff(array_keys($options), array_keys(self::HTTP_RESPONSE_CACHE_CONTROL_DIRECTIVES))) {
-            throw new \InvalidArgumentException(\sprintf('Response does not support the following options: "%s".', implode('", "', $diff)));
+            throw new \InvalidArgumentException(sprintf('Response does not support the following options: "%s".', implode('", "', $diff)));
         }
 
         if (isset($options['etag'])) {
@@ -1028,14 +1016,6 @@ class Response
 
         if (isset($options['s_maxage'])) {
             $this->setSharedMaxAge($options['s_maxage']);
-        }
-
-        if (isset($options['stale_while_revalidate'])) {
-            $this->setStaleWhileRevalidate($options['stale_while_revalidate']);
-        }
-
-        if (isset($options['stale_if_error'])) {
-            $this->setStaleIfError($options['stale_if_error']);
         }
 
         foreach (self::HTTP_RESPONSE_CACHE_CONTROL_DIRECTIVES as $directive => $hasValue) {
@@ -1069,6 +1049,7 @@ class Response
 
     /**
      * Modifies the response so that it conforms to the rules defined for a 304 status code.
+	 * 修改响应，使其符合为304状态码定义的规则。
      *
      * This sets the status, removes the body, and discards any headers
      * that MUST NOT be included in 304 responses.
@@ -1079,7 +1060,7 @@ class Response
      *
      * @final
      */
-    public function setNotModified(): static
+    public function setNotModified(): object
     {
         $this->setStatusCode(304);
         $this->setContent(null);
@@ -1094,6 +1075,7 @@ class Response
 
     /**
      * Returns true if the response includes a Vary header.
+	 * 如果响应包含Vary报头，则返回true。
      *
      * @final
      */
@@ -1104,6 +1086,7 @@ class Response
 
     /**
      * Returns an array of header names given in the Vary header.
+	 * 返回Vary头文件中给定的头文件名称数组
      *
      * @final
      */
@@ -1123,14 +1106,16 @@ class Response
 
     /**
      * Sets the Vary header.
+	 * 设置Vary标头
      *
-     * @param bool $replace Whether to replace the actual value or not (true by default)
+     * @param string|array $headers
+     * @param bool         $replace Whether to replace the actual value or not (true by default)
      *
      * @return $this
      *
      * @final
      */
-    public function setVary(string|array $headers, bool $replace = true): static
+    public function setVary($headers, bool $replace = true): object
     {
         $this->headers->set('Vary', $headers, $replace);
 
@@ -1187,6 +1172,7 @@ class Response
 
     /**
      * Is response invalid?
+	 * 响应无效吗？
      *
      * @see https://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html
      *
@@ -1199,6 +1185,7 @@ class Response
 
     /**
      * Is response informative?
+	 * 响应是否有信息？
      *
      * @final
      */
@@ -1209,6 +1196,7 @@ class Response
 
     /**
      * Is response successful?
+	 * 响应成功吗？
      *
      * @final
      */
@@ -1219,6 +1207,7 @@ class Response
 
     /**
      * Is the response a redirect?
+	 * 响应是重定向吗？
      *
      * @final
      */
@@ -1229,6 +1218,7 @@ class Response
 
     /**
      * Is there a client error?
+	 * 是否有客户端错误？
      *
      * @final
      */
@@ -1239,6 +1229,7 @@ class Response
 
     /**
      * Was there a server side error?
+	 * 是否有服务器端错误？
      *
      * @final
      */
@@ -1249,6 +1240,7 @@ class Response
 
     /**
      * Is the response OK?
+	 * 反应还好吗？
      *
      * @final
      */
@@ -1259,6 +1251,7 @@ class Response
 
     /**
      * Is the response forbidden?
+	 * 响应是被禁止的吗？
      *
      * @final
      */
@@ -1269,6 +1262,7 @@ class Response
 
     /**
      * Is the response a not found error?
+	 * 响应是未发现错误吗？
      *
      * @final
      */
@@ -1279,6 +1273,8 @@ class Response
 
     /**
      * Is the response a redirect of some form?
+	 * 响应是某种形式的重定向吗？
+	 * 
      *
      * @final
      */
@@ -1289,6 +1285,7 @@ class Response
 
     /**
      * Is the response empty?
+	 * 回复是空的吗？
      *
      * @final
      */
@@ -1299,6 +1296,7 @@ class Response
 
     /**
      * Cleans or flushes output buffers up to target level.
+	 * 将输出缓冲区清除或刷新到目标级别
      *
      * Resulting level can be greater than target level if a non-removable buffer has been encountered.
      *
@@ -1321,6 +1319,7 @@ class Response
 
     /**
      * Marks a response as safe according to RFC8674.
+	 * 根据RFC8674将响应标记为安全
      *
      * @see https://tools.ietf.org/html/rfc8674
      */
@@ -1337,6 +1336,7 @@ class Response
 
     /**
      * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.
+	 * 检查是否需要在使用IE < 9时删除SSL加密下载的缓存控制。
      *
      * @see http://support.microsoft.com/kb/323308
      *

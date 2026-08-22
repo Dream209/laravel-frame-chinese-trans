@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，环境，环境接口
+ */
 
 declare(strict_types=1);
 
@@ -27,6 +30,7 @@ interface EnvironmentInterface extends ConfigurationProviderInterface, EventDisp
 {
     /**
      * Get all registered extensions
+	 * 获取所有已注册的扩展名
      *
      * @return ExtensionInterface[]
      */

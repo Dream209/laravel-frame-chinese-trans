@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，标准化器，Unique Slug 标准化器接口
+ */
 
 declare(strict_types=1);
 
@@ -21,6 +24,7 @@ interface UniqueSlugNormalizerInterface extends TextNormalizerInterface
 
     /**
      * Called by the Environment whenever the configured scope changes
+	 * 当配置的范围更改时调用环境
      *
      * Currently, this will only be called PER_DOCUMENT.
      */

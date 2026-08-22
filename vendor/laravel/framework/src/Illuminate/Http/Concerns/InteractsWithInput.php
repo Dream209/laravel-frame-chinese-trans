@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，Http，问题，与输入交互
+ */
 
 namespace Illuminate\Http\Concerns;
 
@@ -7,13 +10,13 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
 use SplFileInfo;
 use stdClass;
-use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\VarDumper\VarDumper;
 
 trait InteractsWithInput
 {
     /**
      * Retrieve a server variable from the request.
+	 * 从请求中检索服务器变量
      *
      * @param  string|null  $key
      * @param  string|array|null  $default
@@ -26,6 +29,7 @@ trait InteractsWithInput
 
     /**
      * Determine if a header is set on the request.
+	 * 确定是否在请求上设置了标头
      *
      * @param  string  $key
      * @return bool
@@ -37,6 +41,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve a header from the request.
+	 * 从请求中检索报头
      *
      * @param  string|null  $key
      * @param  string|array|null  $default
@@ -49,6 +54,7 @@ trait InteractsWithInput
 
     /**
      * Get the bearer token from the request headers.
+	 * 从请求头中获取承载令牌
      *
      * @return string|null
      */
@@ -61,12 +67,13 @@ trait InteractsWithInput
         if ($position !== false) {
             $header = substr($header, $position + 7);
 
-            return str_contains($header, ',') ? strstr($header, ',', true) : $header;
+            return strpos($header, ',') !== false ? strstr($header, ',', true) : $header;
         }
     }
 
     /**
      * Determine if the request contains a given input item key.
+	 * 确定请求是否包含给定的输入项键
      *
      * @param  string|array  $key
      * @return bool
@@ -78,6 +85,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a given input item key.
+	 * 确定请求是否包含给定的输入项键
      *
      * @param  string|array  $key
      * @return bool
@@ -99,6 +107,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains any of the given inputs.
+	 * 确定请求是否包含任何给定的输入
      *
      * @param  string|array  $keys
      * @return bool
@@ -114,6 +123,7 @@ trait InteractsWithInput
 
     /**
      * Apply the callback if the request contains the given input item key.
+	 * 如果请求包含给定的输入项键，则应用回调。
      *
      * @param  string  $key
      * @param  callable  $callback
@@ -135,6 +145,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a non-empty value for an input item.
+	 * 确定请求是否包含输入项的非空值
      *
      * @param  string|array  $key
      * @return bool
@@ -154,6 +165,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains an empty value for an input item.
+	 * 确定请求是否包含输入项的空值
      *
      * @param  string|array  $key
      * @return bool
@@ -173,6 +185,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request contains a non-empty value for any of the given inputs.
+	 * 确定请求是否包含任何给定输入的非空值
      *
      * @param  string|array  $keys
      * @return bool
@@ -192,6 +205,7 @@ trait InteractsWithInput
 
     /**
      * Apply the callback if the request contains a non-empty value for the given input item key.
+	 * 如果请求包含给定输入项键的非空值，则应用回调。
      *
      * @param  string  $key
      * @param  callable  $callback
@@ -213,6 +227,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the request is missing a given input item key.
+	 * 确定请求是否缺少给定的输入项键
      *
      * @param  string|array  $key
      * @return bool
@@ -225,28 +240,8 @@ trait InteractsWithInput
     }
 
     /**
-     * Apply the callback if the request is missing the given input item key.
-     *
-     * @param  string  $key
-     * @param  callable  $callback
-     * @param  callable|null  $default
-     * @return $this|mixed
-     */
-    public function whenMissing($key, callable $callback, callable $default = null)
-    {
-        if ($this->missing($key)) {
-            return $callback(data_get($this->all(), $key)) ?: $this;
-        }
-
-        if ($default) {
-            return $default();
-        }
-
-        return $this;
-    }
-
-    /**
-     * Determine if the given input key is an empty string for "filled".
+     * Determine if the given input key is an empty string for "has".
+	 * 确定给定的输入键是否为"has"的空字符串
      *
      * @param  string  $key
      * @return bool
@@ -260,6 +255,7 @@ trait InteractsWithInput
 
     /**
      * Get the keys for all of the input and files.
+	 * 获取所有输入和文件的密钥
      *
      * @return array
      */
@@ -270,6 +266,7 @@ trait InteractsWithInput
 
     /**
      * Get all of the input and files for the request.
+	 * 获取请求的所有输入和文件
      *
      * @param  array|mixed|null  $keys
      * @return array
@@ -293,6 +290,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve an input item from the request.
+	 * 从请求中检索输入项
      *
      * @param  string|null  $key
      * @param  mixed  $default
@@ -306,33 +304,11 @@ trait InteractsWithInput
     }
 
     /**
-     * Retrieve input from the request as a Stringable instance.
-     *
-     * @param  string  $key
-     * @param  mixed  $default
-     * @return \Illuminate\Support\Stringable
-     */
-    public function str($key, $default = null)
-    {
-        return $this->string($key, $default);
-    }
-
-    /**
-     * Retrieve input from the request as a Stringable instance.
-     *
-     * @param  string  $key
-     * @param  mixed  $default
-     * @return \Illuminate\Support\Stringable
-     */
-    public function string($key, $default = null)
-    {
-        return str($this->input($key, $default));
-    }
-
-    /**
      * Retrieve input as a boolean value.
+	 * 检索作为布尔值的输入
      *
      * Returns true when value is "1", "true", "on", and "yes". Otherwise, returns false.
+	 * 当value为"1"、"true"、"on"和"yes"时返回true。否则，返回false。
      *
      * @param  string|null  $key
      * @param  bool  $default
@@ -344,38 +320,13 @@ trait InteractsWithInput
     }
 
     /**
-     * Retrieve input as an integer value.
-     *
-     * @param  string  $key
-     * @param  int  $default
-     * @return int
-     */
-    public function integer($key, $default = 0)
-    {
-        return intval($this->input($key, $default));
-    }
-
-    /**
-     * Retrieve input as a float value.
-     *
-     * @param  string  $key
-     * @param  float  $default
-     * @return float
-     */
-    public function float($key, $default = 0.0)
-    {
-        return floatval($this->input($key, $default));
-    }
-
-    /**
      * Retrieve input from the request as a Carbon instance.
+	 * 作为一个Carbon实例从请求中检索输入
      *
      * @param  string  $key
      * @param  string|null  $format
      * @param  string|null  $tz
      * @return \Illuminate\Support\Carbon|null
-     *
-     * @throws \Carbon\Exceptions\InvalidFormatException
      */
     public function date($key, $format = null, $tz = null)
     {
@@ -391,28 +342,8 @@ trait InteractsWithInput
     }
 
     /**
-     * Retrieve input from the request as an enum.
-     *
-     * @template TEnum
-     *
-     * @param  string  $key
-     * @param  class-string<TEnum>  $enumClass
-     * @return TEnum|null
-     */
-    public function enum($key, $enumClass)
-    {
-        if ($this->isNotFilled($key) ||
-            ! function_exists('enum_exists') ||
-            ! enum_exists($enumClass) ||
-            ! method_exists($enumClass, 'tryFrom')) {
-            return null;
-        }
-
-        return $enumClass::tryFrom($this->input($key));
-    }
-
-    /**
      * Retrieve input from the request as a collection.
+	 * 从请求中检索输入作为集合
      *
      * @param  array|string|null  $key
      * @return \Illuminate\Support\Collection
@@ -424,6 +355,7 @@ trait InteractsWithInput
 
     /**
      * Get a subset containing the provided keys with values from the input data.
+	 * 从输入数据中获取包含所提供键值的子集
      *
      * @param  array|mixed  $keys
      * @return array
@@ -449,6 +381,7 @@ trait InteractsWithInput
 
     /**
      * Get all of the input except for a specified array of items.
+	 * 获取除指定项数组外的所有输入
      *
      * @param  array|mixed  $keys
      * @return array
@@ -466,6 +399,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve a query string item from the request.
+	 * 从请求中检索查询字符串项
      *
      * @param  string|null  $key
      * @param  string|array|null  $default
@@ -478,6 +412,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve a request payload item from the request.
+	 * 从请求中检索请求有效负载项
      *
      * @param  string|null  $key
      * @param  string|array|null  $default
@@ -490,6 +425,7 @@ trait InteractsWithInput
 
     /**
      * Determine if a cookie is set on the request.
+	 * 确定是否在请求上设置了cookie
      *
      * @param  string  $key
      * @return bool
@@ -501,6 +437,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve a cookie from the request.
+	 * 从请求中检索cookie
      *
      * @param  string|null  $key
      * @param  string|array|null  $default
@@ -513,6 +450,7 @@ trait InteractsWithInput
 
     /**
      * Get an array of all of the files on the request.
+	 * 获取请求上所有文件的数组
      *
      * @return array
      */
@@ -525,6 +463,7 @@ trait InteractsWithInput
 
     /**
      * Convert the given array of Symfony UploadedFiles to custom Laravel UploadedFiles.
+	 * 将给定的Symfony UploadedFiles数组转换为自定义的Laravel UploadedFiles
      *
      * @param  array  $files
      * @return array
@@ -544,6 +483,7 @@ trait InteractsWithInput
 
     /**
      * Determine if the uploaded data contains a file.
+	 * 确定上传的数据是否包含文件
      *
      * @param  string  $key
      * @return bool
@@ -565,6 +505,7 @@ trait InteractsWithInput
 
     /**
      * Check that the given file is a valid file instance.
+	 * 检查给定的文件是否是有效的文件实例
      *
      * @param  mixed  $file
      * @return bool
@@ -576,6 +517,7 @@ trait InteractsWithInput
 
     /**
      * Retrieve a file from the request.
+	 * 从请求中检索文件
      *
      * @param  string|null  $key
      * @param  mixed  $default
@@ -588,9 +530,10 @@ trait InteractsWithInput
 
     /**
      * Retrieve a parameter item from a given source.
+	 * 从给定源检索参数项
      *
      * @param  string  $source
-     * @param  string|null  $key
+     * @param  string  $key
      * @param  string|array|null  $default
      * @return string|array|null
      */
@@ -600,18 +543,15 @@ trait InteractsWithInput
             return $this->$source->all();
         }
 
-        if ($this->$source instanceof InputBag) {
-            return $this->$source->all()[$key] ?? $default;
-        }
-
         return $this->$source->get($key, $default);
     }
 
     /**
      * Dump the request items and end the script.
+	 * 转储请求项并结束脚本
      *
-     * @param  mixed  ...$keys
-     * @return never
+     * @param  mixed  $keys
+     * @return void
      */
     public function dd(...$keys)
     {
@@ -622,6 +562,7 @@ trait InteractsWithInput
 
     /**
      * Dump the items.
+	 * 扔掉这些东西
      *
      * @param  mixed  $keys
      * @return $this

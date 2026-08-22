@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，编译，问题，组件标签编译器
+ */
 
 namespace Illuminate\View\Compilers;
 
@@ -21,6 +24,7 @@ class ComponentTagCompiler
 {
     /**
      * The Blade compiler instance.
+	 * Blade编译器实例
      *
      * @var \Illuminate\View\Compilers\BladeCompiler
      */
@@ -28,6 +32,7 @@ class ComponentTagCompiler
 
     /**
      * The component class aliases.
+	 * 组件类别名
      *
      * @var array
      */
@@ -35,6 +40,7 @@ class ComponentTagCompiler
 
     /**
      * The component class namespaces.
+	 * 组件类别命名空间
      *
      * @var array
      */
@@ -42,6 +48,7 @@ class ComponentTagCompiler
 
     /**
      * The "bind:" attributes that have been compiled for the current component.
+	 * 已为当前组件编译的"bind:"属性
      *
      * @var array
      */
@@ -49,6 +56,7 @@ class ComponentTagCompiler
 
     /**
      * Create a new component tag compiler.
+	 * 创建一个新的组件标记编译器
      *
      * @param  array  $aliases
      * @param  array  $namespaces
@@ -65,6 +73,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the component and slot tags within the given string.
+	 * 编译给定字符串中的组件和插槽标签
      *
      * @param  string  $value
      * @return string
@@ -78,6 +87,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the tags within the given string.
+	 * 编译给定字符串中的标记
      *
      * @param  string  $value
      * @return string
@@ -95,6 +105,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the opening tags within the given string.
+	 * 编译给定字符串中的开始标记
      *
      * @param  string  $value
      * @return string
@@ -112,19 +123,7 @@ class ComponentTagCompiler
                         \s+
                         (?:
                             (?:
-                                @(?:class)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
-                            (?:
-                                @(?:style)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
-                            (?:
                                 \{\{\s*\\\$attributes(?:[^}]+?)?\s*\}\}
-                            )
-                            |
-                            (?:
-                                (\:\\\$)(\w+)
                             )
                             |
                             (?:
@@ -159,6 +158,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the self-closing tags within the given string.
+	 * 编译给定字符串中的自关闭标记
      *
      * @param  string  $value
      * @return string
@@ -177,19 +177,7 @@ class ComponentTagCompiler
                         \s+
                         (?:
                             (?:
-                                @(?:class)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
-                            (?:
-                                @(?:style)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
-                            (?:
                                 \{\{\s*\\\$attributes(?:[^}]+?)?\s*\}\}
-                            )
-                            |
-                            (?:
-                                (\:\\\$)(\w+)
                             )
                             |
                             (?:
@@ -223,6 +211,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the Blade component string for the given component and attributes.
+	 * 为给定的组件和属性编译Blade组件字符串
      *
      * @param  string  $component
      * @param  array  $attributes
@@ -240,16 +229,14 @@ class ComponentTagCompiler
             return [Str::camel($key) => $value];
         });
 
-        // If the component doesn't exist as a class, we'll assume it's a class-less
+        // If the component doesn't exists as a class we'll assume it's a class-less
         // component and pass the component as a view parameter to the data so it
         // can be accessed within the component and we can render out the view.
+		// 如果组件不存在于类中，我们将假设它是一个无类组件，
+		// 并将该组件作为视图参数传递给数据，以便在组件内部访问并渲染出视图。
         if (! class_exists($class)) {
-            $view = Str::startsWith($component, 'mail::')
-                ? "\$__env->getContainer()->make(Illuminate\\View\\Factory::class)->make('{$component}')"
-                : "'$class'";
-
             $parameters = [
-                'view' => $view,
+                'view' => "'$class'",
                 'data' => '['.$this->attributesToString($data->all(), $escapeBound = false).']',
             ];
 
@@ -259,14 +246,12 @@ class ComponentTagCompiler
         }
 
         return "##BEGIN-COMPONENT-CLASS##@component('{$class}', '{$component}', [".$this->attributesToString($parameters, $escapeBound = false).'])
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag && $constructor = (new ReflectionClass('.$class.'::class))->getConstructor()): ?>
-<?php $attributes = $attributes->except(collect($constructor->getParameters())->map->getName()->all()); ?>
-<?php endif; ?>
 <?php $component->withAttributes(['.$this->attributesToString($attributes->all(), $escapeAttributes = $class !== DynamicComponent::class).']); ?>';
     }
 
     /**
      * Get the component class for a given component alias.
+	 * 获取给定组件别名的组件类
      *
      * @param  string  $component
      * @return string
@@ -299,13 +284,12 @@ class ComponentTagCompiler
             return $class;
         }
 
-        if (! is_null($guess = $this->guessAnonymousComponentUsingNamespaces($viewFactory, $component)) ||
-            ! is_null($guess = $this->guessAnonymousComponentUsingPaths($viewFactory, $component))) {
-            return $guess;
+        if ($viewFactory->exists($view = $this->guessViewName($component))) {
+            return $view;
         }
 
-        if (Str::startsWith($component, 'mail::')) {
-            return $component;
+        if ($viewFactory->exists($view = $this->guessViewName($component).'.index')) {
+            return $view;
         }
 
         throw new InvalidArgumentException(
@@ -314,73 +298,8 @@ class ComponentTagCompiler
     }
 
     /**
-     * Attempt to find an anonymous component using the registered anonymous component paths.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $viewFactory
-     * @param  string  $component
-     * @return string|null
-     */
-    protected function guessAnonymousComponentUsingPaths(Factory $viewFactory, string $component)
-    {
-        $delimiter = ViewFinderInterface::HINT_PATH_DELIMITER;
-
-        foreach ($this->blade->getAnonymousComponentPaths() as $path) {
-            try {
-                if (str_contains($component, $delimiter) &&
-                    ! str_starts_with($component, $path['prefix'].$delimiter)) {
-                    continue;
-                }
-
-                $formattedComponent = str_starts_with($component, $path['prefix'].$delimiter)
-                        ? Str::after($component, $delimiter)
-                        : $component;
-
-                if (! is_null($guess = match (true) {
-                    $viewFactory->exists($guess = $path['prefixHash'].$delimiter.$formattedComponent) => $guess,
-                    $viewFactory->exists($guess = $path['prefixHash'].$delimiter.$formattedComponent.'.index') => $guess,
-                    default => null,
-                })) {
-                    return $guess;
-                }
-            } catch (InvalidArgumentException $e) {
-                //
-            }
-        }
-    }
-
-    /**
-     * Attempt to find an anonymous component using the registered anonymous component namespaces.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $viewFactory
-     * @param  string  $component
-     * @return string|null
-     */
-    protected function guessAnonymousComponentUsingNamespaces(Factory $viewFactory, string $component)
-    {
-        return collect($this->blade->getAnonymousComponentNamespaces())
-            ->filter(function ($directory, $prefix) use ($component) {
-                return Str::startsWith($component, $prefix.'::');
-            })
-            ->prepend('components', $component)
-            ->reduce(function ($carry, $directory, $prefix) use ($component, $viewFactory) {
-                if (! is_null($carry)) {
-                    return $carry;
-                }
-
-                $componentName = Str::after($component, $prefix.'::');
-
-                if ($viewFactory->exists($view = $this->guessViewName($componentName, $directory))) {
-                    return $view;
-                }
-
-                if ($viewFactory->exists($view = $this->guessViewName($componentName, $directory).'.index')) {
-                    return $view;
-                }
-            });
-    }
-
-    /**
      * Find the class for the given component using the registered namespaces.
+	 * 使用已注册的名称空间查找给定组件的类
      *
      * @param  string  $component
      * @return string|null
@@ -391,7 +310,7 @@ class ComponentTagCompiler
 
         $prefix = $segments[0];
 
-        if (! isset($this->namespaces[$prefix], $segments[1])) {
+        if (! isset($this->namespaces[$prefix]) || ! isset($segments[1])) {
             return;
         }
 
@@ -402,6 +321,7 @@ class ComponentTagCompiler
 
     /**
      * Guess the class name for the given component.
+	 * 猜测给定组件的类名
      *
      * @param  string  $component
      * @return string
@@ -419,6 +339,7 @@ class ComponentTagCompiler
 
     /**
      * Format the class name for the given component.
+	 * 格式化给定组件的类名
      *
      * @param  string  $component
      * @return string
@@ -434,20 +355,18 @@ class ComponentTagCompiler
 
     /**
      * Guess the view name for the given component.
+	 * 猜测给定组件的视图名称
      *
      * @param  string  $name
-     * @param  string  $prefix
      * @return string
      */
-    public function guessViewName($name, $prefix = 'components.')
+    public function guessViewName($name)
     {
-        if (! Str::endsWith($prefix, '.')) {
-            $prefix .= '.';
-        }
+        $prefix = 'components.';
 
         $delimiter = ViewFinderInterface::HINT_PATH_DELIMITER;
 
-        if (str_contains($name, $delimiter)) {
+        if (Str::contains($name, $delimiter)) {
             return Str::replaceFirst($delimiter, $delimiter.$prefix, $name);
         }
 
@@ -456,6 +375,7 @@ class ComponentTagCompiler
 
     /**
      * Partition the data and extra attributes from the given array of attributes.
+	 * 从给定的属性数组中划分数据和额外属性
      *
      * @param  string  $class
      * @param  array  $attributes
@@ -463,9 +383,11 @@ class ComponentTagCompiler
      */
     public function partitionDataAndAttributes($class, array $attributes)
     {
-        // If the class doesn't exist, we'll assume it is a class-less component and
+        // If the class doesn't exists, we'll assume it's a class-less component and
         // return all of the attributes as both data and attributes since we have
         // now way to partition them. The user can exclude attributes manually.
+		// 如果该类不存在，我们将假设它是一个无类的组件，并将所有属性作为数据和属性返回，因为我们无法对它们进行区分。
+		// 用户可以手动排除属性。
         if (! class_exists($class)) {
             return [collect($attributes), collect($attributes)];
         }
@@ -483,6 +405,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the closing tags within the given string.
+	 * 编译给定字符串中的结束标记
      *
      * @param  string  $value
      * @return string
@@ -494,6 +417,7 @@ class ComponentTagCompiler
 
     /**
      * Compile the slot tags within the given string.
+	 * 编译给定字符串中的槽标记
      *
      * @param  string  $value
      * @return string
@@ -504,20 +428,12 @@ class ComponentTagCompiler
             <
                 \s*
                 x[\-\:]slot
-                (?:\:(?<inlineName>\w+(?:-\w+)*))?
-                (?:\s+(:?)name=(?<name>(\"[^\"]+\"|\\\'[^\\\']+\\\'|[^\s>]+)))?
+                \s+
+                (:?)name=(?<name>(\"[^\"]+\"|\\\'[^\\\']+\\\'|[^\s>]+))
                 (?<attributes>
                     (?:
                         \s+
                         (?:
-                            (?:
-                                @(?:class)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
-                            (?:
-                                @(?:style)(\( (?: (?>[^()]+) | (?-1) )* \))
-                            )
-                            |
                             (?:
                                 \{\{\s*\\\$attributes(?:[^}]+?)?\s*\}\}
                             )
@@ -544,13 +460,9 @@ class ComponentTagCompiler
         /x";
 
         $value = preg_replace_callback($pattern, function ($matches) {
-            $name = $this->stripQuotes($matches['inlineName'] ?: $matches['name']);
+            $name = $this->stripQuotes($matches['name']);
 
-            if (Str::contains($name, '-') && ! empty($matches['inlineName'])) {
-                $name = Str::camel($name);
-            }
-
-            if ($matches[2] !== ':') {
+            if ($matches[1] !== ':') {
                 $name = "'{$name}'";
             }
 
@@ -566,16 +478,15 @@ class ComponentTagCompiler
 
     /**
      * Get an array of attributes from the given attribute string.
+	 * 从给定的属性字符串中获取属性数组
      *
      * @param  string  $attributeString
      * @return array
      */
     protected function getAttributesFromAttributeString(string $attributeString)
     {
-        $attributeString = $this->parseShortAttributeSyntax($attributeString);
         $attributeString = $this->parseAttributeBag($attributeString);
-        $attributeString = $this->parseComponentTagClassStatements($attributeString);
-        $attributeString = $this->parseComponentTagStyleStatements($attributeString);
+
         $attributeString = $this->parseBindAttributes($attributeString);
 
         $pattern = '/
@@ -610,7 +521,7 @@ class ComponentTagCompiler
 
             $value = $this->stripQuotes($value);
 
-            if (str_starts_with($attribute, 'bind:')) {
+            if (Str::startsWith($attribute, 'bind:')) {
                 $attribute = Str::after($attribute, 'bind:');
 
                 $this->boundAttributes[$attribute] = true;
@@ -618,7 +529,7 @@ class ComponentTagCompiler
                 $value = "'".$this->compileAttributeEchos($value)."'";
             }
 
-            if (str_starts_with($attribute, '::')) {
+            if (Str::startsWith($attribute, '::')) {
                 $attribute = substr($attribute, 1);
             }
 
@@ -627,22 +538,8 @@ class ComponentTagCompiler
     }
 
     /**
-     * Parses a short attribute syntax like :$foo into a fully-qualified syntax like :foo="$foo".
-     *
-     * @param  string  $value
-     * @return string
-     */
-    protected function parseShortAttributeSyntax(string $value)
-    {
-        $pattern = "/\s\:\\\$(\w+)/x";
-
-        return preg_replace_callback($pattern, function (array $matches) {
-            return " :{$matches[1]}=\"\${$matches[1]}\"";
-        }, $value);
-    }
-
-    /**
      * Parse the attribute bag in a given attribute string into its fully-qualified syntax.
+	 * 将给定属性字符串中的属性包解析为其完全限定语法
      *
      * @param  string  $attributeString
      * @return string
@@ -658,49 +555,8 @@ class ComponentTagCompiler
     }
 
     /**
-     * Parse @class statements in a given attribute string into their fully-qualified syntax.
-     *
-     * @param  string  $attributeString
-     * @return string
-     */
-    protected function parseComponentTagClassStatements(string $attributeString)
-    {
-        return preg_replace_callback(
-            '/@(class)(\( ( (?>[^()]+) | (?2) )* \))/x', function ($match) {
-                if ($match[1] === 'class') {
-                    $match[2] = str_replace('"', "'", $match[2]);
-
-                    return ":class=\"\Illuminate\Support\Arr::toCssClasses{$match[2]}\"";
-                }
-
-                return $match[0];
-            }, $attributeString
-        );
-    }
-
-    /**
-     * Parse @style statements in a given attribute string into their fully-qualified syntax.
-     *
-     * @param  string  $attributeString
-     * @return string
-     */
-    protected function parseComponentTagStyleStatements(string $attributeString)
-    {
-        return preg_replace_callback(
-            '/@(style)(\( ( (?>[^()]+) | (?2) )* \))/x', function ($match) {
-                if ($match[1] === 'style') {
-                    $match[2] = str_replace('"', "'", $match[2]);
-
-                    return ":style=\"\Illuminate\Support\Arr::toCssStyles{$match[2]}\"";
-                }
-
-                return $match[0];
-            }, $attributeString
-        );
-    }
-
-    /**
      * Parse the "bind" attributes in a given attribute string into their fully-qualified syntax.
+	 * 将给定属性字符串中的"bind"属性解析为它们的完全限定语法
      *
      * @param  string  $attributeString
      * @return string
@@ -719,8 +575,10 @@ class ComponentTagCompiler
 
     /**
      * Compile any Blade echo statements that are present in the attribute string.
+	 * 编译属性字符串中出现的任何Blade echo语句
      *
      * These echo statements need to be converted to string concatenation statements.
+	 * 这些echo语句需要转换为字符串连接语句
      *
      * @param  string  $attributeString
      * @return string
@@ -739,6 +597,7 @@ class ComponentTagCompiler
 
     /**
      * Escape the single quotes in the given string that are outside of PHP blocks.
+	 * 转义给定字符串中PHP块之外的单引号
      *
      * @param  string  $value
      * @return string
@@ -758,6 +617,7 @@ class ComponentTagCompiler
 
     /**
      * Convert an array of attributes to a string.
+	 * 将属性数组转换为字符串
      *
      * @param  array  $attributes
      * @param  bool  $escapeBound
@@ -776,6 +636,7 @@ class ComponentTagCompiler
 
     /**
      * Strip any quotes from the given string.
+	 * 从给定字符串中去掉任何引号
      *
      * @param  string  $value
      * @return string

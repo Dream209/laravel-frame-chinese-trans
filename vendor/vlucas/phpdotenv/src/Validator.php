@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dotenv，验证器
+ */
 
 declare(strict_types=1);
 
@@ -13,6 +16,7 @@ class Validator
 {
     /**
      * The environment repository instance.
+	 * 环境存储库实例
      *
      * @var \Dotenv\Repository\RepositoryInterface
      */
@@ -20,6 +24,7 @@ class Validator
 
     /**
      * The variables to validate.
+	 * 验证的变量
      *
      * @var string[]
      */
@@ -27,9 +32,12 @@ class Validator
 
     /**
      * Create a new validator instance.
+	 * 创建一个新的验证器实例
      *
      * @param \Dotenv\Repository\RepositoryInterface $repository
      * @param string[]                               $variables
+     *
+     * @throws \Dotenv\Exception\ValidationException
      *
      * @return void
      */
@@ -41,6 +49,7 @@ class Validator
 
     /**
      * Assert that each variable is present.
+	 * 断言每个变量都存在
      *
      * @throws \Dotenv\Exception\ValidationException
      *
@@ -58,6 +67,7 @@ class Validator
 
     /**
      * Assert that each variable is not empty.
+	 * 断言每个变量不为空
      *
      * @throws \Dotenv\Exception\ValidationException
      *
@@ -75,6 +85,7 @@ class Validator
 
     /**
      * Assert that each specified variable is an integer.
+	 * 断言每个指定的变量都是整数
      *
      * @throws \Dotenv\Exception\ValidationException
      *
@@ -92,6 +103,7 @@ class Validator
 
     /**
      * Assert that each specified variable is a boolean.
+	 * 断言每个指定变量是一个布尔值
      *
      * @throws \Dotenv\Exception\ValidationException
      *
@@ -113,6 +125,7 @@ class Validator
 
     /**
      * Assert that each variable is amongst the given choices.
+	 * 断言每个变量都在给定的选项中
      *
      * @param string[] $choices
      *
@@ -132,6 +145,7 @@ class Validator
 
     /**
      * Assert that each variable matches the given regular expression.
+	 * 断言每个变量匹配给定的正则表达式
      *
      * @param string $regex
      *
@@ -151,6 +165,7 @@ class Validator
 
     /**
      * Assert that the callback returns true for each variable.
+	 * 断言回调对每个变量都是正确的
      *
      * @param callable(?string):bool $callback
      * @param string                 $message
@@ -181,6 +196,7 @@ class Validator
 
     /**
      * Assert that the callback returns true for each variable.
+	 * 断言回调对每个变量都是正确的
      *
      * Skip checking null variable values.
      *

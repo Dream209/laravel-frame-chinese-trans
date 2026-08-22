@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，哈希，Argo哈希
+ * Illuminate，哈希，Argo 哈希
  */
 
 namespace Illuminate\Hashing;
@@ -20,6 +20,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * The default time cost factor.
+	 * 默认的时间成本因子
      *
      * @var int
      */
@@ -27,6 +28,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * The default threads factor.
+	 * 默认的线程因子
      *
      * @var int
      */
@@ -34,6 +36,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Indicates whether to perform an algorithm check.
+	 * 是否进行算法检查
      *
      * @var bool
      */
@@ -41,6 +44,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Create a new hasher instance.
+	 * 创建新的哈希实例
      *
      * @param  array  $options
      * @return void
@@ -55,6 +59,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Hash the given value.
+	 * 哈希给定值
      *
      * @param  string  $value
      * @param  array  $options
@@ -79,6 +84,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Get the algorithm that should be used for hashing.
+	 * 获取应该用于散列的算法
      *
      * @return int
      */
@@ -89,6 +95,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Check the given plain value against a hash.
+	 * 根据散列检查给定的普通值
      *
      * @param  string  $value
      * @param  string  $hashedValue
@@ -108,6 +115,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Check if the given hash has been hashed using the given options.
+	 * 检查给定的散列是否已经使用给定的选项进行了散列
      *
      * @param  string  $hashedValue
      * @param  array  $options
@@ -124,6 +132,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Set the default password memory factor.
+	 * 设置默认密码内存系数
      *
      * @param  int  $memory
      * @return $this
@@ -137,6 +146,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Set the default password timing factor.
+	 * 设置默认密码定时因子
      *
      * @param  int  $time
      * @return $this
@@ -150,6 +160,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Set the default password threads factor.
+	 * 设置默认密码线程因子
      *
      * @param  int  $threads
      * @return $this
@@ -163,6 +174,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Extract the memory cost value from the options array.
+	 * 从选项数组中提取内存成本值
      *
      * @param  array  $options
      * @return int
@@ -174,6 +186,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Extract the time cost value from the options array.
+	 * 从选项数组中提取时间成本值
      *
      * @param  array  $options
      * @return int
@@ -185,6 +198,7 @@ class ArgonHasher extends AbstractHasher implements HasherContract
 
     /**
      * Extract the thread's value from the options array.
+	 * 从选项数组中提取线程的值
      *
      * @param  array  $options
      * @return int

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，可配置扩展接口
+ */
 
 declare(strict_types=1);
 

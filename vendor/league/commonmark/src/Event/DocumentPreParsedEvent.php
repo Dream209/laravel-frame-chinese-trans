@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，事件，文档预解析事件
+ */
 
 declare(strict_types=1);
 
@@ -18,6 +21,7 @@ use League\CommonMark\Node\Block\Document;
 
 /**
  * Event dispatched when the document is about to be parsed
+ * 即将解析文档时分派的事件
  */
 final class DocumentPreParsedEvent extends AbstractEvent
 {

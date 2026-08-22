@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，建立者，回调建立者
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -20,28 +23,37 @@ use Ramsey\Uuid\Exception\UnableToBuildUuidException;
 use Ramsey\Uuid\UuidInterface;
 
 /**
- * FallbackBuilder builds a UUID by stepping through a list of UUID builders until a UUID can be constructed without exceptions
+ * FallbackBuilder builds a UUID by stepping through a list of UUID builders
+ * until a UUID can be constructed without exceptions
  *
- * @immutable
+ * @psalm-immutable
  */
 class FallbackBuilder implements UuidBuilderInterface
 {
     /**
-     * @param iterable<UuidBuilderInterface> $builders An array of UUID builders
+     * @var BuilderCollection
      */
-    public function __construct(private iterable $builders)
+    private $builders;
+
+    /**
+     * @param BuilderCollection $builders An array of UUID builders
+     */
+    public function __construct(BuilderCollection $builders)
     {
+        $this->builders = $builders;
     }
 
     /**
-     * Builds and returns a UuidInterface instance using the first builder that succeeds
+     * Builds and returns a UuidInterface instance using the first builder that
+     * succeeds
+	 * 构建并使用第一个构建器返回uuuidinterface实例成功。
      *
      * @param CodecInterface $codec The codec to use for building this instance
      * @param string $bytes The byte string from which to construct a UUID
      *
      * @return UuidInterface an instance of a UUID object
      *
-     * @pure
+     * @psalm-pure
      */
     public function build(CodecInterface $codec, string $bytes): UuidInterface
     {
@@ -60,7 +72,7 @@ class FallbackBuilder implements UuidBuilderInterface
         throw new BuilderNotFoundException(
             'Could not find a suitable builder for the provided codec and fields',
             0,
-            $lastBuilderException,
+            $lastBuilderException
         );
     }
 }

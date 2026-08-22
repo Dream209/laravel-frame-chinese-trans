@@ -1,24 +1,19 @@
 <?php
+/**
+ * Illuminate，基础，测试，问题，与容器交互
+ */
 
 namespace Illuminate\Foundation\Testing\Concerns;
 
 use Closure;
 use Illuminate\Foundation\Mix;
-use Illuminate\Foundation\Vite;
-use Illuminate\Support\HtmlString;
 use Mockery;
 
 trait InteractsWithContainer
 {
     /**
-     * The original Vite handler.
-     *
-     * @var \Illuminate\Foundation\Vite|null
-     */
-    protected $originalVite;
-
-    /**
      * The original Laravel Mix handler.
+	 * 原始的Mix处理程序
      *
      * @var \Illuminate\Foundation\Mix|null
      */
@@ -26,6 +21,7 @@ trait InteractsWithContainer
 
     /**
      * Register an instance of an object in the container.
+	 * 在容器中注册对象的实例
      *
      * @param  string  $abstract
      * @param  object  $instance
@@ -38,6 +34,7 @@ trait InteractsWithContainer
 
     /**
      * Register an instance of an object in the container.
+	 * 在容器中注册对象的实例。
      *
      * @param  string  $abstract
      * @param  object  $instance
@@ -52,6 +49,7 @@ trait InteractsWithContainer
 
     /**
      * Mock an instance of an object in the container.
+	 * 模拟容器中对象的实例
      *
      * @param  string  $abstract
      * @param  \Closure|null  $mock
@@ -64,6 +62,7 @@ trait InteractsWithContainer
 
     /**
      * Mock a partial instance of an object in the container.
+	 * 模拟容器中对象的部分实例
      *
      * @param  string  $abstract
      * @param  \Closure|null  $mock
@@ -76,6 +75,7 @@ trait InteractsWithContainer
 
     /**
      * Spy an instance of an object in the container.
+	 * 监视容器中对象的实例
      *
      * @param  string  $abstract
      * @param  \Closure|null  $mock
@@ -88,6 +88,7 @@ trait InteractsWithContainer
 
     /**
      * Instruct the container to forget a previously mocked / spied instance of an object.
+	 * 指示容器忘记先前模拟/监视的对象实例
      *
      * @param  string  $abstract
      * @return $this
@@ -100,88 +101,8 @@ trait InteractsWithContainer
     }
 
     /**
-     * Register an empty handler for Vite in the container.
-     *
-     * @return $this
-     */
-    protected function withoutVite()
-    {
-        if ($this->originalVite == null) {
-            $this->originalVite = app(Vite::class);
-        }
-
-        $this->swap(Vite::class, new class
-        {
-            public function __invoke()
-            {
-                return '';
-            }
-
-            public function __call($name, $arguments)
-            {
-                return '';
-            }
-
-            public function __toString()
-            {
-                return '';
-            }
-
-            public function useIntegrityKey()
-            {
-                return $this;
-            }
-
-            public function useBuildDirectory()
-            {
-                return $this;
-            }
-
-            public function useHotFile()
-            {
-                return $this;
-            }
-
-            public function withEntryPoints()
-            {
-                return $this;
-            }
-
-            public function useScriptTagAttributes()
-            {
-                return $this;
-            }
-
-            public function useStyleTagAttributes()
-            {
-                return $this;
-            }
-
-            public function preloadedAssets()
-            {
-                return [];
-            }
-        });
-
-        return $this;
-    }
-
-    /**
-     * Restore Vite in the container.
-     *
-     * @return $this
-     */
-    protected function withVite()
-    {
-        if ($this->originalVite) {
-            $this->app->instance(Vite::class, $this->originalVite);
-        }
-
-        return $this;
-    }
-
-    /**
      * Register an empty handler for Laravel Mix in the container.
+	 * 在容器中为Laravel Mix注册一个空处理程序
      *
      * @return $this
      */
@@ -192,14 +113,15 @@ trait InteractsWithContainer
         }
 
         $this->swap(Mix::class, function () {
-            return new HtmlString('');
+            return '';
         });
 
         return $this;
     }
 
     /**
-     * Restore Laravel Mix in the container.
+     * Register an empty handler for Laravel Mix in the container.
+	 * 在容器中为Mix注册一个空处理程序
      *
      * @return $this
      */

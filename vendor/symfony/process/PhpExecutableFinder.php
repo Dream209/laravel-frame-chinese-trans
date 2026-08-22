@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Process，Php 可执行文件查找器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,13 +16,14 @@ namespace Symfony\Component\Process;
 
 /**
  * An executable finder specifically designed for the PHP executable.
+ * 一个专门为PHP可执行文件设计的可执行查找器。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
 class PhpExecutableFinder
 {
-    private ExecutableFinder $executableFinder;
+    private $executableFinder;
 
     public function __construct()
     {
@@ -28,8 +32,11 @@ class PhpExecutableFinder
 
     /**
      * Finds The PHP executable.
+	 * 查找PHP可执行文件
+     *
+     * @return string|false
      */
-    public function find(bool $includeArgs = true): string|false
+    public function find(bool $includeArgs = true)
     {
         if ($php = getenv('PHP_BINARY')) {
             if (!is_executable($php) && !$php = $this->executableFinder->find($php)) {
@@ -79,8 +86,11 @@ class PhpExecutableFinder
 
     /**
      * Finds the PHP executable arguments.
+	 * 查找PHP可执行参数
+     *
+     * @return array
      */
-    public function findArguments(): array
+    public function findArguments()
     {
         $arguments = [];
         if ('phpdbg' === \PHP_SAPI) {

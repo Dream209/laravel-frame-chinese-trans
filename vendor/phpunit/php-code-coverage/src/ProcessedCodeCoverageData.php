@@ -1,4 +1,9 @@
 <?php declare(strict_types=1);
+
+/**
+ * SebastianBergmann，CodeCoverage，处理代码覆盖率数据
+ */
+
 /*
  * This file is part of phpunit/php-code-coverage.
  *
@@ -20,12 +25,14 @@ use SebastianBergmann\CodeCoverage\Driver\Driver;
 
 /**
  * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ * 该类不包括在phpunit/php-code-coverage的向后兼容性承诺中
  */
 final class ProcessedCodeCoverageData
 {
     /**
      * Line coverage data.
      * An array of filenames, each having an array of linenumbers, each executable line having an array of testcase ids.
+	 * 行覆盖数据。
      *
      * @var array
      */
@@ -217,6 +224,7 @@ final class ProcessedCodeCoverageData
 
     /**
      * For a function we have never seen before, copy all data over and simply init the 'hit' array.
+	 * 对于我们以前从未见过的函数，复制所有数据并简单地初始化‘hit’数组。
      */
     private function initPreviouslyUnseenFunction(string $file, string $functionName, array $functionData): void
     {
@@ -235,6 +243,7 @@ final class ProcessedCodeCoverageData
      * For a function we have seen before, only copy over and init the 'hit' array for any unseen branches and paths.
      * Techniques such as mocking and where the contents of a file are different vary during tests (e.g. compiling
      * containers) mean that the functions inside a file cannot be relied upon to be static.
+	 * 对于我们之前见过的函数，只复制并初始化hit数组中未见过的分支和路径。
      */
     private function initPreviouslySeenFunction(string $file, string $functionName, array $functionData): void
     {

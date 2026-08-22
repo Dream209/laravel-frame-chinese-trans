@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，Utils，浮点数
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -10,11 +13,11 @@ declare(strict_types=1);
 namespace Nette\Utils;
 
 use Nette;
-use function abs, is_finite, is_nan, max, round;
 
 
 /**
  * Floating-point numbers comparison.
+ * 浮点数比较。
  */
 class Floats
 {

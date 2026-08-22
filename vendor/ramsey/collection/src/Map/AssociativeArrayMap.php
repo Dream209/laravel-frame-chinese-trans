@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Collection，映射，关联数组映射
+ */
 
 /**
  * This file is part of the ramsey/collection library
@@ -17,7 +20,8 @@ namespace Ramsey\Collection\Map;
 /**
  * `AssociativeArrayMap` represents a standard associative array object.
  *
- * @extends AbstractMap<string, mixed>
+ * @template T
+ * @extends AbstractMap<T>
  */
 class AssociativeArrayMap extends AbstractMap
 {

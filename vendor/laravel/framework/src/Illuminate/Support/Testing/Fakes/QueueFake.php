@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，支持，测试，假装，假队列
+ */
 
 namespace Illuminate\Support\Testing\Fakes;
 
@@ -6,7 +9,6 @@ use BadMethodCallException;
 use Closure;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Queue\QueueManager;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 
@@ -15,65 +17,16 @@ class QueueFake extends QueueManager implements Queue
     use ReflectsClosures;
 
     /**
-     * The original queue manager.
-     *
-     * @var \Illuminate\Contracts\Queue\Queue
-     */
-    protected $queue;
-
-    /**
-     * The job types that should be intercepted instead of pushed to the queue.
-     *
-     * @var \Illuminate\Support\Collection
-     */
-    protected $jobsToFake;
-
-    /**
-     * The job types that should be pushed to the queue and not intercepted.
-     *
-     * @var \Illuminate\Support\Collection
-     */
-    protected $jobsToBeQueued;
-
-    /**
      * All of the jobs that have been pushed.
+	 * 所以已被推送的任务
      *
      * @var array
      */
     protected $jobs = [];
 
     /**
-     * Create a new fake queue instance.
-     *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
-     * @param  array  $jobsToFake
-     * @param  \Illuminate\Queue\QueueManager|null  $queue
-     * @return void
-     */
-    public function __construct($app, $jobsToFake = [], $queue = null)
-    {
-        parent::__construct($app);
-
-        $this->jobsToFake = Collection::wrap($jobsToFake);
-        $this->jobsToBeQueued = Collection::make();
-        $this->queue = $queue;
-    }
-
-    /**
-     * Specify the jobs that should be queued instead of faked.
-     *
-     * @param  array|string  $jobsToBeQueued
-     * @return $this
-     */
-    public function except($jobsToBeQueued)
-    {
-        $this->jobsToBeQueued = Collection::wrap($jobsToBeQueued)->merge($this->jobsToBeQueued);
-
-        return $this;
-    }
-
-    /**
      * Assert if a job was pushed based on a truth-test callback.
+	 * 断言作业是否基于真值测试回调被推送
      *
      * @param  string|\Closure  $job
      * @param  callable|int|null  $callback
@@ -97,6 +50,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert if a job was pushed a number of times.
+	 * 判断一个作业是否被推送了多次
      *
      * @param  string  $job
      * @param  int  $times
@@ -114,6 +68,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert if a job was pushed based on a truth-test callback.
+	 * 断言作业是否基于真值测试回调被推送
      *
      * @param  string  $queue
      * @param  string|\Closure  $job
@@ -137,6 +92,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert if a job was pushed with chained jobs based on a truth-test callback.
+	 * 判断一个作业是否被基于真值测试回调的链式作业推送
      *
      * @param  string  $job
      * @param  array  $expectedChain
@@ -162,6 +118,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert if a job was pushed with an empty chain based on a truth-test callback.
+	 * 判断是否使用基于真值测试回调的空链推送作业
      *
      * @param  string  $job
      * @param  callable|null  $callback
@@ -179,6 +136,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert if a job was pushed with chained jobs based on a truth-test callback.
+	 * 判断一个作业是否被基于真值测试回调的链式作业推送
      *
      * @param  string  $job
      * @param  array  $expectedChain
@@ -187,16 +145,21 @@ class QueueFake extends QueueManager implements Queue
      */
     protected function assertPushedWithChainOfObjects($job, $expectedChain, $callback)
     {
-        $chain = collect($expectedChain)->map(fn ($job) => serialize($job))->all();
+        $chain = collect($expectedChain)->map(function ($job) {
+            return serialize($job);
+        })->all();
 
         PHPUnit::assertTrue(
-            $this->pushed($job, $callback)->filter(fn ($job) => $job->chained == $chain)->isNotEmpty(),
+            $this->pushed($job, $callback)->filter(function ($job) use ($chain) {
+                return $job->chained == $chain;
+            })->isNotEmpty(),
             'The expected chain was not pushed.'
         );
     }
 
     /**
      * Assert if a job was pushed with chained jobs based on a truth-test callback.
+	 * 判断一个作业是否被基于真值测试回调的链式作业推送
      *
      * @param  string  $job
      * @param  array  $expectedChain
@@ -220,17 +183,21 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Determine if the given chain is entirely composed of objects.
+	 * 确定给定链是否完全由对象组成
      *
      * @param  array  $chain
      * @return bool
      */
     protected function isChainOfObjects($chain)
     {
-        return ! collect($chain)->contains(fn ($job) => ! is_object($job));
+        return ! collect($chain)->contains(function ($job) {
+            return ! is_object($job);
+        });
     }
 
     /**
      * Determine if a job was pushed based on a truth-test callback.
+	 * 根据true-test回调确定作业是否被推送
      *
      * @param  string|\Closure  $job
      * @param  callable|null  $callback
@@ -250,6 +217,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Assert that no jobs were pushed.
+	 * 断言没有工作被推送
      *
      * @return void
      */
@@ -260,6 +228,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Get all of the jobs matching a truth-test callback.
+	 * 获取所有符合真实测试回调的工作
      *
      * @param  string  $job
      * @param  callable|null  $callback
@@ -271,15 +240,18 @@ class QueueFake extends QueueManager implements Queue
             return collect();
         }
 
-        $callback = $callback ?: fn () => true;
+        $callback = $callback ?: function () {
+            return true;
+        };
 
-        return collect($this->jobs[$job])->filter(
-            fn ($data) => $callback($data['job'], $data['queue'], $data['data'])
-        )->pluck('job');
+        return collect($this->jobs[$job])->filter(function ($data) use ($callback) {
+            return $callback($data['job'], $data['queue']);
+        })->pluck('job');
     }
 
     /**
      * Determine if there are any stored jobs for a given class.
+	 * 确定给定类是否有任何存储的作业
      *
      * @param  string  $job
      * @return bool
@@ -291,6 +263,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Resolve a queue connection instance.
+	 * 解析队列连接实例
      *
      * @param  mixed  $value
      * @return \Illuminate\Contracts\Queue\Queue
@@ -302,19 +275,21 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Get the size of the queue.
+	 * 获取队列的大小
      *
      * @param  string|null  $queue
      * @return int
      */
     public function size($queue = null)
     {
-        return collect($this->jobs)->flatten(1)->filter(
-            fn ($job) => $job['queue'] === $queue
-        )->count();
+        return collect($this->jobs)->flatten(1)->filter(function ($job) use ($queue) {
+            return $job['queue'] === $queue;
+        })->count();
     }
 
     /**
      * Push a new job onto the queue.
+	 * 将新作业推送到队列中
      *
      * @param  string|object  $job
      * @param  mixed  $data
@@ -323,59 +298,15 @@ class QueueFake extends QueueManager implements Queue
      */
     public function push($job, $data = '', $queue = null)
     {
-        if ($this->shouldFakeJob($job)) {
-            $this->jobs[is_object($job) ? get_class($job) : $job][] = [
-                'job' => $job,
-                'queue' => $queue,
-                'data' => $data,
-            ];
-        } else {
-            is_object($job) && isset($job->connection)
-                ? $this->queue->connection($job->connection)->push($job, $data, $queue)
-                : $this->queue->push($job, $data, $queue);
-        }
-    }
-
-    /**
-     * Determine if a job should be faked or actually dispatched.
-     *
-     * @param  object  $job
-     * @return bool
-     */
-    public function shouldFakeJob($job)
-    {
-        if ($this->shouldDispatchJob($job)) {
-            return false;
-        }
-
-        if ($this->jobsToFake->isEmpty()) {
-            return true;
-        }
-
-        return $this->jobsToFake->contains(
-            fn ($jobToFake) => $job instanceof ((string) $jobToFake)
-        );
-    }
-
-    /**
-     * Determine if a job should be pushed to the queue instead of faked.
-     *
-     * @param  object  $job
-     * @return bool
-     */
-    protected function shouldDispatchJob($job)
-    {
-        if ($this->jobsToBeQueued->isEmpty()) {
-            return false;
-        }
-
-        return $this->jobsToBeQueued->contains(
-            fn ($jobToQueue) => $job instanceof ((string) $jobToQueue)
-        );
+        $this->jobs[is_object($job) ? get_class($job) : $job][] = [
+            'job' => $job,
+            'queue' => $queue,
+        ];
     }
 
     /**
      * Push a raw payload onto the queue.
+	 * 将原始有效负载推入队列
      *
      * @param  string  $payload
      * @param  string|null  $queue
@@ -388,7 +319,8 @@ class QueueFake extends QueueManager implements Queue
     }
 
     /**
-     * Push a new job onto the queue after (n) seconds.
+     * Push a new job onto the queue after a delay.
+	 * 在延迟后将新作业推入队列
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  string|object  $job
@@ -403,6 +335,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Push a new job onto the queue.
+	 * 将新作业推送到队列中
      *
      * @param  string  $queue
      * @param  string|object  $job
@@ -415,7 +348,8 @@ class QueueFake extends QueueManager implements Queue
     }
 
     /**
-     * Push a new job onto a specific queue after (n) seconds.
+     * Push a new job onto the queue after a delay.
+	 * 在延迟后将新作业推入队列
      *
      * @param  string  $queue
      * @param  \DateTimeInterface|\DateInterval|int  $delay
@@ -430,6 +364,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Pop the next job off of the queue.
+	 * 将下一个作业从队列中弹出
      *
      * @param  string|null  $queue
      * @return \Illuminate\Contracts\Queue\Job|null
@@ -441,6 +376,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Push an array of jobs onto the queue.
+	 * 将一组作业推入队列
      *
      * @param  array  $jobs
      * @param  mixed  $data
@@ -456,6 +392,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Get the jobs that have been pushed.
+	 * 争取那些被推迟的工作
      *
      * @return array
      */
@@ -466,6 +403,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Get the connection name for the queue.
+	 * 获取队列的连接名称
      *
      * @return string
      */
@@ -476,6 +414,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Set the connection name for the queue.
+	 * 设置队列的连接名称
      *
      * @param  string  $name
      * @return $this
@@ -487,6 +426,7 @@ class QueueFake extends QueueManager implements Queue
 
     /**
      * Override the QueueManager to prevent circular dependency.
+	 * 覆盖QueueManager以防止循环依赖
      *
      * @param  string  $method
      * @param  array  $parameters

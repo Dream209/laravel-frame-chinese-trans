@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，问题，管理组件
+ */
 
 namespace Illuminate\View\Concerns;
 
@@ -12,6 +15,7 @@ trait ManagesComponents
 {
     /**
      * The components being rendered.
+	 * 正在呈现的组件
      *
      * @var array
      */
@@ -19,6 +23,7 @@ trait ManagesComponents
 
     /**
      * The original data passed to the component.
+	 * 传递给组件的原始数据
      *
      * @var array
      */
@@ -26,6 +31,7 @@ trait ManagesComponents
 
     /**
      * The component data for the component that is currently being rendered.
+	 * 当前正在呈现的组件的组件数据
      *
      * @var array
      */
@@ -33,6 +39,7 @@ trait ManagesComponents
 
     /**
      * The slot contents for the component.
+	 * 组件的槽位内容
      *
      * @var array
      */
@@ -40,6 +47,7 @@ trait ManagesComponents
 
     /**
      * The names of the slots being rendered.
+	 * 正在呈现的插槽的名称
      *
      * @var array
      */
@@ -47,6 +55,7 @@ trait ManagesComponents
 
     /**
      * Start a component rendering process.
+	 * 启动一个组件呈现过程
      *
      * @param  \Illuminate\Contracts\View\View|\Illuminate\Contracts\Support\Htmlable|\Closure|string  $view
      * @param  array  $data
@@ -65,6 +74,7 @@ trait ManagesComponents
 
     /**
      * Get the first view that actually exists from the given list, and start a component.
+	 * 从给定列表中获取实际存在的第一个视图，并启动一个组件
      *
      * @param  array  $names
      * @param  array  $data
@@ -81,6 +91,7 @@ trait ManagesComponents
 
     /**
      * Render the current component.
+	 * 呈现当前组件
      *
      * @return string
      */
@@ -110,6 +121,7 @@ trait ManagesComponents
 
     /**
      * Get the data for the given component.
+	 * 获取给定组件的数据
      *
      * @return array
      */
@@ -131,6 +143,7 @@ trait ManagesComponents
 
     /**
      * Get an item from the component data that exists above the current component.
+	 * 从存在于当前组件上方的组件数据中获取项
      *
      * @param  string  $key
      * @param  mixed  $default
@@ -161,6 +174,7 @@ trait ManagesComponents
 
     /**
      * Start the slot rendering process.
+	 * 启动槽呈现过程
      *
      * @param  string  $name
      * @param  string|null  $content
@@ -180,6 +194,7 @@ trait ManagesComponents
 
     /**
      * Save the slot content for rendering.
+	 * 保存槽内容以供呈现
      *
      * @return void
      */
@@ -200,6 +215,7 @@ trait ManagesComponents
 
     /**
      * Get the index for the current component.
+	 * 获取当前组件的索引
      *
      * @return int
      */
@@ -210,6 +226,7 @@ trait ManagesComponents
 
     /**
      * Flush all of the component state.
+	 * 刷新所有组件状态
      *
      * @return void
      */

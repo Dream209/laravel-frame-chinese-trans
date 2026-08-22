@@ -1,4 +1,7 @@
 <?php
+/**
+ * Cron，小时字段
+ */
 
 declare(strict_types=1);
 
@@ -9,6 +12,7 @@ use DateTimeZone;
 
 /**
  * Hours field.  Allows: * , / -.
+ * 小时字段
  */
 class HoursField extends AbstractField
 {
@@ -49,6 +53,7 @@ class HoursField extends AbstractField
         }
 
         // Are we on the edge of a transition
+		// 我们在过渡的边缘吗
         $lastTransition = $this->getPastTransition($date);
         if (($lastTransition !== null) && ($lastTransition["ts"] > ((int) $date->format('U') - 3600))) {
             $dtLastOffset = clone $date;

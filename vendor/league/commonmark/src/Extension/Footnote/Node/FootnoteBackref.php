@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，脚注，节点，脚注
+ */
 
 /*
  * This file is part of the league/commonmark package.
@@ -20,6 +23,7 @@ use League\CommonMark\Reference\ReferenceableInterface;
 
 /**
  * Link from the footnote on the bottom of the document back to the reference
+ * 从文件底部的脚注链接回引用
  */
 final class FootnoteBackref extends AbstractInline implements ReferenceableInterface
 {

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，助手，问题助手
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -29,6 +32,7 @@ use function Symfony\Component\String\s;
 
 /**
  * The QuestionHelper class provides helpers to interact with the user.
+ * 问题助手类提供了与用户交互的助手。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -39,17 +43,18 @@ class QuestionHelper extends Helper
      */
     private $inputStream;
 
-    private static bool $stty = true;
-    private static bool $stdinIsInteractive;
+    private static $stty = true;
+    private static $stdinIsInteractive;
 
     /**
      * Asks a question to the user.
+	 * 向用户提出一个问题
      *
      * @return mixed The user answer
      *
      * @throws RuntimeException If there is no data to read in the input stream
      */
-    public function ask(InputInterface $input, OutputInterface $output, Question $question): mixed
+    public function ask(InputInterface $input, OutputInterface $output, Question $question)
     {
         if ($output instanceof ConsoleOutputInterface) {
             $output = $output->getErrorOutput();
@@ -68,7 +73,9 @@ class QuestionHelper extends Helper
                 return $this->doAsk($output, $question);
             }
 
-            $interviewer = fn () => $this->doAsk($output, $question);
+            $interviewer = function () use ($output, $question) {
+                return $this->doAsk($output, $question);
+            };
 
             return $this->validateAttempts($interviewer, $output, $question);
         } catch (MissingInputException $exception) {
@@ -82,15 +89,17 @@ class QuestionHelper extends Helper
         }
     }
 
-    public function getName(): string
+    /**
+     * {@inheritdoc}
+     */
+    public function getName()
     {
         return 'question';
     }
 
     /**
      * Prevents usage of stty.
-     *
-     * @return void
+	 * 防止使用stty
      */
     public static function disableStty()
     {
@@ -99,10 +108,13 @@ class QuestionHelper extends Helper
 
     /**
      * Asks the question to the user.
+	 * 向用户提出问题
+     *
+     * @return mixed
      *
      * @throws RuntimeException In case the fallback is deactivated and the response cannot be hidden
      */
-    private function doAsk(OutputInterface $output, Question $question): mixed
+    private function doAsk(OutputInterface $output, Question $question)
     {
         $this->writePrompt($output, $question);
 
@@ -148,7 +160,6 @@ class QuestionHelper extends Helper
         }
 
         if ($output instanceof ConsoleSectionOutput) {
-            $output->addContent(''); // add EOL to the question
             $output->addContent($ret);
         }
 
@@ -161,7 +172,10 @@ class QuestionHelper extends Helper
         return $ret;
     }
 
-    private function getDefaultAnswer(Question $question): mixed
+    /**
+     * @return mixed
+     */
+    private function getDefaultAnswer(Question $question)
     {
         $default = $question->getDefault();
 
@@ -170,7 +184,7 @@ class QuestionHelper extends Helper
         }
 
         if ($validator = $question->getValidator()) {
-            return \call_user_func($validator, $default);
+            return \call_user_func($question->getValidator(), $default);
         } elseif ($question instanceof ChoiceQuestion) {
             $choices = $question->getChoices();
 
@@ -190,8 +204,7 @@ class QuestionHelper extends Helper
 
     /**
      * Outputs the question prompt.
-     *
-     * @return void
+	 * 输出问题提示
      */
     protected function writePrompt(OutputInterface $output, Question $question)
     {
@@ -211,7 +224,7 @@ class QuestionHelper extends Helper
     /**
      * @return string[]
      */
-    protected function formatChoiceQuestionChoices(ChoiceQuestion $question, string $tag): array
+    protected function formatChoiceQuestionChoices(ChoiceQuestion $question, string $tag)
     {
         $messages = [];
 
@@ -220,7 +233,7 @@ class QuestionHelper extends Helper
         foreach ($choices as $key => $value) {
             $padding = str_repeat(' ', $maxWidth - self::width($key));
 
-            $messages[] = \sprintf("  [<$tag>%s$padding</$tag>] %s", $key, $value);
+            $messages[] = sprintf("  [<$tag>%s$padding</$tag>] %s", $key, $value);
         }
 
         return $messages;
@@ -228,8 +241,7 @@ class QuestionHelper extends Helper
 
     /**
      * Outputs an error message.
-     *
-     * @return void
+	 * 输出错误消息
      */
     protected function writeError(OutputInterface $output, \Exception $error)
     {
@@ -244,6 +256,7 @@ class QuestionHelper extends Helper
 
     /**
      * Autocompletes a question.
+	 * 自动完成一个问题
      *
      * @param resource $inputStream
      */
@@ -329,7 +342,9 @@ class QuestionHelper extends Helper
 
                         $matches = array_filter(
                             $autocomplete($ret),
-                            fn ($match) => '' === $ret || str_starts_with($match, $ret)
+                            function ($match) use ($ret) {
+                                return '' === $ret || str_starts_with($match, $ret);
+                            }
                         );
                         $numMatches = \count($matches);
                         $ofs = -1;
@@ -405,6 +420,7 @@ class QuestionHelper extends Helper
 
     /**
      * Gets a hidden response from user.
+	 * 从用户那里得到一个隐藏的响应
      *
      * @param resource $inputStream The handler resource
      * @param bool     $trimmable   Is the answer trimmable
@@ -417,7 +433,7 @@ class QuestionHelper extends Helper
             $exe = __DIR__.'/../Resources/bin/hiddeninput.exe';
 
             // handle code running from a phar
-            if (str_starts_with(__FILE__, 'phar:')) {
+            if ('phar:' === substr(__FILE__, 0, 5)) {
                 $tmpExe = sys_get_temp_dir().'/hiddeninput.exe';
                 copy($exe, $tmpExe);
                 $exe = $tmpExe;
@@ -443,11 +459,6 @@ class QuestionHelper extends Helper
 
         $value = fgets($inputStream, 4096);
 
-        if (4095 === \strlen($value)) {
-            $errOutput = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
-            $errOutput->warning('The value was possibly truncated by your shell or terminal emulator');
-        }
-
         if (self::$stty && Terminal::hasSttyAvailable()) {
             shell_exec('stty '.$sttyMode);
         }
@@ -465,12 +476,15 @@ class QuestionHelper extends Helper
 
     /**
      * Validates an attempt.
+	 * 验证尝试。
      *
      * @param callable $interviewer A callable that will ask for a question and return the result
      *
+     * @return mixed The validated response
+     *
      * @throws \Exception In case the max number of attempts has been reached and no valid response has been given
      */
-    private function validateAttempts(callable $interviewer, OutputInterface $output, Question $question): mixed
+    private function validateAttempts(callable $interviewer, OutputInterface $output, Question $question)
     {
         $error = null;
         $attempts = $question->getMaxAttempts();
@@ -497,7 +511,7 @@ class QuestionHelper extends Helper
             return false;
         }
 
-        if (isset(self::$stdinIsInteractive)) {
+        if (null !== self::$stdinIsInteractive) {
             return self::$stdinIsInteractive;
         }
 
@@ -506,11 +520,14 @@ class QuestionHelper extends Helper
 
     /**
      * Reads one or more lines of input and returns what is read.
+	 * 读取一个或多个输入行,并返回所读取的内容。
      *
      * @param resource $inputStream The handler resource
      * @param Question $question    The question being asked
+     *
+     * @return string|false The input received, false in case input could not be read
      */
-    private function readInput($inputStream, Question $question): string|false
+    private function readInput($inputStream, Question $question)
     {
         if (!$question->isMultiline()) {
             $cp = $this->setIOCodepage();
@@ -536,6 +553,12 @@ class QuestionHelper extends Helper
         return $this->resetIOCodepage($cp, $ret);
     }
 
+    /**
+     * Sets console I/O to the host code page.
+	 * 将控制台I / O设置为主机代码页
+     *
+     * @return int Previous code page in IBM/EBCDIC format
+     */
     private function setIOCodepage(): int
     {
         if (\function_exists('sapi_windows_cp_set')) {
@@ -550,8 +573,13 @@ class QuestionHelper extends Helper
 
     /**
      * Sets console I/O to the specified code page and converts the user input.
+	 * 将控制台I/O设置为指定的代码页并转换用户输入
+     *
+     * @param string|false $input
+     *
+     * @return string|false
      */
-    private function resetIOCodepage(int $cp, string|false $input): string|false
+    private function resetIOCodepage(int $cp, $input)
     {
         if (0 !== $cp) {
             sapi_windows_cp_set($cp);

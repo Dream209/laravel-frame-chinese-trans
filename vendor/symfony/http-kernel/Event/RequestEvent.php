@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，事件，请求事件
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Allows to create a response for a request.
+ * 允许为请求创建响应。
  *
  * Call setResponse() to set the response that will be returned for the
  * current request. The propagation of this event is stopped as soon as a
@@ -24,20 +28,22 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RequestEvent extends KernelEvent
 {
-    private ?Response $response = null;
+    private $response;
 
     /**
      * Returns the response object.
+	 * 返回响应对象
+     *
+     * @return Response|null
      */
-    public function getResponse(): ?Response
+    public function getResponse()
     {
         return $this->response;
     }
 
     /**
      * Sets a response and stops event propagation.
-     *
-     * @return void
+	 * 设置响应并停止事件传播
      */
     public function setResponse(Response $response)
     {
@@ -48,8 +54,11 @@ class RequestEvent extends KernelEvent
 
     /**
      * Returns whether a response was set.
+	 * 返回是否设置了响应
+     *
+     * @return bool
      */
-    public function hasResponse(): bool
+    public function hasResponse()
     {
         return null !== $this->response;
     }

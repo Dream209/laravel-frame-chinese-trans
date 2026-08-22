@@ -7,7 +7,6 @@ namespace Illuminate\Container;
 
 use Countable;
 use IteratorAggregate;
-use Traversable;
 
 class RewindableGenerator implements Countable, IteratorAggregate
 {
@@ -21,7 +20,7 @@ class RewindableGenerator implements Countable, IteratorAggregate
 
     /**
      * The number of tagged services.
-	 * 已标记服务的数量
+	 * 标记服务的数量
      *
      * @var callable|int
      */
@@ -45,9 +44,10 @@ class RewindableGenerator implements Countable, IteratorAggregate
      * Get an iterator from the generator.
 	 * 从生成器获取迭代器
      *
-     * @return \Traversable
+     * @return mixed
      */
-    public function getIterator(): Traversable
+    #[\ReturnTypeWillChange]
+    public function getIterator()
     {
         return ($this->generator)();
     }
@@ -58,7 +58,8 @@ class RewindableGenerator implements Countable, IteratorAggregate
      *
      * @return int
      */
-    public function count(): int
+    #[\ReturnTypeWillChange]
+    public function count()
     {
         if (is_callable($count = $this->count)) {
             $this->count = $count();

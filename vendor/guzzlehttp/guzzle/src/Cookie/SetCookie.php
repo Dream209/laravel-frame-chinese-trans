@@ -1,4 +1,7 @@
 <?php
+/**
+ * GuzzleHttp，Cookie，设置 Cookie
+ */
 
 namespace GuzzleHttp\Cookie;
 
@@ -29,14 +32,17 @@ class SetCookie
 
     /**
      * Create a new SetCookie object from a string.
+	 * 从字符串中创建一个新的SetCookie对象
      *
      * @param string $cookie Set-Cookie header string
      */
     public static function fromString(string $cookie): self
     {
         // Create the default return array
+		// 创建默认的返回数组
         $data = self::$defaults;
         // Explode the cookie string using a series of semicolons
+		// 使用一系列分号对cookie字符串进行semicolons
         $pieces = \array_filter(\array_map('trim', \explode(';', $cookie)));
         // The name of the cookie (first kvp) must exist and include an equal sign.
         if (!isset($pieces[0]) || \strpos($pieces[0], '=') === false) {
@@ -44,6 +50,7 @@ class SetCookie
         }
 
         // Add the cookie pieces into the parsed data array
+		// 将cookie片段添加到解析后的数据数组中
         foreach ($pieces as $part) {
             $cookieParts = \explode('=', $part, 2);
             $key = \trim($cookieParts[0]);
@@ -52,6 +59,7 @@ class SetCookie
                 : true;
 
             // Only check for non-cookies when cookies have been found
+			// 只有在发现cookie时才检查非cookie
             if (!isset($data['Name'])) {
                 $data['Name'] = $key;
                 $data['Value'] = $value;
@@ -61,10 +69,6 @@ class SetCookie
                         if ($search === 'Max-Age') {
                             if (is_numeric($value)) {
                                 $data[$search] = (int) $value;
-                            }
-                        } elseif ($search === 'Secure' || $search === 'Discard' || $search === 'HttpOnly') {
-                            if ($value) {
-                                $data[$search] = true;
                             }
                         } else {
                             $data[$search] = $value;
@@ -128,6 +132,7 @@ class SetCookie
         }
 
         // Extract the Expires value and turn it into a UNIX timestamp if needed
+		// 提取Expires值，并根据需要将其转换为UNIX时间戳。
         if (!$this->getExpires() && $this->getMaxAge()) {
             // Calculate the Expires date
             $this->setExpires(\time() + $this->getMaxAge());
@@ -159,6 +164,7 @@ class SetCookie
 
     /**
      * Get the cookie name.
+	 * 得到cookie名称
      *
      * @return string
      */
@@ -169,6 +175,7 @@ class SetCookie
 
     /**
      * Set the cookie name.
+	 * 设置cookie名称
      *
      * @param string $name Cookie name
      */
@@ -183,6 +190,7 @@ class SetCookie
 
     /**
      * Get the cookie value.
+	 * 得到cookie值
      *
      * @return string|null
      */
@@ -193,6 +201,7 @@ class SetCookie
 
     /**
      * Set the cookie value.
+	 * 设置cookie值
      *
      * @param string $value Cookie value
      */
@@ -207,6 +216,7 @@ class SetCookie
 
     /**
      * Get the domain.
+	 * 获取域
      *
      * @return string|null
      */
@@ -217,6 +227,7 @@ class SetCookie
 
     /**
      * Set the domain of the cookie.
+	 * 设置cookie的域
      *
      * @param string|null $domain
      */
@@ -231,6 +242,7 @@ class SetCookie
 
     /**
      * Get the path.
+	 * 得到路径
      *
      * @return string
      */
@@ -241,6 +253,7 @@ class SetCookie
 
     /**
      * Set the path of the cookie.
+	 * 设置cookie的路径
      *
      * @param string $path Path of the cookie
      */
@@ -255,6 +268,7 @@ class SetCookie
 
     /**
      * Maximum lifetime of the cookie in seconds.
+	 * 在几秒钟内最大限度地完成cookie
      *
      * @return int|null
      */
@@ -337,6 +351,7 @@ class SetCookie
 
     /**
      * Set whether or not this is a session cookie.
+	 * 设置是否这是一个会话cookie
      *
      * @param bool $discard Set to true or false if this is a session cookie
      */
@@ -351,6 +366,7 @@ class SetCookie
 
     /**
      * Get whether or not this is an HTTP only cookie.
+	 * 了解这是否是HTTP唯一的cookie
      *
      * @return bool
      */
@@ -361,6 +377,7 @@ class SetCookie
 
     /**
      * Set whether or not this is an HTTP only cookie.
+	 * 设置是否这是一个HTTP只cookie
      *
      * @param bool $httpOnly Set to true or false if this is HTTP only
      */
@@ -375,6 +392,7 @@ class SetCookie
 
     /**
      * Check if the cookie matches a path value.
+	 * 检查cookie是否匹配路径值
      *
      * A request-path path-matches a given cookie-path if at least one of
      * the following conditions holds:
@@ -413,6 +431,7 @@ class SetCookie
 
     /**
      * Check if the cookie matches a domain value.
+	 * 检查cookie是否匹配域值
      *
      * @param string $domain Domain to check against
      */
@@ -445,6 +464,7 @@ class SetCookie
 
     /**
      * Check if the cookie is expired.
+	 * 检查cookie是否过期
      */
     public function isExpired(): bool
     {
@@ -453,6 +473,7 @@ class SetCookie
 
     /**
      * Check if the cookie is valid according to RFC 6265.
+	 * 检查cookie是否有效根据RFC 6265
      *
      * @return bool|string Returns true if valid or an error message if invalid
      */

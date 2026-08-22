@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，Assert，混合
+ */
 
 namespace Webmozart\Assert;
 
@@ -10,6 +13,7 @@ use Throwable;
 /**
  * This trait provides nurllOr*, all* and allNullOr* variants of assertion base methods.
  * Do not use this trait directly: it will change, and is not designed for reuse.
+ * 这个特性提供nurllOr *,所有*和allNullOr *断言基本方法的变体。
  */
 trait Mixin
 {

@@ -11,12 +11,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Log Channel	默认日志通道
+    | Default Log Channel 	默认日志通道
     |--------------------------------------------------------------------------
     |
     | This option defines the default log channel that gets used when writing
     | messages to the logs. The name specified in this option should match
     | one of the channels defined in the "channels" configuration array.
+	| 该选项定义写入消息到日志时使用的默认日志通道。
+	| 此选项中指定的名称应与“channels”配置数组中定义的某个频道相匹配。
     |
     */
 
@@ -24,28 +26,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Deprecations Log Channel	日志通道
+    | Deprecations Log Channel 	日志通道
     |--------------------------------------------------------------------------
     |
     | This option controls the log channel that should be used to log warnings
     | regarding deprecated PHP and library features. This allows you to get
     | your application ready for upcoming major versions of dependencies.
+	| 此选项控制应用于记录有关弃用的PHP和库功能的警告的日志通道。
+	| 这使您能够为即将发布的依赖项主要版本做好应用的准备。
     |
     */
 
-    'deprecations' => [
-        'channel' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
-        'trace' => false,
-    ],
+    'deprecations' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
 
     /*
     |--------------------------------------------------------------------------
-    | Log Channels	日志通道
+    | Log Channels 	日志通道
     |--------------------------------------------------------------------------
     |
     | Here you may configure the log channels for your application. Out of
     | the box, Laravel uses the Monolog PHP logging library. This gives
     | you a variety of powerful log handlers / formatters to utilize.
+	| 在这里，您可以为您的应用程序配置日志通道。
+	| Laravel 默认使用 Monolog PHP 日志库，这为你提供了多种强大的日志处理器和格式化器供你使用。
     |
     | Available Drivers: "single", "daily", "slack", "syslog",
     |                    "errorlog", "monolog",
@@ -84,11 +87,10 @@ return [
         'papertrail' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
-            'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
+            'handler' => SyslogUdpHandler::class,
             'handler_with' => [
                 'host' => env('PAPERTRAIL_URL'),
                 'port' => env('PAPERTRAIL_PORT'),
-                'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
         ],
 

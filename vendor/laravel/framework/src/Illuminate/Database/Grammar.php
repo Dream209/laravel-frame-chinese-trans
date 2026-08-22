@@ -1,13 +1,12 @@
 <?php
 /**
- * Illuminate，数据库，语法抽象类
+ * Illuminate，数据库，语法
  */
 
 namespace Illuminate\Database;
 
 use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Traits\Macroable;
-use RuntimeException;
 
 abstract class Grammar
 {
@@ -66,16 +65,10 @@ abstract class Grammar
         // If the value being wrapped has a column alias we will need to separate out
         // the pieces so we can wrap each of the segments of the expression on its
         // own, and then join these both back together using the "as" connector.
-		// 如果被包装的值有一个列别名，我们将需要分离出来。
+		// 如果被包裹的值包含列别名，我们需要将各部分分离出来，
+		// 以便对表达式的每个部分单独进行包裹，然后使用“as”连接符将它们重新连接起来。
         if (stripos($value, ' as ') !== false) {
             return $this->wrapAliasedValue($value, $prefixAlias);
-        }
-
-        // If the given value is a JSON selector we will wrap it differently than a
-        // traditional value. We will need to split this path and wrap each part
-        // wrapped, etc. Otherwise, we will simply wrap the value as a string.
-        if ($this->isJsonSelector($value)) {
-            return $this->wrapJsonSelector($value);
         }
 
         return $this->wrapSegments(explode('.', $value));
@@ -96,6 +89,8 @@ abstract class Grammar
         // If we are wrapping a table we need to prefix the alias with the table prefix
         // as well in order to generate proper syntax. If this is a column of course
         // no prefix is necessary. The condition will be true when from wrapTable.
+		// 如果我们正在包裹一个表，就需要在别名前加上表前缀，以生成正确的语法。
+		// 如果这是列，则无需前缀。当从 wrapTable 时，条件将为真。
         if ($prefixAlias) {
             $segments[1] = $this->tablePrefix.$segments[1];
         }
@@ -133,32 +128,6 @@ abstract class Grammar
         }
 
         return $value;
-    }
-
-    /**
-     * Wrap the given JSON selector.
-	 * 包装给定的JSON选择器
-     *
-     * @param  string  $value
-     * @return string
-     *
-     * @throws \RuntimeException
-     */
-    protected function wrapJsonSelector($value)
-    {
-        throw new RuntimeException('This database engine does not support JSON operations.');
-    }
-
-    /**
-     * Determine if the given string is a JSON selector.
-	 * 确定给定字符串是否是JSON选择器
-     *
-     * @param  string  $value
-     * @return bool
-     */
-    protected function isJsonSelector($value)
-    {
-        return str_contains($value, '->');
     }
 
     /**

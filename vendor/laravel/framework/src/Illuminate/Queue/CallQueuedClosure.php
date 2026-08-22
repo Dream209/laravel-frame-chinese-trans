@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，呼叫队列闭包
+ */
 
 namespace Illuminate\Queue;
 
@@ -8,7 +11,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Laravel\SerializableClosure\SerializableClosure;
 use ReflectionFunction;
 
 class CallQueuedClosure implements ShouldQueue
@@ -17,6 +19,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * The serializable Closure instance.
+	 * 可序列化的闭包实例
      *
      * @var \Laravel\SerializableClosure\SerializableClosure
      */
@@ -24,6 +27,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * The callbacks that should be executed on failure.
+	 * 失败时应该执行的回调
      *
      * @var array
      */
@@ -31,6 +35,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Indicate if the job should be deleted when models are missing.
+	 * 指示当模型丢失时是否应该删除作业
      *
      * @var bool
      */
@@ -38,6 +43,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Create a new job instance.
+	 * 创建一个新的作业实例
      *
      * @param  \Laravel\SerializableClosure\SerializableClosure  $closure
      * @return void
@@ -49,17 +55,19 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Create a new job instance.
+	 * 创建一个新的作业实例
      *
      * @param  \Closure  $job
      * @return self
      */
     public static function create(Closure $job)
     {
-        return new self(new SerializableClosure($job));
+        return new self(SerializableClosureFactory::make($job));
     }
 
     /**
      * Execute the job.
+	 * 执行作业
      *
      * @param  \Illuminate\Contracts\Container\Container  $container
      * @return void
@@ -71,6 +79,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Add a callback to be executed if the job fails.
+	 * 添加一个回调，在作业失败时执行。
      *
      * @param  callable  $callback
      * @return $this
@@ -78,7 +87,7 @@ class CallQueuedClosure implements ShouldQueue
     public function onFailure($callback)
     {
         $this->failureCallbacks[] = $callback instanceof Closure
-                        ? new SerializableClosure($callback)
+                        ? SerializableClosureFactory::make($callback)
                         : $callback;
 
         return $this;
@@ -86,6 +95,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Handle a job failure.
+	 * 处理工作失败
      *
      * @param  \Throwable  $e
      * @return void
@@ -99,6 +109,7 @@ class CallQueuedClosure implements ShouldQueue
 
     /**
      * Get the display name for the queued job.
+	 * 得到排队作业的显示名称
      *
      * @return string
      */

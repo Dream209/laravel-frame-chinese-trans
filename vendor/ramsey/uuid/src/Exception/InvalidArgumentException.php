@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，异常，无效参数异常
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -18,6 +21,7 @@ use InvalidArgumentException as PhpInvalidArgumentException;
 
 /**
  * Thrown to indicate that the argument received is not valid
+ * 抛出,表明所接收的参数无效
  */
 class InvalidArgumentException extends PhpInvalidArgumentException implements UuidExceptionInterface
 {

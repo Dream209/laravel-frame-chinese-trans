@@ -1,4 +1,7 @@
 <?php
+/**
+ * Cron，字段工厂
+ */
 
 declare(strict_types=1);
 
@@ -8,6 +11,7 @@ use InvalidArgumentException;
 
 /**
  * CRON field factory implementing a flyweight factory.
+ * CRON现场工厂实施flyweight工厂
  *
  * @see http://en.wikipedia.org/wiki/Cron
  */
@@ -20,6 +24,7 @@ class FieldFactory implements FieldFactoryInterface
 
     /**
      * Get an instance of a field object for a cron expression position.
+	 * 为cron表达式位置获取字段对象的实例
      *
      * @param int $position CRON expression position value to retrieve
      *

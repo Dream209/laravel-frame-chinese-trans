@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，依赖注入，服务恢复
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -11,12 +14,11 @@
 
 namespace Symfony\Component\HttpKernel\DependencyInjection;
 
-use ProxyManager\Proxy\LazyLoadingInterface;
-use Symfony\Component\VarExporter\LazyObjectInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Resets provided services.
+ * 重置提供的服务。
  *
  * @author Alexander M. Turek <me@derrabus.de>
  * @author Nicolas Grekas <p@tchwork.com>
@@ -25,8 +27,8 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 class ServicesResetter implements ResetInterface
 {
-    private \Traversable $resettableServices;
-    private array $resetMethods;
+    private $resettableServices;
+    private $resetMethods;
 
     /**
      * @param \Traversable<string, object>   $resettableServices
@@ -38,17 +40,9 @@ class ServicesResetter implements ResetInterface
         $this->resetMethods = $resetMethods;
     }
 
-    public function reset(): void
+    public function reset()
     {
         foreach ($this->resettableServices as $id => $service) {
-            if ($service instanceof LazyObjectInterface && !$service->isLazyObjectInitialized(true)) {
-                continue;
-            }
-
-            if ($service instanceof LazyLoadingInterface && !$service->isProxyInitialized()) {
-                continue;
-            }
-
             foreach ((array) $this->resetMethods[$id] as $resetMethod) {
                 if ('?' === $resetMethod[0] && !method_exists($service, $resetMethod = substr($resetMethod, 1))) {
                     continue;

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，环境，环境生成器接口
+ */
 
 declare(strict_types=1);
 
@@ -24,11 +27,13 @@ use League\Config\ConfigurationProviderInterface;
 
 /**
  * Interface for building the Environment with any extensions, parsers, listeners, etc. that it may need
+ * 用于使用环境可能需要的任何扩展、解析器、侦听器等构建环境的接口。
  */
 interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 {
     /**
      * Registers the given extension with the Environment
+	 * 将给定的扩展注册为环境
      *
      * @throws AlreadyInitializedException if the Environment has already been initialized
      */
@@ -36,6 +41,7 @@ interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 
     /**
      * Registers the given block start parser with the Environment
+	 * 向环境注册给定的块开始解析器
      *
      * @param BlockStartParserInterface $parser   Block parser instance
      * @param int                       $priority Priority (a higher number will be executed earlier)
@@ -48,6 +54,7 @@ interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 
     /**
      * Registers the given inline parser with the Environment
+	 * 向环境注册给定的内联解析器
      *
      * @param InlineParserInterface $parser   Inline parser instance
      * @param int                   $priority Priority (a higher number will be executed earlier)
@@ -60,6 +67,7 @@ interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 
     /**
      * Registers the given delimiter processor with the Environment
+	 * 向Environment注册给定的分隔符处理器
      *
      * @param DelimiterProcessorInterface $processor Delimiter processors instance
      *
@@ -69,6 +77,7 @@ interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 
     /**
      * Registers the given node renderer with the Environment
+	 * 在环境中注册给定的节点渲染器
      *
      * @param string                $nodeClass The fully-qualified node element class name the renderer below should handle
      * @param NodeRendererInterface $renderer  The renderer responsible for rendering the type of element given above
@@ -84,6 +93,7 @@ interface EnvironmentBuilderInterface extends ConfigurationProviderInterface
 
     /**
      * Registers the given event listener
+	 * 注册给定的事件侦听器
      *
      * @param class-string $eventClass Fully-qualified class name of the event this listener should respond to
      * @param callable     $listener   Listener to be executed

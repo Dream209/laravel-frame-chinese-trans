@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，通知，通知
+ * Illuminate，通知，通知核心类
  */
 
 namespace Illuminate\Notifications;
@@ -21,6 +21,7 @@ class Notification
 
     /**
      * The locale to be used when sending the notification.
+	 * 发送通知时要使用的区域设置
      *
      * @var string|null
      */
@@ -28,6 +29,7 @@ class Notification
 
     /**
      * Get the channels the event should broadcast on.
+	 * 得到该事件应该播放的频道
      *
      * @return array
      */

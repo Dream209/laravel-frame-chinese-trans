@@ -1,6 +1,7 @@
 <?php
-
-declare(strict_types=1);
+/**
+ * Carbon，Doctrine，Carbon 类型
+ */
 
 namespace Carbon\Doctrine;
 

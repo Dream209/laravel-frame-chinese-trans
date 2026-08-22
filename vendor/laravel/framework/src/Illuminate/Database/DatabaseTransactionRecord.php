@@ -66,13 +66,13 @@ class DatabaseTransactionRecord
     public function executeCallbacks()
     {
         foreach ($this->callbacks as $callback) {
-            $callback();
+            call_user_func($callback);
         }
     }
 
     /**
      * Get all of the callbacks.
-	 * 得到所有回调
+	 * 获得所有回调
      *
      * @return array
      */

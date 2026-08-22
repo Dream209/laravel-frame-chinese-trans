@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 测试, 断言抽象类
+ * Illuminate，测试，声称
  */
 
 namespace Illuminate\Testing;
@@ -59,6 +59,7 @@ abstract class Assert extends PHPUnit
 
     /**
      * Asserts that a directory does not exist.
+	 * 断言目录不存在
      *
      * @param  string  $directory
      * @param  string  $message
@@ -71,6 +72,7 @@ abstract class Assert extends PHPUnit
 
     /**
      * Asserts that a string matches a given regular expression.
+	 * 断言字符串是否与给定正则表达式匹配
      *
      * @param  string  $pattern
      * @param  string  $string

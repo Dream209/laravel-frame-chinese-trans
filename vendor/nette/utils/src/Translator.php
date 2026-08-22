@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，定位，翻译器
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -12,13 +15,16 @@ namespace Nette\Localization;
 
 /**
  * Translator adapter.
+ * 翻译适配器。
  */
 interface Translator
 {
 	/**
 	 * Translates the given string.
+	 * @param  mixed  $message
+	 * @param  mixed  ...$parameters
 	 */
-	function translate(string|\Stringable $message, mixed ...$parameters): string|\Stringable;
+	function translate($message, ...$parameters): string;
 }
 
 

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，环境，环境
+ */
 
 declare(strict_types=1);
 
@@ -239,6 +242,7 @@ final class Environment implements EnvironmentInterface, EnvironmentBuilderInter
 
     /**
      * Add a single extension
+	 * 添加单个扩展
      *
      * @return $this
      */
@@ -259,6 +263,7 @@ final class Environment implements EnvironmentInterface, EnvironmentBuilderInter
     private function initializeExtensions(): void
     {
         // Initialize the slug normalizer
+		// 初始化段塞段塞归一化器
         $this->getSlugNormalizer();
 
         // Ask all extensions to register their components
@@ -272,6 +277,7 @@ final class Environment implements EnvironmentInterface, EnvironmentBuilderInter
         $this->extensionsInitialized = true;
 
         // Create the special delimiter parser if any processors were registered
+		// 如果注册了任何处理器，则创建特殊分隔符解析器
         if ($this->delimiterProcessors->count() > 0) {
             $this->inlineParsers->add(new DelimiterParser($this->delimiterProcessors), PHP_INT_MIN);
         }

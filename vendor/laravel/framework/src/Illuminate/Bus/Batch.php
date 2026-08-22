@@ -51,7 +51,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The total number of jobs that belong to the batch.
-	 * 属于批处理的作业总数
+	 * 属于批处理的任务总数
      *
      * @var int
      */
@@ -59,7 +59,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The total number of jobs that are still pending.
-	 * 仍在等待中的作业总数
+	 * 仍待处理的任务总数
      *
      * @var int
      */
@@ -67,7 +67,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The total number of jobs that have failed.
-	 * 失败的作业总数
+	 * 失败的任务总数
      *
      * @var int
      */
@@ -91,7 +91,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The date indicating when the batch was created.
-	 * 指示创建批处理的日期
+	 * 指明创建批处理的日期
      *
      * @var \Carbon\CarbonImmutable
      */
@@ -99,7 +99,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The date indicating when the batch was cancelled.
-	 * 指示批处理被取消的日期
+	 * 指明批次被取消的日期
      *
      * @var \Carbon\CarbonImmutable|null
      */
@@ -107,7 +107,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * The date indicating when the batch was finished.
-	 * 指示批处理完成的日期
+	 * 指明批处理完成的日期
      *
      * @var \Carbon\CarbonImmutable|null
      */
@@ -115,7 +115,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Create a new batch instance.
-	 * 创建新的批处理实例
+	 * 创建新的批次实例
      *
      * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @param  \Illuminate\Bus\BatchRepository  $repository
@@ -171,9 +171,9 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Add additional jobs to the batch.
-	 * 向批处理添加其他作业
+	 * 向批处理添加其他任务
      *
-     * @param  \Illuminate\Support\Enumerable|object|array  $jobs
+     * @param  \Illuminate\Support\Enumerable|array  $jobs
      * @return self
      */
     public function add($jobs)
@@ -254,6 +254,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Record that a job within the batch finished successfully, executing any callbacks if necessary.
+	 * 记录批处理中的作业成功完成，并在必要时执行任何回调。
      *
      * @param  string  $jobId
      * @return void
@@ -285,7 +286,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Decrement the pending jobs for the batch.
-	 * 减少批处理的待处理作业
+	 * 减少批处理的待处理任务
      *
      * @param  string  $jobId
      * @return \Illuminate\Bus\UpdatedBatchJobCounts
@@ -319,6 +320,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Determine if the batch allows jobs to fail without cancelling the batch.
+	 * 确定批处理是否允许任务失败而不取消批处理
      *
      * @return bool
      */
@@ -329,7 +331,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Determine if the batch has job failures.
-	 * 确定批处理是否有作业失败
+	 * 确定批处理是否有任务失败
      *
      * @return bool
      */
@@ -340,6 +342,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Record that a job within the batch failed to finish successfully, executing any callbacks if necessary.
+	 * 记录批处理中的作业未能成功完成，并在必要时执行任何回调。
      *
      * @param  string  $jobId
      * @param  \Throwable  $e
@@ -372,7 +375,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Increment the failed jobs for the batch.
-	 * 增加批处理的失败作业
+	 * 增加批处理的失败任务
      *
      * @param  string  $jobId
      * @return \Illuminate\Bus\UpdatedBatchJobCounts
@@ -470,7 +473,7 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Convert the batch to an array.
-	 * 将批处理转换为数组
+	 * 转换批处理为数组
      *
      * @return array
      */
@@ -497,7 +500,8 @@ class Batch implements Arrayable, JsonSerializable
      *
      * @return array
      */
-    public function jsonSerialize(): array
+    #[\ReturnTypeWillChange]
+    public function jsonSerialize()
     {
         return $this->toArray();
     }

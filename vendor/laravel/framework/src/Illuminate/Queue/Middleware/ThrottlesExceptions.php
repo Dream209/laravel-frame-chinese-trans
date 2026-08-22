@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，中间件，节流阀例外
+ */
 
 namespace Illuminate\Queue\Middleware;
 
@@ -10,6 +13,7 @@ class ThrottlesExceptions
 {
     /**
      * The developer specified key that the rate limiter should use.
+	 * 开发人员指定的速率限制器应该使用的键
      *
      * @var string
      */
@@ -17,6 +21,7 @@ class ThrottlesExceptions
 
     /**
      * Indicates whether the throttle key should use the job's UUID.
+	 * 指示油门键是否应该使用作业的UUID
      *
      * @var bool
      */
@@ -24,6 +29,7 @@ class ThrottlesExceptions
 
     /**
      * The maximum number of attempts allowed before rate limiting applies.
+	 * 速率限制生效前允许的最大尝试次数
      *
      * @var int
      */
@@ -31,6 +37,7 @@ class ThrottlesExceptions
 
     /**
      * The number of minutes until the maximum attempts are reset.
+	 * 重置最大尝试数之前的分钟数
      *
      * @var int
      */
@@ -38,6 +45,7 @@ class ThrottlesExceptions
 
     /**
      * The number of minutes to wait before retrying the job after an exception.
+	 * 在发生异常后重新尝试作业之前等待的分钟数
      *
      * @var int
      */
@@ -45,6 +53,7 @@ class ThrottlesExceptions
 
     /**
      * The callback that determines if rate limiting should apply.
+	 * 确定是否应用速率限制的回调
      *
      * @var callable
      */
@@ -52,6 +61,7 @@ class ThrottlesExceptions
 
     /**
      * The prefix of the rate limiter key.
+	 * 速率限制键的前缀
      *
      * @var string
      */
@@ -59,6 +69,7 @@ class ThrottlesExceptions
 
     /**
      * The rate limiter instance.
+	 * 速率限制器实例
      *
      * @var \Illuminate\Cache\RateLimiter
      */
@@ -66,9 +77,11 @@ class ThrottlesExceptions
 
     /**
      * Create a new middleware instance.
+	 * 创建新的中间件实例
      *
      * @param  int  $maxAttempts
      * @param  int  $decayMinutes
+     * @param  string  $key
      * @return void
      */
     public function __construct($maxAttempts = 10, $decayMinutes = 10)
@@ -79,6 +92,7 @@ class ThrottlesExceptions
 
     /**
      * Process the job.
+	 * 处理作业
      *
      * @param  mixed  $job
      * @param  callable  $next
@@ -109,6 +123,7 @@ class ThrottlesExceptions
 
     /**
      * Specify a callback that should determine if rate limiting behavior should apply.
+	 * 指定一个回调函数，以确定是否应用速率限制行为。
      *
      * @param  callable  $callback
      * @return $this
@@ -122,6 +137,7 @@ class ThrottlesExceptions
 
     /**
      * Set the prefix of the rate limiter key.
+	 * 设置速率限制键的前缀
      *
      * @param  string  $prefix
      * @return $this
@@ -135,6 +151,7 @@ class ThrottlesExceptions
 
     /**
      * Specify the number of minutes a job should be delayed when it is released (before it has reached its max exceptions).
+	 * 指定作业在释放时（在达到最大异常之前）应该延迟的分钟数
      *
      * @param  int  $backoff
      * @return $this
@@ -148,6 +165,7 @@ class ThrottlesExceptions
 
     /**
      * Get the cache key associated for the rate limiter.
+	 * 得到与速率限制器相关联的缓存键
      *
      * @param  mixed  $job
      * @return string
@@ -165,6 +183,7 @@ class ThrottlesExceptions
 
     /**
      * Set the value that the rate limiter should be keyed by.
+	 * 设置速率限制器的键值
      *
      * @param  string  $key
      * @return $this
@@ -178,6 +197,7 @@ class ThrottlesExceptions
 
     /**
      * Indicate that the throttle key should use the job's UUID.
+	 * 指示油门键应该使用作业的UUID
      *
      * @return $this
      */
@@ -190,6 +210,7 @@ class ThrottlesExceptions
 
     /**
      * Get the number of seconds that should elapse before the job is retried.
+	 * 得到在重试作业之前应该经过的秒数
      *
      * @param  string  $key
      * @return int

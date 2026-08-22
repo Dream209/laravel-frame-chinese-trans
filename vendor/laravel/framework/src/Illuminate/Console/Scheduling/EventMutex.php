@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，控制台，线程调度，互斥和事件类
+ * Illuminate，控制台，调度，事件互斥锁
  */
 
 namespace Illuminate\Console\Scheduling;

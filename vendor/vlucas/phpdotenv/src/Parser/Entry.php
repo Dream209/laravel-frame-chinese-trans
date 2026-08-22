@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，分析程序，入口
+ */
 
 declare(strict_types=1);
 
@@ -10,6 +13,7 @@ final class Entry
 {
     /**
      * The entry name.
+	 * 入口名称
      *
      * @var string
      */
@@ -17,6 +21,7 @@ final class Entry
 
     /**
      * The entry value.
+	 * 入口值
      *
      * @var \Dotenv\Parser\Value|null
      */
@@ -24,6 +29,7 @@ final class Entry
 
     /**
      * Create a new entry instance.
+	 * 创建新的入口实例
      *
      * @param string                    $name
      * @param \Dotenv\Parser\Value|null $value
@@ -38,6 +44,7 @@ final class Entry
 
     /**
      * Get the entry name.
+	 * 得到入口名称
      *
      * @return string
      */
@@ -48,6 +55,7 @@ final class Entry
 
     /**
      * Get the entry value.
+	 * 得到入口名称
      *
      * @return \PhpOption\Option<\Dotenv\Parser\Value>
      */

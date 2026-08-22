@@ -9,10 +9,10 @@ interface PasswordBrokerFactory
 {
     /**
      * Get a password broker instance by name.
-	 * 得到密码代理实例通过名称
+	 * 按名称获取密码代理实例
      *
      * @param  string|null  $name
-     * @return \Illuminate\Contracts\Auth\PasswordBroker
+     * @return mixed
      */
     public function broker($name = null);
 }

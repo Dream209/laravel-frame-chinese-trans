@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，速率限制器，请求速率限制器接口
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,6 +19,7 @@ use Symfony\Component\RateLimiter\RateLimit;
 
 /**
  * A special type of limiter that deals with requests.
+ * 处理请求的一种特殊类型的限制器
  *
  * This allows to limit on different types of information
  * from the requests.

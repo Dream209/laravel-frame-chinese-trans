@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，个人访问令牌
+ */
 
 namespace Laravel\Sanctum;
 
@@ -9,13 +12,13 @@ class PersonalAccessToken extends Model implements HasAbilities
 {
     /**
      * The attributes that should be cast to native types.
+	 * 应该转换为本机类型的属性
      *
      * @var array
      */
     protected $casts = [
         'abilities' => 'json',
         'last_used_at' => 'datetime',
-        'expires_at' => 'datetime',
     ];
 
     /**
@@ -27,7 +30,6 @@ class PersonalAccessToken extends Model implements HasAbilities
         'name',
         'token',
         'abilities',
-        'expires_at',
     ];
 
     /**

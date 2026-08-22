@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dotenv，异常，无效路径异常
+ */
 
 declare(strict_types=1);
 

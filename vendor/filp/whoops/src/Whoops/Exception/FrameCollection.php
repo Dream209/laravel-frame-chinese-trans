@@ -1,5 +1,9 @@
 <?php
 /**
+ * Whoops，异常，框架集合
+ */
+
+/**
  * Whoops - php errors for cool kids
  * @author Filipe Dobreira <http://github.com/filp>
  */
@@ -17,6 +21,7 @@ use UnexpectedValueException;
 /**
  * Exposes a fluent interface for dealing with an ordered list
  * of stack-trace frames.
+ * 提供了一个流畅的接口，用于处理有序的堆栈跟踪帧列表。
  */
 class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, Countable
 {
@@ -34,6 +39,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
 
     /**
      * Filters frames using a callable, returns the same FrameCollection
+	 * 使用可调用对象筛选帧，返回相同的FrameCollection。
      *
      * @param  callable        $callable
      * @return FrameCollection
@@ -46,6 +52,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
 
     /**
      * Map the collection of frames
+	 * 映射帧的集合
      *
      * @param  callable        $callable
      * @return FrameCollection
@@ -72,6 +79,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
     /**
      * Returns an array with all frames, does not affect
      * the internal array.
+	 * 返回包含所有帧的数组，不会影响内部数组。
      *
      * @todo   If this gets any more complex than this,
      *         have getIterator use this method.
@@ -145,6 +153,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
 
     /**
      * Count the frames that belongs to the application.
+	 * 计算属于应用程序的帧
      *
      * @return int
      */
@@ -195,6 +204,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
 
     /**
      * Gets the innermost part of stack trace that is not the same as that of outer exception
+	 * 获取与外部异常不同的堆栈跟踪的最内层部分
      *
      * @param  FrameCollection $parentFrames Outer exception frames to compare tail against
      * @return Frame[]

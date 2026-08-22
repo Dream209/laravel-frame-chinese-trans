@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，HTTP缓存，响应缓存策略
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * ResponseCacheStrategy knows how to compute the Response cache HTTP header
  * based on the different response cache headers.
+ * ResponseCacheStrategy知道如何计算响应缓存HTTP报头基于不同的响应缓存头。
  *
  * This implementation changes the main response TTL to the smallest TTL received
  * or force validation if one of the surrogates has validation cache strategy.
@@ -26,6 +30,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
 {
     /**
      * Cache-Control headers that are sent to the final response if they appear in ANY of the responses.
+	 * 如果它们出现在任何响应中,则发送到最终响应的Cache-Control头。
      */
     private const OVERRIDE_DIRECTIVES = ['private', 'no-cache', 'no-store', 'no-transform', 'must-revalidate', 'proxy-revalidate'];
 
@@ -34,11 +39,10 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
      */
     private const INHERIT_DIRECTIVES = ['public', 'immutable'];
 
-    private int $embeddedResponses = 0;
-    private bool $isNotCacheableResponseEmbedded = false;
-    private int $age = 0;
-    private \DateTimeInterface|false|null $lastModified = null;
-    private array $flagDirectives = [
+    private $embeddedResponses = 0;
+    private $isNotCacheableResponseEmbedded = false;
+    private $age = 0;
+    private $flagDirectives = [
         'no-cache' => null,
         'no-store' => null,
         'no-transform' => null,
@@ -48,14 +52,14 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
         'private' => null,
         'immutable' => null,
     ];
-    private array $ageDirectives = [
+    private $ageDirectives = [
         'max-age' => null,
         's-maxage' => null,
         'expires' => false,
     ];
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function add(Response $response)
     {
@@ -106,15 +110,10 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
         if (null !== $expires) {
             $this->ageDirectives['expires'] = true;
         }
-
-        if (false !== $this->lastModified) {
-            $lastModified = $response->getLastModified();
-            $this->lastModified = $lastModified ? max($this->lastModified, $lastModified) : false;
-        }
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function update(Response $response)
     {
@@ -123,16 +122,17 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
             return;
         }
 
-        // Remove Etag since it cannot be merged from embedded responses.
+        // Remove validation related headers of the final response,
+        // because some of the response content comes from at least
+        // one embedded response (which likely has a different caching strategy).
         $response->setEtag(null);
+        $response->setLastModified(null);
 
         $this->add($response);
 
         $response->headers->set('Age', $this->age);
 
         if ($this->isNotCacheableResponseEmbedded) {
-            $response->setLastModified(null);
-
             if ($this->flagDirectives['no-store']) {
                 $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
             } else {
@@ -141,8 +141,6 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
 
             return;
         }
-
-        $response->setLastModified($this->lastModified ?: null);
 
         $flags = array_filter($this->flagDirectives);
 
@@ -184,14 +182,17 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
         // RFC2616: A response received with a status code of 200, 203, 300, 301 or 410
         // MAY be stored by a cache […] unless a cache-control directive prohibits caching.
         if ($response->headers->hasCacheControlDirective('no-cache')
-            || $response->headers->hasCacheControlDirective('no-store')
+            || $response->headers->getCacheControlDirective('no-store')
         ) {
             return true;
         }
 
-        // Etag headers cannot be merged, they render the response uncacheable
+        // Last-Modified and Etag headers cannot be merged, they render the response uncacheable
         // by default (except if the response also has max-age etc.).
-        if (null === $response->getEtag() && \in_array($response->getStatusCode(), [200, 203, 300, 301, 410])) {
+        if (\in_array($response->getStatusCode(), [200, 203, 300, 301, 410])
+            && null === $response->getLastModified()
+            && null === $response->getEtag()
+        ) {
             return false;
         }
 
@@ -214,6 +215,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
 
     /**
      * Store lowest max-age/s-maxage/expires for the final response.
+	 * 存储最低质量/ s-maxage /到期的最终响应。
      *
      * The response might have been stored in cache a while ago. To keep things comparable,
      * we have to subtract the age so that the value is normalized for an age of 0.
@@ -228,7 +230,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
         }
 
         if (false !== $this->ageDirectives[$directive]) {
-            $value = min($value ?? \PHP_INT_MAX, $expires ?? \PHP_INT_MAX);
+            $value = min($value ?? PHP_INT_MAX, $expires ?? PHP_INT_MAX);
             $value -= $age;
             $this->ageDirectives[$directive] = null !== $this->ageDirectives[$directive] ? min($this->ageDirectives[$directive], $value) : $value;
         }

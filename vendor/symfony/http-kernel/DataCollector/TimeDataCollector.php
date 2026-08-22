@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，数据采集器，时间数据采集器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -24,8 +27,8 @@ use Symfony\Component\Stopwatch\StopwatchEvent;
  */
 class TimeDataCollector extends DataCollector implements LateDataCollectorInterface
 {
-    private ?KernelInterface $kernel;
-    private ?Stopwatch $stopwatch;
+    private $kernel;
+    private $stopwatch;
 
     public function __construct(?KernelInterface $kernel = null, ?Stopwatch $stopwatch = null)
     {
@@ -34,7 +37,10 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
         $this->data = ['events' => [], 'stopwatch_installed' => false, 'start_time' => 0];
     }
 
-    public function collect(Request $request, Response $response, ?\Throwable $exception = null): void
+    /**
+     * {@inheritdoc}
+     */
+    public function collect(Request $request, Response $response, ?\Throwable $exception = null)
     {
         if (null !== $this->kernel) {
             $startTime = $this->kernel->getStartTime();
@@ -50,14 +56,22 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
         ];
     }
 
-    public function reset(): void
+    /**
+     * {@inheritdoc}
+     */
+    public function reset()
     {
         $this->data = ['events' => [], 'stopwatch_installed' => false, 'start_time' => 0];
 
-        $this->stopwatch?->reset();
+        if (null !== $this->stopwatch) {
+            $this->stopwatch->reset();
+        }
     }
 
-    public function lateCollect(): void
+    /**
+     * {@inheritdoc}
+     */
+    public function lateCollect()
     {
         if (null !== $this->stopwatch && isset($this->data['token'])) {
             $this->setEvents($this->stopwatch->getSectionEvents($this->data['token']));
@@ -68,7 +82,7 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
     /**
      * @param StopwatchEvent[] $events The request events
      */
-    public function setEvents(array $events): void
+    public function setEvents(array $events)
     {
         foreach ($events as $event) {
             $event->ensureStopped();
@@ -87,6 +101,7 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
 
     /**
      * Gets the request elapsed time.
+	 * 获取请求运行时间
      */
     public function getDuration(): float
     {
@@ -101,6 +116,7 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
 
     /**
      * Gets the initialization time.
+	 * 获取初始化时间。
      *
      * This is the time spent until the beginning of the request handling.
      */
@@ -123,6 +139,9 @@ class TimeDataCollector extends DataCollector implements LateDataCollectorInterf
         return $this->data['stopwatch_installed'];
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function getName(): string
     {
         return 'time';

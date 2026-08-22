@@ -33,17 +33,17 @@ trait CreatesMatchingTest
 	 * 如果需要，创建匹配的测试用例。
      *
      * @param  string  $path
-     * @return bool
+     * @return void
      */
     protected function handleTestCreation($path)
     {
         if (! $this->option('test') && ! $this->option('pest')) {
-            return false;
+            return;
         }
 
-        return $this->callSilent('make:test', [
+        $this->call('make:test', [
             'name' => Str::of($path)->after($this->laravel['path'])->beforeLast('.php')->append('Test')->replace('\\', '/'),
             '--pest' => $this->option('pest'),
-        ]) == 0;
+        ]);
     }
 }

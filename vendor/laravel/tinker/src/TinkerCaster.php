@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Tinker，Tinker Caster
+ */
 
 namespace Laravel\Tinker;
 
@@ -9,6 +12,7 @@ class TinkerCaster
 {
     /**
      * Application methods to include in the presenter.
+	 * 要包含在演示器中的应用程序方法
      *
      * @var array
      */

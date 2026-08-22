@@ -9,6 +9,7 @@ class MessageLogged
 {
     /**
      * The log "level".
+	 * 日志级别
      *
      * @var string
      */
@@ -16,6 +17,7 @@ class MessageLogged
 
     /**
      * The log message.
+	 * 日志消息
      *
      * @var string
      */
@@ -23,6 +25,7 @@ class MessageLogged
 
     /**
      * The log context.
+	 * 日志上下文
      *
      * @var array
      */
@@ -30,6 +33,7 @@ class MessageLogged
 
     /**
      * Create a new event instance.
+	 * 创建新的事件实例
      *
      * @param  string  $level
      * @param  string  $message

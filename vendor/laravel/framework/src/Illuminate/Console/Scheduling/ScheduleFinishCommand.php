@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，控制台，线程调度，调度完成命令
+ * Illuminate，控制台，调度，schedule:finish 调度完成命令
  */
 
 namespace Illuminate\Console\Scheduling;
@@ -8,9 +8,7 @@ namespace Illuminate\Console\Scheduling;
 use Illuminate\Console\Command;
 use Illuminate\Console\Events\ScheduledBackgroundTaskFinished;
 use Illuminate\Contracts\Events\Dispatcher;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'schedule:finish')]
 class ScheduleFinishCommand extends Command
 {
     /**
@@ -22,20 +20,8 @@ class ScheduleFinishCommand extends Command
     protected $signature = 'schedule:finish {id} {code=0}';
 
     /**
-     * The name of the console command.
-	 * 控制台命令名称
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'schedule:finish';
-
-    /**
      * The console command description.
-	 * 控制台命令说明
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -43,7 +29,7 @@ class ScheduleFinishCommand extends Command
 
     /**
      * Indicates whether the command should be shown in the Artisan command list.
-	 * 指示该命令是否应该显示在Artisan命令列表中
+	 * 指明该命令是否应该显示在Artisan命令列表中
      *
      * @var bool
      */
@@ -61,7 +47,7 @@ class ScheduleFinishCommand extends Command
         collect($schedule->events())->filter(function ($value) {
             return $value->mutexName() == $this->argument('id');
         })->each(function ($event) {
-            $event->finish($this->laravel, $this->argument('code'));
+            $event->callafterCallbacksWithExitCode($this->laravel, $this->argument('code'));
 
             $this->laravel->make(Dispatcher::class)->dispatch(new ScheduledBackgroundTaskFinished($event));
         });

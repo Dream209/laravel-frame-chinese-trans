@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Process，管道，抽象管道
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -20,27 +23,31 @@ use Symfony\Component\Process\Exception\InvalidArgumentException;
  */
 abstract class AbstractPipes implements PipesInterface
 {
-    public array $pipes = [];
+    public $pipes = [];
 
-    private string $inputBuffer = '';
-    /** @var resource|string|\Iterator */
+    private $inputBuffer = '';
     private $input;
-    private bool $blocked = true;
-    private ?string $lastError = null;
+    private $blocked = true;
+    private $lastError;
 
     /**
-     * @param resource|string|\Iterator $input
+     * @param resource|string|int|float|bool|\Iterator|null $input
      */
     public function __construct($input)
     {
         if (\is_resource($input) || $input instanceof \Iterator) {
             $this->input = $input;
+        } elseif (\is_string($input)) {
+            $this->inputBuffer = $input;
         } else {
             $this->inputBuffer = (string) $input;
         }
     }
 
-    public function close(): void
+    /**
+     * {@inheritdoc}
+     */
+    public function close()
     {
         foreach ($this->pipes as $pipe) {
             if (\is_resource($pipe)) {
@@ -52,6 +59,7 @@ abstract class AbstractPipes implements PipesInterface
 
     /**
      * Returns true if a system call has been interrupted.
+	 * 如果系统调用被中断，则返回true。
      */
     protected function hasSystemCallBeenInterrupted(): bool
     {
@@ -64,8 +72,9 @@ abstract class AbstractPipes implements PipesInterface
 
     /**
      * Unblocks streams.
+	 * 打破流
      */
-    protected function unblock(): void
+    protected function unblock()
     {
         if (!$this->blocked) {
             return;
@@ -83,6 +92,7 @@ abstract class AbstractPipes implements PipesInterface
 
     /**
      * Writes input to stdin.
+	 * 将输入写入标准输入
      *
      * @throws InvalidArgumentException When an input iterator yields a non supported value
      */
@@ -101,7 +111,7 @@ abstract class AbstractPipes implements PipesInterface
             } elseif (!isset($this->inputBuffer[0])) {
                 if (!\is_string($input)) {
                     if (!\is_scalar($input)) {
-                        throw new InvalidArgumentException(\sprintf('"%s" yielded a value of type "%s", but only scalars and stream resources are supported.', get_debug_type($this->input), get_debug_type($input)));
+                        throw new InvalidArgumentException(sprintf('"%s" yielded a value of type "%s", but only scalars and stream resources are supported.', get_debug_type($this->input), get_debug_type($input)));
                     }
                     $input = (string) $input;
                 }
@@ -169,7 +179,7 @@ abstract class AbstractPipes implements PipesInterface
     /**
      * @internal
      */
-    public function handleError(int $type, string $msg): void
+    public function handleError(int $type, string $msg)
     {
         $this->lastError = $msg;
     }

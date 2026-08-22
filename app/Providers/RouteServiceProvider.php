@@ -1,6 +1,6 @@
 <?php
 /**
- * App, 提供者, 路由服务提供者
+ * app，提供者，Route路由服务提供者
  */
 
 namespace App\Providers;
@@ -17,15 +17,27 @@ class RouteServiceProvider extends ServiceProvider
      * The path to the "home" route for your application.
 	 * 到应用程序"home"路由的路径
      *
-     * Typically, users are redirected here after authentication.
+     * This is used by Laravel authentication to redirect users after login.
+	 * 这是Laravel认证在登录后重定向用户时使用的。
      *
      * @var string
      */
     public const HOME = '/home';
 
     /**
-     * Define your route model bindings, pattern filters, and other route configuration.
-	 * 定义路由模型绑定、模式过滤器和其他路由配置。
+     * The controller namespace for the application.
+	 * 应用程序的控制器命名空间
+     *
+     * When present, controller route declarations will automatically be prefixed with this namespace.
+	 * 当存在时，控制器路由声明将自动使用此命名空间作为前缀。
+     *
+     * @var string|null
+     */
+    // protected $namespace = 'App\\Http\\Controllers';
+
+    /**
+     * Define your route model bindings, pattern filters, etc.
+	 * 定义你的路由模型绑定、模式过滤器等。
      *
      * @return void
      */
@@ -34,25 +46,27 @@ class RouteServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         $this->routes(function () {
-            Route::middleware('api')
-                ->prefix('api')
+            Route::prefix('api')
+                ->middleware('api')
+                ->namespace($this->namespace)
                 ->group(base_path('routes/api.php'));
 
             Route::middleware('web')
+                ->namespace($this->namespace)
                 ->group(base_path('routes/web.php'));
         });
     }
 
     /**
      * Configure the rate limiters for the application.
-	 * 为应用程序配置速率限制器
+	 * 配置应用程序速率限制器
      *
      * @return void
      */
     protected function configureRateLimiting()
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Cron，抽象字段
+ */
 
 declare(strict_types=1);
 
@@ -8,11 +11,13 @@ use DateTimeInterface;
 
 /**
  * Abstract CRON expression field.
+ * 抽象的CRON表达式字段。
  */
 abstract class AbstractField implements FieldInterface
 {
     /**
      * Full range of values that are allowed for this field type.
+	 * 适用于此字段类型的全部值
      *
      * @var array
      */
@@ -20,6 +25,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Literal values we need to convert to integers.
+	 * 我们需要转换到整数的文字值
      *
      * @var array
      */
@@ -27,6 +33,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Start value of the full range.
+	 * 开始值的全部范围
      *
      * @var int
      */
@@ -34,6 +41,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * End value of the full range.
+	 * 全部范围的结束值
      *
      * @var int
      */
@@ -49,6 +57,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Check to see if a field is satisfied by a value.
+	 * 检查一个字段是否满足值
      *
      * @internal
      * @param int $dateValue Date value to check
@@ -71,6 +80,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Check if a value is a range.
+	 * 检查值是否为范围
      *
      * @internal
      * @param string $value Value to test
@@ -84,6 +94,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Check if a value is an increments of ranges.
+	 * 检查值是否为区间的增量
      *
      * @internal
      * @param string $value Value to test
@@ -97,6 +108,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Test if a value is within a range.
+	 * 测试如果一个值在一个范围内
      *
      * @internal
      * @param int $dateValue Set date value
@@ -120,6 +132,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Test if a value is within an increments of ranges (offset[-to]/step size).
+	 * 测试如果值在不同区间的增量中(偏移量/步长)
      *
      * @internal
      * @param int $dateValue Set date value
@@ -181,6 +194,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Returns a range of values for the given cron expression.
+	 * 返回给定的cron表达式的值范围
      *
      * @param string $expression The expression to evaluate
      * @param int $max Maximum offset for range
@@ -235,6 +249,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Convert literal.
+	 * 转换文字
      *
      * @param string $value
      *
@@ -254,6 +269,7 @@ abstract class AbstractField implements FieldInterface
 
     /**
      * Checks to see if a value is valid for the field.
+	 * 检查一个值是否对字段有效
      *
      * @param string $value
      *
@@ -334,6 +350,7 @@ abstract class AbstractField implements FieldInterface
         $date = $date->setTime((int)$date->format('H'), ($invert ? 59 : 0));
 
         // setTime caused the offset to change, moving time in the wrong direction
+		// setTime导致偏移变化,移动时间在错误的方向上
         $actualTimestamp = $date->format('U');
         if ((! $invert) && ($actualTimestamp <= $originalTimestamp)) {
             $date = $this->timezoneSafeModify($date, "+1 hour");

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，载入程序，解析器
+ */
 
 declare(strict_types=1);
 
@@ -14,6 +17,7 @@ final class Resolver
 {
     /**
      * This class is a singleton.
+	 * 此类是单例
      *
      * @codeCoverageIgnore
      *
@@ -26,6 +30,7 @@ final class Resolver
 
     /**
      * Resolve the nested variables in the given value.
+	 * 解析给定值中的嵌套变量。
      *
      * Replaces ${varname} patterns in the allowed positions in the variable
      * value by an existing environment variable.
@@ -44,6 +49,7 @@ final class Resolver
 
     /**
      * Resolve a single nested variable.
+	 * 解决单个嵌套变量
      *
      * @param \Dotenv\Repository\RepositoryInterface $repository
      * @param string                                 $str
@@ -55,8 +61,8 @@ final class Resolver
         return Regex::replaceCallback(
             '/\A\${([a-zA-Z0-9_.]+)}/',
             static function (array $matches) use ($repository) {
-                /** @var string */
-                return Option::fromValue($repository->get($matches[1]))->getOrElse($matches[0]);
+                return Option::fromValue($repository->get($matches[1]))
+                    ->getOrElse($matches[0]);
             },
             $str,
             1

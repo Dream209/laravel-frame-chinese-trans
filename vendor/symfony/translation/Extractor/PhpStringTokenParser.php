@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Translation，提取器，Php 字符串令牌解析器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -10,8 +13,6 @@
  */
 
 namespace Symfony\Component\Translation\Extractor;
-
-trigger_deprecation('symfony/translation', '6.2', '"%s" is deprecated.', PhpStringTokenParser::class);
 
 /*
  * The following is derived from code at http://github.com/nikic/PHP-Parser
@@ -49,9 +50,6 @@ trigger_deprecation('symfony/translation', '6.2', '"%s" is deprecated.', PhpStri
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/**
- * @deprecated since Symfony 6.2
- */
 class PhpStringTokenParser
 {
     protected static $replacements = [
@@ -67,10 +65,13 @@ class PhpStringTokenParser
 
     /**
      * Parses a string token.
+	 * 解析字符串令牌
      *
      * @param string $str String token content
+     *
+     * @return string
      */
-    public static function parse(string $str): string
+    public static function parse(string $str)
     {
         $bLength = 0;
         if ('b' === $str[0]) {
@@ -90,11 +91,14 @@ class PhpStringTokenParser
 
     /**
      * Parses escape sequences in strings (all string types apart from single quoted).
+	 * 在字符串中解析逃避序列(除了单个引用之外的所有字符串类型)
      *
      * @param string      $str   String without quotes
      * @param string|null $quote Quote type
+     *
+     * @return string
      */
-    public static function parseEscapeSequences(string $str, ?string $quote = null): string
+    public static function parseEscapeSequences(string $str, ?string $quote = null)
     {
         if (null !== $quote) {
             $str = str_replace('\\'.$quote, $quote, $str);
@@ -122,11 +126,14 @@ class PhpStringTokenParser
 
     /**
      * Parses a constant doc string.
+	 * 解析常量文档字符串
      *
      * @param string $startToken Doc string start token content (<<<SMTHG)
      * @param string $str        String token content
+     *
+     * @return string
      */
-    public static function parseDocString(string $startToken, string $str): string
+    public static function parseDocString(string $startToken, string $str)
     {
         // strip last newline (thanks tokenizer for sticking it into the string!)
         $str = preg_replace('~(\r\n|\n|\r)$~', '', $str);

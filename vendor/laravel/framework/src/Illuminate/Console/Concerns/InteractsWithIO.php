@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，控制台，问题，与IO交互
+ * Illuminate，控制台，问题，与 IO交互
  */
 
 namespace Illuminate\Console\Concerns;
@@ -18,16 +18,6 @@ use Symfony\Component\Console\Question\Question;
 
 trait InteractsWithIO
 {
-    /**
-     * The console components factory.
-	 * 控制台组件工厂
-     *
-     * @var \Illuminate\Console\View\Components\Factory
-     *
-     * @internal This property is not meant to be used or overwritten outside the framework.
-     */
-    protected $components;
-
     /**
      * The input interface implementation.
 	 * 输入接口实现
@@ -83,7 +73,7 @@ trait InteractsWithIO
 	 * 获取命令参数的值
      *
      * @param  string|null  $key
-     * @return array|string|bool|null
+     * @return string|array|null
      */
     public function argument($key = null)
     {
@@ -227,7 +217,7 @@ trait InteractsWithIO
      *
      * @param  string  $question
      * @param  array  $choices
-     * @param  string|int|null  $default
+     * @param  string|null  $default
      * @param  mixed|null  $attempts
      * @param  bool  $multiple
      * @return string|array
@@ -247,7 +237,7 @@ trait InteractsWithIO
      *
      * @param  array  $headers
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $rows
-     * @param  \Symfony\Component\Console\Helper\TableStyle|string  $tableStyle
+     * @param  string  $tableStyle
      * @param  array  $columnStyles
      * @return void
      */
@@ -393,18 +383,17 @@ trait InteractsWithIO
 	 * 在警告框中写一个字符串
      *
      * @param  string  $string
-     * @param  int|string|null  $verbosity
      * @return void
      */
-    public function alert($string, $verbosity = null)
+    public function alert($string)
     {
         $length = Str::length(strip_tags($string)) + 12;
 
-        $this->comment(str_repeat('*', $length), $verbosity);
-        $this->comment('*     '.$string.'     *', $verbosity);
-        $this->comment(str_repeat('*', $length), $verbosity);
+        $this->comment(str_repeat('*', $length));
+        $this->comment('*     '.$string.'     *');
+        $this->comment(str_repeat('*', $length));
 
-        $this->comment('', $verbosity);
+        $this->newLine();
     }
 
     /**
@@ -412,13 +401,11 @@ trait InteractsWithIO
 	 * 写一个空行
      *
      * @param  int  $count
-     * @return $this
+     * @return void
      */
     public function newLine($count = 1)
     {
         $this->output->newLine($count);
-
-        return $this;
     }
 
     /**

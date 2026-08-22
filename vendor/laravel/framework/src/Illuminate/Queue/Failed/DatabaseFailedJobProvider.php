@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，失败，数据库失败的作业提供者
+ */
 
 namespace Illuminate\Queue\Failed;
 
@@ -10,6 +13,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 {
     /**
      * The connection resolver implementation.
+	 * 连接解析器实现
      *
      * @var \Illuminate\Database\ConnectionResolverInterface
      */
@@ -17,6 +21,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * The database connection name.
+	 * 数据库连接名称
      *
      * @var string
      */
@@ -24,6 +29,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * The database table.
+	 * 数据库表
      *
      * @var string
      */
@@ -31,6 +37,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Create a new database failed job provider.
+	 * 创建新的数据库失败作业提供程序
      *
      * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
      * @param  string  $database
@@ -46,6 +53,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Log a failed job into storage.
+	 * 将失败的作业记录到存储中
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -57,7 +65,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
     {
         $failed_at = Date::now();
 
-        $exception = (string) mb_convert_encoding($exception, 'UTF-8');
+        $exception = (string) $exception;
 
         return $this->getTable()->insertGetId(compact(
             'connection', 'queue', 'payload', 'exception', 'failed_at'
@@ -66,6 +74,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Get a list of all of the failed jobs.
+	 * 得到所有失败任务的列表
      *
      * @return array
      */
@@ -76,6 +85,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Get a single failed job.
+	 * 找一份失败的工作
      *
      * @param  mixed  $id
      * @return object|null
@@ -87,6 +97,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Delete a single failed job from storage.
+	 * 从存储中删除单个失败的作业
      *
      * @param  mixed  $id
      * @return bool
@@ -98,19 +109,18 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Flush all of the failed jobs from storage.
+	 * 从存储中清除所有失败的作业
      *
-     * @param  int|null  $hours
      * @return void
      */
-    public function flush($hours = null)
+    public function flush()
     {
-        $this->getTable()->when($hours, function ($query, $hours) {
-            $query->where('failed_at', '<=', Date::now()->subHours($hours));
-        })->delete();
+        $this->getTable()->delete();
     }
 
     /**
      * Prune all of the entries older than the given date.
+	 * 删除所有比给定日期早的条目
      *
      * @param  \DateTimeInterface  $before
      * @return int
@@ -132,6 +142,7 @@ class DatabaseFailedJobProvider implements FailedJobProviderInterface, PrunableF
 
     /**
      * Get a new query builder instance for the table.
+	 * 获取表的新查询生成器实例
      *
      * @return \Illuminate\Database\Query\Builder
      */

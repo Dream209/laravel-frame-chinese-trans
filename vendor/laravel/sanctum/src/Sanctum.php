@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，Sanctum
+ */
 
 namespace Laravel\Sanctum;
 
@@ -8,6 +11,7 @@ class Sanctum
 {
     /**
      * The personal access client model class name.
+	 * 个人访问客户端模型类名
      *
      * @var string
      */
@@ -93,10 +97,10 @@ class Sanctum
     /**
      * Specify a callback that should be used to fetch the access token from the request.
      *
-     * @param  callable|null  $callback
+     * @param  callable  $callback
      * @return void
      */
-    public static function getAccessTokenFromRequestUsing(?callable $callback)
+    public static function getAccessTokenFromRequestUsing(callable $callback)
     {
         static::$accessTokenRetrievalCallback = $callback;
     }

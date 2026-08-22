@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，配置，文件定位器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,12 +19,13 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
  * FileLocator uses the KernelInterface to locate resources in bundles.
+ * FileLocator使用KernelInterface来定位bundle中的资源
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class FileLocator extends BaseFileLocator
 {
-    private KernelInterface $kernel;
+    private $kernel;
 
     public function __construct(KernelInterface $kernel)
     {
@@ -30,7 +34,10 @@ class FileLocator extends BaseFileLocator
         parent::__construct();
     }
 
-    public function locate(string $file, ?string $currentPath = null, bool $first = true): string|array
+    /**
+     * {@inheritdoc}
+     */
+    public function locate(string $file, ?string $currentPath = null, bool $first = true)
     {
         if (isset($file[0]) && '@' === $file[0]) {
             $resource = $this->kernel->locateResource($file);

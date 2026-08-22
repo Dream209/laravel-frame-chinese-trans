@@ -11,13 +11,10 @@ if (! function_exists('collect')) {
      * Create a collection from the given value.
 	 * 从给定的值创建一个集合
      *
-     * @template TKey of array-key
-     * @template TValue
-     *
-     * @param  \Illuminate\Contracts\Support\Arrayable<TKey, TValue>|iterable<TKey, TValue>|null  $value
-     * @return \Illuminate\Support\Collection<TKey, TValue>
+     * @param  mixed  $value
+     * @return \Illuminate\Support\Collection
      */
-    function collect($value = [])
+    function collect($value = null)
     {
         return new Collection($value);
     }
@@ -67,7 +64,7 @@ if (! function_exists('data_get')) {
             if ($segment === '*') {
                 if ($target instanceof Collection) {
                     $target = $target->all();
-                } elseif (! is_iterable($target)) {
+                } elseif (! is_array($target)) {
                     return value($default);
                 }
 
@@ -190,7 +187,6 @@ if (! function_exists('value')) {
 	 * 返回给定值的默认值
      *
      * @param  mixed  $value
-     * @param  mixed  ...$args
      * @return mixed
      */
     function value($value, ...$args)

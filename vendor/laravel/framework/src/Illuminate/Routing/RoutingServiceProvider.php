@@ -9,7 +9,6 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Routing\ResponseFactory as ResponseFactoryContract;
 use Illuminate\Contracts\Routing\UrlGenerator as UrlGeneratorContract;
 use Illuminate\Contracts\View\Factory as ViewFactoryContract;
-use Illuminate\Routing\Contracts\CallableDispatcher as CallableDispatcherContract;
 use Illuminate\Routing\Contracts\ControllerDispatcher as ControllerDispatcherContract;
 use Illuminate\Support\ServiceProvider;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -34,7 +33,6 @@ class RoutingServiceProvider extends ServiceProvider
         $this->registerPsrRequest();
         $this->registerPsrResponse();
         $this->registerResponseFactory();
-        $this->registerCallableDispatcher();
         $this->registerControllerDispatcher();
     }
 
@@ -66,6 +64,7 @@ class RoutingServiceProvider extends ServiceProvider
             // Keep in mind this is an object, so we're passing by references here
             // and all the registered routes will be available to the generator.
 			// URL生成器需要路由器上存在的路由集合。
+			// 请注意，这是一个对象，因此我们在此传递的是引用，所有已注册的路由都将对生成器可用。
             $app->instance('routes', $routes);
 
             return new UrlGenerator(
@@ -79,7 +78,8 @@ class RoutingServiceProvider extends ServiceProvider
             // Next we will set a few service resolvers on the URL generator so it can
             // get the information it needs to function. This just provides some of
             // the convenience features to this URL generator like "signed" URLs.
-			// 接下来，我们将在URL生成器上设置一些服务解析器，以便它可以。
+			// 接下来，我们将在URL生成器上设置一些服务解析器，以便它可以获取运行所需的信息。
+			// 这仅提供了该URL生成器的一些便利功能，例如“签名”URL。
             $url->setSessionResolver(function () {
                 return $this->app['session'] ?? null;
             });
@@ -91,6 +91,8 @@ class RoutingServiceProvider extends ServiceProvider
             // If the route collection is "rebound", for example, when the routes stay
             // cached for the application, we will need to rebind the routes on the
             // URL generator instance so it has the latest version of the routes.
+			// 如果路由采集为"rebound"，例如，当路线停留在应用程序缓存。
+			// 我们需要重新绑定 URL 生成器实例上的路由，以便它使用最新的路由版本。
             $app->rebinding('routes', function ($app, $routes) {
                 $app['url']->setRoutes($routes);
             });
@@ -126,7 +128,8 @@ class RoutingServiceProvider extends ServiceProvider
             // If the session is set on the application instance, we'll inject it into
             // the redirector instance. This allows the redirect responses to allow
             // for the quite convenient "with" methods that flash to the session.
-			// 如果会话设置在应用程序实例上，我们将把它注入。
+			// 如果在应用程序实例上设置了会话，我们把它注入重定向实例。
+			// 这使得重定向响应可以支持非常方便的“with”方法，用于向会话中闪存数据。
             if (isset($app['session.store'])) {
                 $redirector->setSession($app['session.store']);
             }
@@ -159,6 +162,7 @@ class RoutingServiceProvider extends ServiceProvider
 
     /**
      * Register a binding for the PSR-7 response implementation.
+	 * 为PSR-7响应实现注册绑定
      *
      * @return void
      *
@@ -177,6 +181,7 @@ class RoutingServiceProvider extends ServiceProvider
 
     /**
      * Register the response factory implementation.
+	 * 注册响应工厂实现
      *
      * @return void
      */
@@ -184,18 +189,6 @@ class RoutingServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ResponseFactoryContract::class, function ($app) {
             return new ResponseFactory($app[ViewFactoryContract::class], $app['redirect']);
-        });
-    }
-
-    /**
-     * Register the callable dispatcher.
-     *
-     * @return void
-     */
-    protected function registerCallableDispatcher()
-    {
-        $this->app->singleton(CallableDispatcherContract::class, function ($app) {
-            return new CallableDispatcher($app);
         });
     }
 

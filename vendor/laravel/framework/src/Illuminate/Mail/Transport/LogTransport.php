@@ -1,17 +1,19 @@
 <?php
+/**
+ * Illuminate，邮件，传输，日志传输
+ */
 
 namespace Illuminate\Mail\Transport;
 
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Mailer\Envelope;
-use Symfony\Component\Mailer\SentMessage;
-use Symfony\Component\Mailer\Transport\TransportInterface;
-use Symfony\Component\Mime\RawMessage;
+use Swift_Mime_SimpleMessage;
+use Swift_Mime_SimpleMimeEntity;
 
-class LogTransport implements TransportInterface
+class LogTransport extends Transport
 {
     /**
      * The Logger instance.
+	 * Logger实例
      *
      * @var \Psr\Log\LoggerInterface
      */
@@ -19,6 +21,7 @@ class LogTransport implements TransportInterface
 
     /**
      * Create a new log transport instance.
+	 * 创建一个新的日志传输实例
      *
      * @param  \Psr\Log\LoggerInterface  $logger
      * @return void
@@ -30,31 +33,46 @@ class LogTransport implements TransportInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return int
      */
-    public function send(RawMessage $message, Envelope $envelope = null): ?SentMessage
+    public function send(Swift_Mime_SimpleMessage $message, &$failedRecipients = null)
     {
-        $this->logger->debug($message->toString());
+        $this->beforeSendPerformed($message);
 
-        return new SentMessage($message, $envelope ?? Envelope::create($message));
+        $this->logger->debug($this->getMimeEntityString($message));
+
+        $this->sendPerformed($message);
+
+        return $this->numberOfRecipients($message);
+    }
+
+    /**
+     * Get a loggable string out of a Swiftmailer entity.
+	 * 从Swiftmailer实体中获取可记录的字符串
+     *
+     * @param  \Swift_Mime_SimpleMimeEntity  $entity
+     * @return string
+     */
+    protected function getMimeEntityString(Swift_Mime_SimpleMimeEntity $entity)
+    {
+        $string = (string) $entity->getHeaders().PHP_EOL.$entity->getBody();
+
+        foreach ($entity->getChildren() as $children) {
+            $string .= PHP_EOL.PHP_EOL.$this->getMimeEntityString($children);
+        }
+
+        return $string;
     }
 
     /**
      * Get the logger for the LogTransport instance.
+	 * 获取LogTransport实例的记录器
      *
      * @return \Psr\Log\LoggerInterface
      */
     public function logger()
     {
         return $this->logger;
-    }
-
-    /**
-     * Get the string representation of the transport.
-     *
-     * @return string
-     */
-    public function __toString(): string
-    {
-        return 'log';
     }
 }

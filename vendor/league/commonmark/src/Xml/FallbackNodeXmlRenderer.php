@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，Xml，回退节点 Xml渲染器
+ */
 
 declare(strict_types=1);
 

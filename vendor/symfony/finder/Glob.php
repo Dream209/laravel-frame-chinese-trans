@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Finder，Glob
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,6 +16,7 @@ namespace Symfony\Component\Finder;
 
 /**
  * Glob matches globbing patterns against text.
+ * Glob根据文本匹配Glob模式。
  *
  *     if match_glob("foo.*", "foo.bar") echo "matched\n";
  *
@@ -37,8 +41,11 @@ class Glob
 {
     /**
      * Returns a regexp which is the equivalent of the glob pattern.
+	 * 返回一个相当于glob模式的regexp
+     *
+     * @return string
      */
-    public static function toRegex(string $glob, bool $strictLeadingDot = true, bool $strictWildcardSlash = true, string $delimiter = '#'): string
+    public static function toRegex(string $glob, bool $strictLeadingDot = true, bool $strictWildcardSlash = true, string $delimiter = '#')
     {
         $firstByte = true;
         $escaping = false;

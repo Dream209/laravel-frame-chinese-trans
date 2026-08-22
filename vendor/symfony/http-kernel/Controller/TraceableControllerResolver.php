@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，控制器，可跟踪控制器解析器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -19,8 +22,8 @@ use Symfony\Component\Stopwatch\Stopwatch;
  */
 class TraceableControllerResolver implements ControllerResolverInterface
 {
-    private ControllerResolverInterface $resolver;
-    private Stopwatch $stopwatch;
+    private $resolver;
+    private $stopwatch;
 
     public function __construct(ControllerResolverInterface $resolver, Stopwatch $stopwatch)
     {
@@ -28,7 +31,10 @@ class TraceableControllerResolver implements ControllerResolverInterface
         $this->stopwatch = $stopwatch;
     }
 
-    public function getController(Request $request): callable|false
+    /**
+     * {@inheritdoc}
+     */
+    public function getController(Request $request)
     {
         $e = $this->stopwatch->start('controller.get_callable');
 

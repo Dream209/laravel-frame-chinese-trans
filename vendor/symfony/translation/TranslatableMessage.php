@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Translation，可翻译信息
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -19,9 +22,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class TranslatableMessage implements TranslatableInterface
 {
-    private string $message;
-    private array $parameters;
-    private ?string $domain;
+    private $message;
+    private $parameters;
+    private $domain;
 
     public function __construct(string $message, array $parameters = [], ?string $domain = null)
     {
@@ -52,13 +55,11 @@ class TranslatableMessage implements TranslatableInterface
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        $parameters = $this->getParameters();
-        foreach ($parameters as $k => $v) {
-            if ($v instanceof TranslatableInterface) {
-                $parameters[$k] = $v->trans($translator, $locale);
-            }
-        }
-
-        return $translator->trans($this->getMessage(), $parameters, $this->getDomain(), $locale);
+        return $translator->trans($this->getMessage(), array_map(
+            static function ($parameter) use ($translator, $locale) {
+                return $parameter instanceof TranslatableInterface ? $parameter->trans($translator, $locale) : $parameter;
+            },
+            $this->getParameters()
+        ), $this->getDomain(), $locale);
     }
 }

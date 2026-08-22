@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，SerializableClosure，SerializableClosure
+ */
 
 namespace Laravel\SerializableClosure;
 
@@ -12,6 +15,7 @@ class SerializableClosure
 {
     /**
      * The closure's serializable.
+	 * 闭包是可序列化的
      *
      * @var \Laravel\SerializableClosure\Contracts\Serializable
      */
@@ -19,6 +23,7 @@ class SerializableClosure
 
     /**
      * Creates a new serializable closure instance.
+	 * 创建一个新的可序列化闭包实例
      *
      * @param  \Closure  $closure
      * @return void

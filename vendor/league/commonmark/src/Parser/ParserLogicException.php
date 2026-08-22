@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，解析器，解析器逻辑异常
+ */
 
 declare(strict_types=1);
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，Http，客户端，水池
+ * Illuminate，Http，客户端，集中资源
  */
 
 namespace Illuminate\Http\Client;
@@ -14,6 +14,7 @@ class Pool
 {
     /**
      * The factory instance.
+	 * 工厂实例
      *
      * @var \Illuminate\Http\Client\Factory
      */
@@ -21,6 +22,7 @@ class Pool
 
     /**
      * The handler function for the Guzzle client.
+	 * Guzzle客户端的处理程序函数
      *
      * @var callable
      */
@@ -28,6 +30,7 @@ class Pool
 
     /**
      * The pool of requests.
+	 * 请求池
      *
      * @var array
      */
@@ -35,6 +38,7 @@ class Pool
 
     /**
      * Create a new requests pool.
+	 * 创建一个新的请求池
      *
      * @param  \Illuminate\Http\Client\Factory|null  $factory
      * @return void
@@ -52,6 +56,7 @@ class Pool
 
     /**
      * Add a request to the pool with a key.
+	 * 使用密钥向池中添加请求
      *
      * @param  string  $key
      * @return \Illuminate\Http\Client\PendingRequest
@@ -63,6 +68,7 @@ class Pool
 
     /**
      * Retrieve a new async pending request.
+	 * 检索新的异步挂起请求
      *
      * @return \Illuminate\Http\Client\PendingRequest
      */
@@ -73,6 +79,7 @@ class Pool
 
     /**
      * Retrieve the requests in the pool.
+	 * 检索池中的请求
      *
      * @return array
      */
@@ -83,6 +90,7 @@ class Pool
 
     /**
      * Add a request to the pool with a numeric index.
+	 * 向池中添加带有数字索引的请求
      *
      * @param  string  $method
      * @param  array  $parameters

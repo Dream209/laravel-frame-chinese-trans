@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Collection，映射，类型映射接口
+ */
 
 /**
  * This file is part of the ramsey/collection library
@@ -18,9 +21,8 @@ namespace Ramsey\Collection\Map;
  * A `TypedMapInterface` represents a map of elements where key and value are
  * typed.
  *
- * @template K of array-key
  * @template T
- * @extends MapInterface<K, T>
+ * @extends MapInterface<T>
  */
 interface TypedMapInterface extends MapInterface
 {

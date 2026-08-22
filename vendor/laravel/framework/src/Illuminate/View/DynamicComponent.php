@@ -13,7 +13,7 @@ class DynamicComponent extends Component
 {
     /**
      * The name of the component.
-	 * 组件名称
+	 * 组件的名称
      *
      * @var string
      */
@@ -29,6 +29,7 @@ class DynamicComponent extends Component
 
     /**
      * The cached component classes.
+	 * 缓存的组件类
      *
      * @var array
      */
@@ -36,6 +37,7 @@ class DynamicComponent extends Component
 
     /**
      * Create a new component instance.
+	 * 创建一个新的组件实例
      *
      * @param  string  $component
      * @return void
@@ -47,6 +49,7 @@ class DynamicComponent extends Component
 
     /**
      * Get the view / contents that represent the component.
+	 * 获取表示组件的视图/内容
      *
      * @return \Illuminate\Contracts\View\View|string
      */
@@ -88,6 +91,7 @@ EOF;
 
     /**
      * Compile the @props directive for the component.
+	 * 为组件编译@props指令
      *
      * @param  array  $bindings
      * @return string
@@ -105,6 +109,7 @@ EOF;
 
     /**
      * Compile the bindings for the component.
+	 * 为组件编译绑定
      *
      * @param  array  $bindings
      * @return string
@@ -118,6 +123,7 @@ EOF;
 
     /**
      * Compile the slots for the component.
+	 * 编译组件的插槽
      *
      * @param  array  $slots
      * @return string
@@ -131,6 +137,7 @@ EOF;
 
     /**
      * Get the class for the current component.
+	 * 获取当前组件的类
      *
      * @return string
      */
@@ -146,6 +153,7 @@ EOF;
 
     /**
      * Get the names of the variables that should be bound to the component.
+	 * 获取应该绑定到组件的变量的名称
      *
      * @param  string  $class
      * @return array
@@ -159,6 +167,7 @@ EOF;
 
     /**
      * Get an instance of the Blade tag compiler.
+	 * 获取Blade标记编译器的实例
      *
      * @return \Illuminate\View\Compilers\ComponentTagCompiler
      */

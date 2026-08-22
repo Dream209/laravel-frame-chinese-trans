@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，依赖注入，向缓存传递添加带注释的类
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -12,6 +15,7 @@
 namespace Symfony\Component\HttpKernel\DependencyInjection;
 
 use Composer\Autoload\ClassLoader;
+use Symfony\Component\Debug\DebugClassLoader as LegacyDebugClassLoader;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\ErrorHandler\DebugClassLoader;
@@ -19,12 +23,13 @@ use Symfony\Component\HttpKernel\Kernel;
 
 /**
  * Sets the classes to compile in the cache for the container.
+ * 在容器的缓存中设置要编译的类
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class AddAnnotatedClassesToCachePass implements CompilerPassInterface
 {
-    private Kernel $kernel;
+    private $kernel;
 
     public function __construct(Kernel $kernel)
     {
@@ -32,7 +37,7 @@ class AddAnnotatedClassesToCachePass implements CompilerPassInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function process(ContainerBuilder $container)
     {
@@ -53,6 +58,7 @@ class AddAnnotatedClassesToCachePass implements CompilerPassInterface
 
     /**
      * Expands the given class patterns using a list of existing classes.
+	 * 使用现有类的列表展开给定的类模式
      *
      * @param array $patterns The class patterns to expand
      * @param array $classes  The existing classes to match against the patterns
@@ -92,7 +98,7 @@ class AddAnnotatedClassesToCachePass implements CompilerPassInterface
                 continue;
             }
 
-            if ($function[0] instanceof DebugClassLoader) {
+            if ($function[0] instanceof DebugClassLoader || $function[0] instanceof LegacyDebugClassLoader) {
                 $function = $function[0]->getClassLoader();
             }
 
@@ -116,7 +122,7 @@ class AddAnnotatedClassesToCachePass implements CompilerPassInterface
             $regex = strtr($regex, ['\\*\\*' => '.*?', '\\*' => '[^\\\\]*?']);
 
             // If this class does not end by a slash, anchor the end
-            if (!str_ends_with($regex, '\\')) {
+            if ('\\' !== substr($regex, -1)) {
                 $regex .= '$';
             }
 

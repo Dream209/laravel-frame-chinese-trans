@@ -1,11 +1,10 @@
 <?php
-
-declare(strict_types=1);
+/**
+ * League，Flysystem，文件系统异常
+ */
 
 namespace League\Flysystem;
 
-use Throwable;
-
-interface FilesystemException extends Throwable
+interface FilesystemException
 {
 }

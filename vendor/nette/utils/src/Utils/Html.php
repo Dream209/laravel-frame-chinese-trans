@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，工具包，Html
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -11,8 +14,7 @@ namespace Nette\Utils;
 
 use Nette;
 use Nette\HtmlStringable;
-use function array_merge, array_splice, count, explode, func_num_args, html_entity_decode, htmlspecialchars, http_build_query, implode, is_array, is_bool, is_float, is_object, is_string, json_encode, max, number_format, rtrim, str_contains, str_repeat, str_replace, strip_tags, strncmp, strpbrk, substr;
-use const ENT_HTML5, ENT_NOQUOTES, ENT_QUOTES;
+use function is_array, is_float, is_object, is_string;
 
 
 /**
@@ -239,7 +241,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	/** @var array<string, mixed>  element's attributes */
 	public $attrs = [];
 
-	/** void elements */
+	/** @var bool  use XHTML syntax? */
+	public static $xhtml = false;
+
+	/** @var array<string, int>  void elements */
 	public static $emptyElements = [
 		'img' => 1, 'hr' => 1, 'br' => 1, 'input' => 1, 'meta' => 1, 'area' => 1, 'embed' => 1, 'keygen' => 1,
 		'source' => 1, 'base' => 1, 'col' => 1, 'link' => 1, 'param' => 1, 'basefont' => 1, 'frame' => 1,
@@ -249,17 +254,19 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	/** @var array<int, HtmlStringable|string> nodes */
 	protected $children = [];
 
-	/** element's name */
-	private string $name = '';
+	/** @var string  element's name */
+	private $name;
 
-	private bool $isEmpty = false;
+	/** @var bool  is element empty? */
+	private $isEmpty;
 
 
 	/**
 	 * Constructs new HTML element.
 	 * @param  array|string $attrs element's attributes or plain text content
+	 * @return static
 	 */
-	public static function el(?string $name = null, array|string|null $attrs = null): static
+	public static function el(?string $name = null, $attrs = null)
 	{
 		$el = new static;
 		$parts = explode(' ', (string) $name, 2);
@@ -285,7 +292,7 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	/**
 	 * Returns an object representing HTML text.
 	 */
-	public static function fromHtml(string $html): static
+	public static function fromHtml(string $html): self
 	{
 		return (new static)->setHtml($html);
 	}
@@ -294,7 +301,7 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	/**
 	 * Returns an object representing plain text.
 	 */
-	public static function fromText(string $text): static
+	public static function fromText(string $text): self
 	{
 		return (new static)->setText($text);
 	}
@@ -329,8 +336,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Changes element's name.
+	 * @return static
 	 */
-	final public function setName(string $name, ?bool $isEmpty = null): static
+	final public function setName(string $name, ?bool $isEmpty = null)
 	{
 		$this->name = $name;
 		$this->isEmpty = $isEmpty ?? isset(static::$emptyElements[$name]);
@@ -358,8 +366,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Sets multiple attributes.
+	 * @return static
 	 */
-	public function addAttributes(array $attrs): static
+	public function addAttributes(array $attrs)
 	{
 		$this->attrs = array_merge($this->attrs, $attrs);
 		return $this;
@@ -368,8 +377,11 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Appends value to element's attribute.
+	 * @param  mixed  $value
+	 * @param  mixed  $option
+	 * @return static
 	 */
-	public function appendAttribute(string $name, mixed $value, mixed $option = true): static
+	public function appendAttribute(string $name, $value, $option = true)
 	{
 		if (is_array($value)) {
 			$prev = isset($this->attrs[$name]) ? (array) $this->attrs[$name] : [];
@@ -391,8 +403,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Sets element's attribute.
+	 * @param  mixed  $value
+	 * @return static
 	 */
-	public function setAttribute(string $name, mixed $value): static
+	public function setAttribute(string $name, $value)
 	{
 		$this->attrs[$name] = $value;
 		return $this;
@@ -401,8 +415,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Returns element's attribute.
+	 * @return mixed
 	 */
-	public function getAttribute(string $name): mixed
+	public function getAttribute(string $name)
 	{
 		return $this->attrs[$name] ?? null;
 	}
@@ -410,8 +425,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Unsets element's attribute.
+	 * @return static
 	 */
-	public function removeAttribute(string $name): static
+	public function removeAttribute(string $name)
 	{
 		unset($this->attrs[$name]);
 		return $this;
@@ -420,8 +436,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Unsets element's attributes.
+	 * @return static
 	 */
-	public function removeAttributes(array $attributes): static
+	public function removeAttributes(array $attributes)
 	{
 		foreach ($attributes as $name) {
 			unset($this->attrs[$name]);
@@ -433,8 +450,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Overloaded setter for element's attribute.
+	 * @param  mixed  $value
 	 */
-	final public function __set(string $name, mixed $value): void
+	final public function __set(string $name, $value): void
 	{
 		$this->attrs[$name] = $value;
 	}
@@ -442,8 +460,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Overloaded getter for element's attribute.
+	 * @return mixed
 	 */
-	final public function &__get(string $name): mixed
+	final public function &__get(string $name)
 	{
 		return $this->attrs[$name];
 	}
@@ -469,8 +488,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Overloaded setter for element's attribute.
+	 * @return mixed
 	 */
-	final public function __call(string $m, array $args): mixed
+	final public function __call(string $m, array $args)
 	{
 		$p = substr($m, 0, 3);
 		if ($p === 'get' || $p === 'set' || $p === 'add') {
@@ -499,8 +519,9 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Special setter for element's attribute.
+	 * @return static
 	 */
-	final public function href(string $path, array $query = []): static
+	final public function href(string $path, ?array $query = null)
 	{
 		if ($query) {
 			$query = http_build_query($query, '', '&');
@@ -516,8 +537,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Setter for data-* attributes. Booleans are converted to 'true' resp. 'false'.
+	 * @param  mixed  $value
+	 * @return static
 	 */
-	public function data(string $name, mixed $value = null): static
+	public function data(string $name, $value = null)
 	{
 		if (func_num_args() === 1) {
 			$this->attrs['data'] = $name;
@@ -533,8 +556,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Sets element's HTML content.
+	 * @param  HtmlStringable|string  $html
+	 * @return static
 	 */
-	final public function setHtml(mixed $html): static
+	final public function setHtml($html)
 	{
 		$this->children = [(string) $html];
 		return $this;
@@ -552,8 +577,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Sets element's textual content.
+	 * @param  HtmlStringable|string|int|float  $text
+	 * @return static
 	 */
-	final public function setText(mixed $text): static
+	final public function setText($text)
 	{
 		if (!$text instanceof HtmlStringable) {
 			$text = htmlspecialchars((string) $text, ENT_NOQUOTES, 'UTF-8');
@@ -575,8 +602,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Adds new element's child.
+	 * @param  HtmlStringable|string  $child  Html node or raw HTML string
+	 * @return static
 	 */
-	final public function addHtml(mixed $child): static
+	final public function addHtml($child)
 	{
 		return $this->insert(null, $child);
 	}
@@ -584,8 +613,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Appends plain-text string to element content.
+	 * @param  HtmlStringable|string|int|float  $text
+	 * @return static
 	 */
-	public function addText(mixed $text): static
+	public function addText($text)
 	{
 		if (!$text instanceof HtmlStringable) {
 			$text = htmlspecialchars((string) $text, ENT_NOQUOTES, 'UTF-8');
@@ -597,8 +628,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Creates and adds a new Html child.
+	 * @param  array|string $attrs  element's attributes or raw HTML string
+	 * @return static  created element
 	 */
-	final public function create(string $name, array|string|null $attrs = null): static
+	final public function create(string $name, $attrs = null)
 	{
 		$this->insert(null, $child = static::el($name, $attrs));
 		return $child;
@@ -607,8 +640,10 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	/**
 	 * Inserts child node.
+	 * @param  HtmlStringable|string $child Html node or raw HTML string
+	 * @return static
 	 */
-	public function insert(?int $index, HtmlStringable|string $child, bool $replace = false): static
+	public function insert(?int $index, $child, bool $replace = false)
 	{
 		$child = $child instanceof self ? $child : (string) $child;
 		if ($index === null) { // append
@@ -629,15 +664,17 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	 */
 	final public function offsetSet($index, $child): void
 	{
-		$this->insert($index, $child, replace: true);
+		$this->insert($index, $child, true);
 	}
 
 
 	/**
 	 * Returns child node (\ArrayAccess implementation).
 	 * @param  int  $index
+	 * @return HtmlStringable|string
 	 */
-	final public function offsetGet($index): HtmlStringable|string
+	#[\ReturnTypeWillChange]
+	final public function offsetGet($index)
 	{
 		return $this->children[$index];
 	}
@@ -737,7 +774,16 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 
 	final public function __toString(): string
 	{
-		return $this->render();
+		try {
+			return $this->render();
+		} catch (\Throwable $e) {
+			if (PHP_VERSION_ID >= 70400) {
+				throw $e;
+			}
+
+			trigger_error('Exception in ' . __METHOD__ . "(): {$e->getMessage()} in {$e->getFile()}:{$e->getLine()}", E_USER_ERROR);
+			return '';
+		}
 	}
 
 
@@ -747,7 +793,7 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 	final public function startTag(): string
 	{
 		return $this->name
-			? '<' . $this->name . $this->attributes() . '>'
+			? '<' . $this->name . $this->attributes() . (static::$xhtml && $this->isEmpty ? ' />' : '>')
 			: '';
 	}
 
@@ -778,7 +824,11 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 				continue;
 
 			} elseif ($value === true) {
-				$s .= ' ' . $key;
+				if (static::$xhtml) {
+					$s .= ' ' . $key . '="' . $key . '"';
+				} else {
+					$s .= ' ' . $key;
+				}
 
 				continue;
 
@@ -810,14 +860,14 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
 				$value = (string) $value;
 			}
 
-			$q = str_contains($value, '"') ? "'" : '"';
+			$q = strpos($value, '"') === false ? '"' : "'";
 			$s .= ' ' . $key . '=' . $q
 				. str_replace(
 					['&', $q, '<'],
-					['&amp;', $q === '"' ? '&quot;' : '&#39;', '<'],
-					$value,
+					['&amp;', $q === '"' ? '&quot;' : '&#39;', self::$xhtml ? '&lt;' : '<'],
+					$value
 				)
-				. (str_contains($value, '`') && strpbrk($value, ' <>"\'') === false ? ' ' : '')
+				. (strpos($value, '`') !== false && strpbrk($value, ' <>"\'') === false ? ' ' : '')
 				. $q;
 		}
 

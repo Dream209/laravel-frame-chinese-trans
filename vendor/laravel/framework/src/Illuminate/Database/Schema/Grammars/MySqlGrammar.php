@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，数据库，语法，MySql 语法
+ * Illuminate，数据库，架构，语法，MySql 语法
  */
 
 namespace Illuminate\Database\Schema\Grammars;
@@ -104,7 +104,8 @@ class MySqlGrammar extends Grammar
         // Once we have the primary SQL, we can add the encoding option to the SQL for
         // the table.  Then, we can check if a storage engine has been supplied for
         // the table. If so, we will add the engine declaration to the SQL query.
-		// 有了主SQL之后，我们可以向for的SQL添加编码选项。
+		// 一旦我们有了主SQL，就可以为表的SQL添加编码选项。
+		// 然后，我们可以检查该表是否指定了存储引擎。如果指定，则会将引擎声明添加到SQL查询中。
         $sql = $this->compileCreateEncoding(
             $sql, $connection, $blueprint
         );
@@ -112,6 +113,8 @@ class MySqlGrammar extends Grammar
         // Finally, we will append the engine configuration onto this SQL statement as
         // the final thing we do before returning this finished SQL. Once this gets
         // added the query will be ready to execute against the real connections.
+		// 最后，我们将把引擎配置附加到这个SQL语句上，作为返回最终完成的SQL之前做的最后一步。
+		// 一旦添加完成，查询将可以针对真实连接执行。
         return array_values(array_filter(array_merge([$this->compileCreateEngine(
             $sql, $connection, $blueprint
         )], $this->compileAutoIncrementStartingValues($blueprint))));
@@ -149,7 +152,8 @@ class MySqlGrammar extends Grammar
         // First we will set the character set if one has been set on either the create
         // blueprint itself or on the root configuration for the connection that the
         // table is being created on. We will add these to the create table query.
-		// 首先，我们将设置字符集，如果一个已经设置了创建。
+		// 首先，如果在创建蓝图本身或用于创建表的连接的根配置中已设置字符集，则我们将先设置字符集。
+		// 我们将把这些添加到create table查询中。
         if (isset($blueprint->charset)) {
             $sql .= ' default character set '.$blueprint->charset;
         } elseif (! is_null($charset = $connection->getConfig('charset'))) {
@@ -159,6 +163,7 @@ class MySqlGrammar extends Grammar
         // Next we will add the collation to the create table statement if one has been
         // added to either this create table blueprint or the configuration for this
         // connection that the query is targeting. We'll add it to this SQL query.
+		// 接下来，我们将把排序规则添加到create table语句中（如果有的话）。
         if (isset($blueprint->collation)) {
             $sql .= " collate '{$blueprint->collation}'";
         } elseif (! is_null($collation = $connection->getConfig('collation'))) {
@@ -221,26 +226,6 @@ class MySqlGrammar extends Grammar
     }
 
     /**
-     * Compile a rename column command.
-	 * 编译重命名列命令
-     *
-     * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
-     * @param  \Illuminate\Support\Fluent  $command
-     * @param  \Illuminate\Database\Connection  $connection
-     * @return array|string
-     */
-    public function compileRenameColumn(Blueprint $blueprint, Fluent $command, Connection $connection)
-    {
-        return $connection->usingNativeSchemaOperations()
-            ? sprintf('alter table %s rename column %s to %s',
-                $this->wrapTable($blueprint),
-                $this->wrap($command->from),
-                $this->wrap($command->to)
-            )
-            : parent::compileRenameColumn($blueprint, $command, $connection);
-    }
-
-    /**
      * Compile a primary key command.
 	 * 编译主键命令
      *
@@ -250,11 +235,9 @@ class MySqlGrammar extends Grammar
      */
     public function compilePrimary(Blueprint $blueprint, Fluent $command)
     {
-        return sprintf('alter table %s add primary key %s(%s)',
-            $this->wrapTable($blueprint),
-            $command->algorithm ? 'using '.$command->algorithm : '',
-            $this->columnize($command->columns)
-        );
+        $command->name(null);
+
+        return $this->compileKey($blueprint, $command, 'primary key');
     }
 
     /**
@@ -552,22 +535,6 @@ class MySqlGrammar extends Grammar
     public function compileDisableForeignKeyConstraints()
     {
         return 'SET FOREIGN_KEY_CHECKS=0;';
-    }
-
-    /**
-     * Compile a table comment command.
-	 * 编译一个表注释命令
-     *
-     * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
-     * @param  \Illuminate\Support\Fluent  $command
-     * @return string
-     */
-    public function compileTableComment(Blueprint $blueprint, Fluent $command)
-    {
-        return sprintf('alter table %s comment = %s',
-            $this->wrapTable($blueprint),
-            "'".str_replace("'", "''", $command->comment)."'"
-        );
     }
 
     /**
@@ -1078,16 +1045,8 @@ class MySqlGrammar extends Grammar
      */
     protected function modifyVirtualAs(Blueprint $blueprint, Fluent $column)
     {
-        if (! is_null($virtualAs = $column->virtualAsJson)) {
-            if ($this->isJsonSelector($virtualAs)) {
-                $virtualAs = $this->wrapJsonSelector($virtualAs);
-            }
-
-            return " as ({$virtualAs})";
-        }
-
-        if (! is_null($virtualAs = $column->virtualAs)) {
-            return " as ({$virtualAs})";
+        if (! is_null($column->virtualAs)) {
+            return " as ({$column->virtualAs})";
         }
     }
 
@@ -1101,16 +1060,8 @@ class MySqlGrammar extends Grammar
      */
     protected function modifyStoredAs(Blueprint $blueprint, Fluent $column)
     {
-        if (! is_null($storedAs = $column->storedAsJson)) {
-            if ($this->isJsonSelector($storedAs)) {
-                $storedAs = $this->wrapJsonSelector($storedAs);
-            }
-
-            return " as ({$storedAs}) stored";
-        }
-
-        if (! is_null($storedAs = $column->storedAs)) {
-            return " as ({$storedAs}) stored";
+        if (! is_null($column->storedAs)) {
+            return " as ({$column->storedAs}) stored";
         }
     }
 
@@ -1169,10 +1120,7 @@ class MySqlGrammar extends Grammar
      */
     protected function modifyNullable(Blueprint $blueprint, Fluent $column)
     {
-        if (is_null($column->virtualAs) &&
-            is_null($column->virtualAsJson) &&
-            is_null($column->storedAs) &&
-            is_null($column->storedAsJson)) {
+        if (is_null($column->virtualAs) && is_null($column->storedAs)) {
             return $column->nullable ? ' null' : ' not null';
         }
 
@@ -1228,7 +1176,7 @@ class MySqlGrammar extends Grammar
 
     /**
      * Get the SQL for a "first" column modifier.
-	 * 获取"第一"列修饰符的SQL
+	 * 获取“第一”列修饰符的SQL
      *
      * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @param  \Illuminate\Support\Fluent  $column
@@ -1243,7 +1191,7 @@ class MySqlGrammar extends Grammar
 
     /**
      * Get the SQL for an "after" column modifier.
-	 * 获取"after"列修饰符的SQL
+	 * 获取“after”列修饰符的SQL
      *
      * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @param  \Illuminate\Support\Fluent  $column
@@ -1281,7 +1229,7 @@ class MySqlGrammar extends Grammar
      */
     protected function modifySrid(Blueprint $blueprint, Fluent $column)
     {
-        if (is_int($column->srid) && $column->srid > 0) {
+        if (! is_null($column->srid) && is_int($column->srid) && $column->srid > 0) {
             return ' srid '.$column->srid;
         }
     }
@@ -1300,19 +1248,5 @@ class MySqlGrammar extends Grammar
         }
 
         return $value;
-    }
-
-    /**
-     * Wrap the given JSON selector.
-	 * 包装给定的JSON选择器
-     *
-     * @param  string  $value
-     * @return string
-     */
-    protected function wrapJsonSelector($value)
-    {
-        [$field, $path] = $this->wrapJsonFieldAndPath($value);
-
-        return 'json_unquote(json_extract('.$field.$path.'))';
     }
 }

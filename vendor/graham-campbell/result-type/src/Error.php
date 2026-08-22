@@ -1,4 +1,7 @@
 <?php
+/**
+ * GrahamCampbell，ResultType，错误
+ */
 
 declare(strict_types=1);
 
@@ -31,6 +34,7 @@ final class Error extends Result
 
     /**
      * Internal constructor for an error value.
+	 * 错误值的内部构造函数
      *
      * @param E $value
      *
@@ -43,6 +47,7 @@ final class Error extends Result
 
     /**
      * Create a new error value.
+	 * 创建一个新的错误值
      *
      * @template F
      *
@@ -57,6 +62,7 @@ final class Error extends Result
 
     /**
      * Get the success option value.
+	 * 获取成功选项值
      *
      * @return \PhpOption\Option<T>
      */
@@ -67,6 +73,7 @@ final class Error extends Result
 
     /**
      * Map over the success value.
+	 * 映射成功值
      *
      * @template S
      *
@@ -81,6 +88,7 @@ final class Error extends Result
 
     /**
      * Flat map over the success value.
+	 * 平面地图超过成功值
      *
      * @template S
      * @template F
@@ -97,6 +105,7 @@ final class Error extends Result
 
     /**
      * Get the error option value.
+	 * 获取错误选项值
      *
      * @return \PhpOption\Option<E>
      */
@@ -107,6 +116,7 @@ final class Error extends Result
 
     /**
      * Map over the error value.
+	 * 映射到错误值
      *
      * @template F
      *

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Nette，Schema，确认异常
+ */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -14,11 +17,12 @@ use Nette;
 
 /**
  * Validation error.
+ * 确认错误
  */
 class ValidationException extends Nette\InvalidStateException
 {
 	/** @var Message[] */
-	private array $messages;
+	private $messages;
 
 
 	/**

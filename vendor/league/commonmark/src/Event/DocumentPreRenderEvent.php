@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，事件，文档预呈现事件
+ */
 
 declare(strict_types=1);
 
@@ -17,6 +20,7 @@ use League\CommonMark\Node\Block\Document;
 
 /**
  * Event dispatched just before rendering begins
+ * 在呈现开始前调度的事件
  */
 final class DocumentPreRenderEvent extends AbstractEvent
 {

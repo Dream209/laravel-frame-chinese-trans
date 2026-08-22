@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，输出，流输出
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,6 +19,7 @@ use Symfony\Component\Console\Formatter\OutputFormatterInterface;
 
 /**
  * StreamOutput writes the output to a given stream.
+ * StreamOutput将输出写入给定的流。
  *
  * Usage:
  *
@@ -29,7 +33,6 @@ use Symfony\Component\Console\Formatter\OutputFormatterInterface;
  */
 class StreamOutput extends Output
 {
-    /** @var resource */
     private $stream;
 
     /**
@@ -48,13 +51,16 @@ class StreamOutput extends Output
 
         $this->stream = $stream;
 
-        $decorated ??= $this->hasColorSupport();
+        if (null === $decorated) {
+            $decorated = $this->hasColorSupport();
+        }
 
         parent::__construct($verbosity, $decorated, $formatter);
     }
 
     /**
      * Gets the stream attached to this StreamOutput instance.
+	 * 获取附加到这个StreamOutput实例的流
      *
      * @return resource
      */
@@ -63,9 +69,6 @@ class StreamOutput extends Output
         return $this->stream;
     }
 
-    /**
-     * @return void
-     */
     protected function doWrite(string $message, bool $newline)
     {
         if ($newline) {
@@ -79,6 +82,7 @@ class StreamOutput extends Output
 
     /**
      * Returns true if the stream supports colorization.
+	 * 如果流支持着色,返回true。
      *
      * Colorization is disabled if not supported by the stream:
      *
@@ -90,7 +94,7 @@ class StreamOutput extends Output
      *
      * @return bool true if the stream supports colorization, false otherwise
      */
-    protected function hasColorSupport(): bool
+    protected function hasColorSupport()
     {
         // Follow https://no-color.org/
         if ('' !== (($_SERVER['NO_COLOR'] ?? getenv('NO_COLOR'))[0] ?? '')) {

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，SerializableClosure，UnsignedSerializableClosure
+ */
 
 namespace Laravel\SerializableClosure;
 

@@ -17,6 +17,7 @@ trait HasEvents
 	 * 模型的事件映射
      *
      * Allows for object-based events for native Eloquent events.
+	 * 允许原生Eloquent事件的基于对象的事件
      *
      * @var array
      */
@@ -27,6 +28,7 @@ trait HasEvents
 	 * 用户公开的可观察事件
      *
      * These are extra user-defined events observers may subscribe to.
+	 * 这些是观察者可以订阅的额外用户定义事件
      *
      * @var array
      */
@@ -66,7 +68,8 @@ trait HasEvents
         // When registering a model observer, we will spin through the possible events
         // and determine if this observer has that method. If it does, we will hook
         // it into the model's event system, making it convenient to watch these.
-		// 在注册模型观察者时，我们将浏览可能发生的事件。
+		// 在注册模型观察者时，我们会遍历所有可能的事件，并判断该观察者是否具有此方法。
+		// 如果这样，我们将将其连接到模型的事件系统中，便于监控这些事件。
         foreach ($this->getObservableEvents() as $event) {
             if (method_exists($class, $event)) {
                 static::registerModelEvent($event, $className.'@'.$event);
@@ -108,7 +111,7 @@ trait HasEvents
             [
                 'retrieved', 'creating', 'created', 'updating', 'updated',
                 'saving', 'saved', 'restoring', 'restored', 'replicating',
-                'deleting', 'deleted', 'forceDeleting', 'forceDeleted',
+                'deleting', 'deleted', 'forceDeleted',
             ],
             $this->observables
         );
@@ -161,7 +164,7 @@ trait HasEvents
 	 * 向调度程序注册一个模型事件
      *
      * @param  string  $event
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     protected static function registerModelEvent($event, $callback)
@@ -190,7 +193,8 @@ trait HasEvents
         // First, we will get the proper method to call on the event dispatcher, and then we
         // will attempt to fire a custom, object based event for the given event. If that
         // returns a result we can return that result, or we'll call the string events.
-		// 首先，我们将获得在事件调度程序上调用的适当方法。
+		// 首先，我们将获取调用事件分发器的正确方法，然后尝试为指定的事件触发一个基于对象的自定义事件。
+		// 如果返回结果，我们可以返回该结果，否则就调用字符串事件。
         $method = $halt ? 'until' : 'dispatch';
 
         $result = $this->filterModelEventResults(
@@ -249,7 +253,7 @@ trait HasEvents
      * Register a retrieved model event with the dispatcher.
 	 * 向调度程序注册检索到的模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function retrieved($callback)
@@ -261,7 +265,7 @@ trait HasEvents
      * Register a saving model event with the dispatcher.
 	 * 向调度程序注册一个保存模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function saving($callback)
@@ -273,7 +277,7 @@ trait HasEvents
      * Register a saved model event with the dispatcher.
 	 * 向调度程序注册已保存的模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function saved($callback)
@@ -285,7 +289,7 @@ trait HasEvents
      * Register an updating model event with the dispatcher.
 	 * 向调度程序注册更新模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function updating($callback)
@@ -297,7 +301,7 @@ trait HasEvents
      * Register an updated model event with the dispatcher.
 	 * 向调度程序注册更新后的模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function updated($callback)
@@ -309,7 +313,7 @@ trait HasEvents
      * Register a creating model event with the dispatcher.
 	 * 向调度程序注册一个创建模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function creating($callback)
@@ -321,7 +325,7 @@ trait HasEvents
      * Register a created model event with the dispatcher.
 	 * 向调度程序注册已创建的模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function created($callback)
@@ -333,7 +337,7 @@ trait HasEvents
      * Register a replicating model event with the dispatcher.
 	 * 向调度程序注册复制模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function replicating($callback)
@@ -345,7 +349,7 @@ trait HasEvents
      * Register a deleting model event with the dispatcher.
 	 * 向调度程序注册一个删除模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function deleting($callback)
@@ -357,7 +361,7 @@ trait HasEvents
      * Register a deleted model event with the dispatcher.
 	 * 向调度程序注册已删除的模型事件
      *
-     * @param  \Illuminate\Events\QueuedClosure|\Closure|string|array  $callback
+     * @param  \Illuminate\Events\QueuedClosure|\Closure|string  $callback
      * @return void
      */
     public static function deleted($callback)
@@ -366,7 +370,7 @@ trait HasEvents
     }
 
     /**
-     * Remove all the event listeners for the model.
+     * Remove all of the event listeners for the model.
 	 * 删除模型的所有事件监听器
      *
      * @return void

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，助手，表格样式
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,6 +19,7 @@ use Symfony\Component\Console\Exception\LogicException;
 
 /**
  * Defines the styles for a Table.
+ * 为表定义样式。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Саша Стаменковић <umpirsky@gmail.com>
@@ -23,37 +27,38 @@ use Symfony\Component\Console\Exception\LogicException;
  */
 class TableStyle
 {
-    private string $paddingChar = ' ';
-    private string $horizontalOutsideBorderChar = '-';
-    private string $horizontalInsideBorderChar = '-';
-    private string $verticalOutsideBorderChar = '|';
-    private string $verticalInsideBorderChar = '|';
-    private string $crossingChar = '+';
-    private string $crossingTopRightChar = '+';
-    private string $crossingTopMidChar = '+';
-    private string $crossingTopLeftChar = '+';
-    private string $crossingMidRightChar = '+';
-    private string $crossingBottomRightChar = '+';
-    private string $crossingBottomMidChar = '+';
-    private string $crossingBottomLeftChar = '+';
-    private string $crossingMidLeftChar = '+';
-    private string $crossingTopLeftBottomChar = '+';
-    private string $crossingTopMidBottomChar = '+';
-    private string $crossingTopRightBottomChar = '+';
-    private string $headerTitleFormat = '<fg=black;bg=white;options=bold> %s </>';
-    private string $footerTitleFormat = '<fg=black;bg=white;options=bold> %s </>';
-    private string $cellHeaderFormat = '<info>%s</info>';
-    private string $cellRowFormat = '%s';
-    private string $cellRowContentFormat = ' %s ';
-    private string $borderFormat = '%s';
-    private int $padType = \STR_PAD_RIGHT;
+    private $paddingChar = ' ';
+    private $horizontalOutsideBorderChar = '-';
+    private $horizontalInsideBorderChar = '-';
+    private $verticalOutsideBorderChar = '|';
+    private $verticalInsideBorderChar = '|';
+    private $crossingChar = '+';
+    private $crossingTopRightChar = '+';
+    private $crossingTopMidChar = '+';
+    private $crossingTopLeftChar = '+';
+    private $crossingMidRightChar = '+';
+    private $crossingBottomRightChar = '+';
+    private $crossingBottomMidChar = '+';
+    private $crossingBottomLeftChar = '+';
+    private $crossingMidLeftChar = '+';
+    private $crossingTopLeftBottomChar = '+';
+    private $crossingTopMidBottomChar = '+';
+    private $crossingTopRightBottomChar = '+';
+    private $headerTitleFormat = '<fg=black;bg=white;options=bold> %s </>';
+    private $footerTitleFormat = '<fg=black;bg=white;options=bold> %s </>';
+    private $cellHeaderFormat = '<info>%s</info>';
+    private $cellRowFormat = '%s';
+    private $cellRowContentFormat = ' %s ';
+    private $borderFormat = '%s';
+    private $padType = \STR_PAD_RIGHT;
 
     /**
      * Sets padding character, used for cell padding.
+	 * 设置填充字符,用于单元格填充
      *
      * @return $this
      */
-    public function setPaddingChar(string $paddingChar): static
+    public function setPaddingChar(string $paddingChar)
     {
         if (!$paddingChar) {
             throw new LogicException('The padding char must not be empty.');
@@ -66,14 +71,18 @@ class TableStyle
 
     /**
      * Gets padding character, used for cell padding.
+	 * 获取填充字符,用于单元格填充
+     *
+     * @return string
      */
-    public function getPaddingChar(): string
+    public function getPaddingChar()
     {
         return $this->paddingChar;
     }
 
     /**
      * Sets horizontal border characters.
+	 * 设置水平边框字符。
      *
      * <code>
      * ╔═══════════════╤══════════════════════════╤══════════════════╗
@@ -88,7 +97,7 @@ class TableStyle
      *
      * @return $this
      */
-    public function setHorizontalBorderChars(string $outside, ?string $inside = null): static
+    public function setHorizontalBorderChars(string $outside, ?string $inside = null): self
     {
         $this->horizontalOutsideBorderChar = $outside;
         $this->horizontalInsideBorderChar = $inside ?? $outside;
@@ -113,7 +122,7 @@ class TableStyle
      *
      * @return $this
      */
-    public function setVerticalBorderChars(string $outside, ?string $inside = null): static
+    public function setVerticalBorderChars(string $outside, ?string $inside = null): self
     {
         $this->verticalOutsideBorderChar = $outside;
         $this->verticalInsideBorderChar = $inside ?? $outside;
@@ -123,6 +132,7 @@ class TableStyle
 
     /**
      * Gets border characters.
+	 * 获取边框字符
      *
      * @internal
      */
@@ -138,6 +148,7 @@ class TableStyle
 
     /**
      * Sets crossing characters.
+	 * 设置交叉字符。
      *
      * Example:
      * <code>
@@ -167,7 +178,7 @@ class TableStyle
      *
      * @return $this
      */
-    public function setCrossingChars(string $cross, string $topLeft, string $topMid, string $topRight, string $midRight, string $bottomRight, string $bottomMid, string $bottomLeft, string $midLeft, ?string $topLeftBottom = null, ?string $topMidBottom = null, ?string $topRightBottom = null): static
+    public function setCrossingChars(string $cross, string $topLeft, string $topMid, string $topRight, string $midRight, string $bottomRight, string $bottomMid, string $bottomLeft, string $midLeft, ?string $topLeftBottom = null, ?string $topMidBottom = null, ?string $topRightBottom = null): self
     {
         $this->crossingChar = $cross;
         $this->crossingTopLeftChar = $topLeft;
@@ -187,6 +198,7 @@ class TableStyle
 
     /**
      * Sets default crossing character used for each cross.
+	 * 设置每个十字的默认交叉字符
      *
      * @see {@link setCrossingChars()} for setting each crossing individually.
      */
@@ -197,14 +209,18 @@ class TableStyle
 
     /**
      * Gets crossing character.
+	 * 得到交叉字符
+     *
+     * @return string
      */
-    public function getCrossingChar(): string
+    public function getCrossingChar()
     {
         return $this->crossingChar;
     }
 
     /**
      * Gets crossing characters.
+	 * 得到交叉字符
      *
      * @internal
      */
@@ -228,10 +244,11 @@ class TableStyle
 
     /**
      * Sets header cell format.
+	 * 设置标题单元格格式
      *
      * @return $this
      */
-    public function setCellHeaderFormat(string $cellHeaderFormat): static
+    public function setCellHeaderFormat(string $cellHeaderFormat)
     {
         $this->cellHeaderFormat = $cellHeaderFormat;
 
@@ -240,18 +257,22 @@ class TableStyle
 
     /**
      * Gets header cell format.
+	 * 获取标题单元格格式
+     *
+     * @return string
      */
-    public function getCellHeaderFormat(): string
+    public function getCellHeaderFormat()
     {
         return $this->cellHeaderFormat;
     }
 
     /**
      * Sets row cell format.
+	 * 设置行单元格格式
      *
      * @return $this
      */
-    public function setCellRowFormat(string $cellRowFormat): static
+    public function setCellRowFormat(string $cellRowFormat)
     {
         $this->cellRowFormat = $cellRowFormat;
 
@@ -260,18 +281,22 @@ class TableStyle
 
     /**
      * Gets row cell format.
+	 * 获取行单元格格式
+     *
+     * @return string
      */
-    public function getCellRowFormat(): string
+    public function getCellRowFormat()
     {
         return $this->cellRowFormat;
     }
 
     /**
      * Sets row cell content format.
+	 * 设置行单元格内容格式
      *
      * @return $this
      */
-    public function setCellRowContentFormat(string $cellRowContentFormat): static
+    public function setCellRowContentFormat(string $cellRowContentFormat)
     {
         $this->cellRowContentFormat = $cellRowContentFormat;
 
@@ -280,18 +305,22 @@ class TableStyle
 
     /**
      * Gets row cell content format.
+	 * 获取行单元格内容格式
+     *
+     * @return string
      */
-    public function getCellRowContentFormat(): string
+    public function getCellRowContentFormat()
     {
         return $this->cellRowContentFormat;
     }
 
     /**
      * Sets table border format.
+	 * 设置表边框格式
      *
      * @return $this
      */
-    public function setBorderFormat(string $borderFormat): static
+    public function setBorderFormat(string $borderFormat)
     {
         $this->borderFormat = $borderFormat;
 
@@ -300,18 +329,22 @@ class TableStyle
 
     /**
      * Gets table border format.
+	 * 获取表边框格式
+     *
+     * @return string
      */
-    public function getBorderFormat(): string
+    public function getBorderFormat()
     {
         return $this->borderFormat;
     }
 
     /**
      * Sets cell padding type.
+	 * 设置单元格填充类型
      *
      * @return $this
      */
-    public function setPadType(int $padType): static
+    public function setPadType(int $padType)
     {
         if (!\in_array($padType, [\STR_PAD_LEFT, \STR_PAD_RIGHT, \STR_PAD_BOTH], true)) {
             throw new InvalidArgumentException('Invalid padding type. Expected one of (STR_PAD_LEFT, STR_PAD_RIGHT, STR_PAD_BOTH).');
@@ -324,8 +357,11 @@ class TableStyle
 
     /**
      * Gets cell padding type.
+	 * 获取单元格填充类型
+     *
+     * @return int
      */
-    public function getPadType(): int
+    public function getPadType()
     {
         return $this->padType;
     }
@@ -338,7 +374,7 @@ class TableStyle
     /**
      * @return $this
      */
-    public function setHeaderTitleFormat(string $format): static
+    public function setHeaderTitleFormat(string $format): self
     {
         $this->headerTitleFormat = $format;
 
@@ -353,7 +389,7 @@ class TableStyle
     /**
      * @return $this
      */
-    public function setFooterTitleFormat(string $format): static
+    public function setFooterTitleFormat(string $format): self
     {
         $this->footerTitleFormat = $format;
 

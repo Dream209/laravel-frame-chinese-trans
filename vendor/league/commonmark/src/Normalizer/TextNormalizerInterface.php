@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，标准化器，文本规范化接口
+ */
 
 declare(strict_types=1);
 
@@ -15,6 +18,7 @@ namespace League\CommonMark\Normalizer;
 
 /**
  * Creates a normalized version of the given input text
+ * 创建给定输入文本的规范化版本
  */
 interface TextNormalizerInterface
 {

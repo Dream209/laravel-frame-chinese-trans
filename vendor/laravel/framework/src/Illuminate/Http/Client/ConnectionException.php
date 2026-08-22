@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，Http，连接异常
+ * Illuminate，Http，客户端，连接异常
  */
 
 namespace Illuminate\Http\Client;

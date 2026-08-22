@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，前物质，数据，前端问题数据解析器接口
+ */
 
 declare(strict_types=1);
 

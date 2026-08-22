@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，节点，节点
+ */
 
 declare(strict_types=1);
 
@@ -72,6 +75,7 @@ abstract class Node
 
     /**
      * Inserts the $sibling node after $this
+	 * 在$this之后插入$sibling节点
      */
     public function insertAfter(Node $sibling): void
     {
@@ -180,6 +184,7 @@ abstract class Node
 
     /**
      * Adds $child as the very first child of $this
+	 * 添加$child作为$this的第一个子元素
      */
     public function prependChild(Node $child): void
     {
@@ -194,6 +199,7 @@ abstract class Node
 
     /**
      * Detaches all child nodes of given node
+	 * 对给定节点的所有子节点进行分离
      */
     public function detachChildren(): void
     {
@@ -206,6 +212,7 @@ abstract class Node
 
     /**
      * Replace all children of given node with collection of another
+	 * 将给定节点的所有子替换为另一个节点
      *
      * @param iterable<Node> $children
      */
@@ -234,6 +241,7 @@ abstract class Node
 
     /**
      * Clone the current node and its children
+	 * 克隆当前节点及其儿童
      *
      * WARNING: This is a recursive function and should not be called on deeply-nested node trees!
      */

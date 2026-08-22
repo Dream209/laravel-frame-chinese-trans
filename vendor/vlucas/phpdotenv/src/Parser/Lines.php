@@ -1,4 +1,7 @@
 <?php
+/**
+ * Webmozart，分析程序，行
+ */
 
 declare(strict_types=1);
 
@@ -11,6 +14,7 @@ final class Lines
 {
     /**
      * This class is a singleton.
+	 * 这个类是单例
      *
      * @codeCoverageIgnore
      *
@@ -23,6 +27,7 @@ final class Lines
 
     /**
      * Process the array of lines of environment variables.
+	 * 处理环境变量行数组。
      *
      * This will produce an array of raw entries, one per variable.
      *
@@ -49,12 +54,13 @@ final class Lines
 
     /**
      * Used to make all multiline variable process.
+	 * 用于制作所有多行可变工艺
      *
      * @param bool     $multiline
      * @param string   $line
      * @param string[] $buffer
      *
-     * @return array{bool,string, string[]}
+     * @return array{bool,string,string[]}
      */
     private static function multilineProcess(bool $multiline, string $line, array $buffer)
     {
@@ -80,6 +86,7 @@ final class Lines
 
     /**
      * Determine if the given line can be the start of a multiline variable.
+	 * 确定给定的行是否可以作为多行变量的开始
      *
      * @param string $line
      *
@@ -94,6 +101,7 @@ final class Lines
 
     /**
      * Determine if the given line can be the start of a multiline variable.
+	 * 确定给定的行是否可以作为多行变量的开始
      *
      * @param string $line
      * @param bool   $started
@@ -113,6 +121,7 @@ final class Lines
 
     /**
      * Determine if the line in the file is a comment or whitespace.
+	 * 确定文件中的行是注释还是空白
      *
      * @param string $line
      *

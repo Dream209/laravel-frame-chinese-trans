@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，HTTP缓存，Ssi
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,18 +19,22 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Ssi implements the SSI capabilities to Request and Response instances.
+ * Ssi实现了Ssi的请求和响应实例。
  *
  * @author Sebastian Krebs <krebs.seb@gmail.com>
  */
 class Ssi extends AbstractSurrogate
 {
-    public function getName(): string
+    /**
+     * {@inheritdoc}
+     */
+    public function getName()
     {
         return 'ssi';
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function addSurrogateControl(Response $response)
     {
@@ -36,12 +43,18 @@ class Ssi extends AbstractSurrogate
         }
     }
 
-    public function renderIncludeTag(string $uri, ?string $alt = null, bool $ignoreErrors = true, string $comment = ''): string
+    /**
+     * {@inheritdoc}
+     */
+    public function renderIncludeTag(string $uri, ?string $alt = null, bool $ignoreErrors = true, string $comment = '')
     {
-        return \sprintf('<!--#include virtual="%s" -->', $uri);
+        return sprintf('<!--#include virtual="%s" -->', $uri);
     }
 
-    public function process(Request $request, Response $response): Response
+    /**
+     * {@inheritdoc}
+     */
+    public function process(Request $request, Response $response)
     {
         $type = $response->headers->get('Content-Type');
         if (empty($type)) {

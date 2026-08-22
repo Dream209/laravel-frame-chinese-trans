@@ -1,4 +1,9 @@
 <?php declare(strict_types=1);
+
+/**
+ * SebastianBergmann，CodeCoverage，驱动，Pcov 驱动
+ */
+
 /*
  * This file is part of phpunit/php-code-coverage.
  *
@@ -23,6 +28,7 @@ use SebastianBergmann\CodeCoverage\RawCodeCoverageData;
 
 /**
  * @internal This class is not covered by the backward compatibility promise for phpunit/php-code-coverage
+ * 这个类并没有被phpunit / php - code覆盖的向后兼容承诺所覆盖
  */
 final class PcovDriver extends Driver
 {

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Psr，Http，消息，消息接口
+ */
 
 namespace Psr\Http\Message;
 
@@ -18,6 +21,7 @@ interface MessageInterface
 {
     /**
      * Retrieves the HTTP protocol version as a string.
+	 * 作为字符串检索HTTP协议版本。
      *
      * The string MUST contain only the HTTP version number (e.g., "1.1", "1.0").
      *
@@ -27,6 +31,7 @@ interface MessageInterface
 
     /**
      * Return an instance with the specified HTTP protocol version.
+	 * 返回具有指定HTTP协议版本的实例。
      *
      * The version string MUST contain only the HTTP version number (e.g.,
      * "1.1", "1.0").
@@ -42,6 +47,7 @@ interface MessageInterface
 
     /**
      * Retrieves all message header values.
+	 * 检索所有消息头值。
      *
      * The keys represent the header name as it will be sent over the wire, and
      * each value is an array of strings associated with the header.
@@ -69,6 +75,7 @@ interface MessageInterface
 
     /**
      * Checks if a header exists by the given case-insensitive name.
+	 * 根据给定的不区分大小写的名称检查标题是否存在。
      *
      * @param string $name Case-insensitive header field name.
      * @return bool Returns true if any header names match the given header
@@ -79,6 +86,7 @@ interface MessageInterface
 
     /**
      * Retrieves a message header value by the given case-insensitive name.
+	 * 根据给定的不区分大小写的名称检索消息头值。
      *
      * This method returns an array of all the header values of the given
      * case-insensitive header name.
@@ -95,6 +103,7 @@ interface MessageInterface
 
     /**
      * Retrieves a comma-separated string of the values for a single header.
+	 * 检索单个标头的值的逗号分隔字符串。
      *
      * This method returns all of the header values of the given
      * case-insensitive header name as a string concatenated together using
@@ -116,6 +125,7 @@ interface MessageInterface
 
     /**
      * Return an instance with the provided value replacing the specified header.
+	 * 返回一个实例，用提供的值替换指定的标头。
      *
      * While header names are case-insensitive, the casing of the header will
      * be preserved by this function, and returned from getHeaders().
@@ -133,6 +143,7 @@ interface MessageInterface
 
     /**
      * Return an instance with the specified header appended with the given value.
+	 * 返回一个实例，其中指定的头文件附加给定的值。
      *
      * Existing values for the specified header will be maintained. The new
      * value(s) will be appended to the existing list. If the header did not
@@ -151,6 +162,7 @@ interface MessageInterface
 
     /**
      * Return an instance without the specified header.
+	 * 返回一个没有指定标头的实例。
      *
      * Header resolution MUST be done without case-sensitivity.
      *
@@ -165,6 +177,7 @@ interface MessageInterface
 
     /**
      * Gets the body of the message.
+	 * 获取消息的主体
      *
      * @return StreamInterface Returns the body as a stream.
      */
@@ -172,6 +185,7 @@ interface MessageInterface
 
     /**
      * Return an instance with the specified message body.
+	 * 返回具有指定消息体的实例。
      *
      * The body MUST be a StreamInterface object.
      *

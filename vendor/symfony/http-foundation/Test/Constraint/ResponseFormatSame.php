@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，测试，约束，响应格式相同
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,13 +20,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Asserts that the response is in the given format.
+ * 断言响应是否是给定的格式
  *
  * @author Kévin Dunglas <dunglas@gmail.com>
  */
 final class ResponseFormatSame extends Constraint
 {
-    private Request $request;
-    private ?string $format;
+    private $request;
+    private $format;
 
     public function __construct(Request $request, ?string $format)
     {
@@ -31,6 +35,9 @@ final class ResponseFormatSame extends Constraint
         $this->format = $format;
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function toString(): string
     {
         return 'format is '.($this->format ?? 'null');
@@ -38,6 +45,8 @@ final class ResponseFormatSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function matches($response): bool
     {
@@ -46,6 +55,8 @@ final class ResponseFormatSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function failureDescription($response): string
     {
@@ -54,6 +65,8 @@ final class ResponseFormatSame extends Constraint
 
     /**
      * @param Response $response
+     *
+     * {@inheritdoc}
      */
     protected function additionalFailureDescription($response): string
     {

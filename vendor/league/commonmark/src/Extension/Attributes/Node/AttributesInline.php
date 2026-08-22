@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，Extension，属性，节点，属性内联
+ */
 
 /*
  * This file is part of the league/commonmark package.

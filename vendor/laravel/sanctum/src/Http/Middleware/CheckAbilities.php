@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，Http，中间件，检查能力
+ */
 
 namespace Laravel\Sanctum\Http\Middleware;
 
@@ -9,6 +12,7 @@ class CheckAbilities
 {
     /**
      * Handle the incoming request.
+	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next

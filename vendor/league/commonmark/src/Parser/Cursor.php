@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，解析器，游标
+ */
 
 declare(strict_types=1);
 
@@ -30,6 +33,7 @@ class Cursor
      *
      * It's possible for this to be 1 char past the end, meaning we've parsed all chars and have
      * reached the end.  In this state, any character-returning method MUST return null.
+	 * 这是可能的,因为它已经结束了,这意味着我们已经解析了所有的chars。
      */
     private int $currentPosition = 0;
 
@@ -73,6 +77,7 @@ class Cursor
 
     /**
      * Returns the position of the next character which is not a space (or tab)
+	 * 返回下一个非空格（或制表符）字符的位置
      */
     public function getNextNonSpacePosition(): int
     {
@@ -110,6 +115,7 @@ class Cursor
 
     /**
      * Returns the next character which isn't a space (or tab)
+	 * 返回一个不是空格(或选项卡)的下一个字符
      */
     public function getNextNonSpaceCharacter(): ?string
     {
@@ -127,6 +133,7 @@ class Cursor
 
     /**
      * Calculates the current indent (number of spaces after current position)
+	 * 计算当前缩进(当前位置后空间的数量)
      */
     public function getIndent(): int
     {
@@ -139,6 +146,7 @@ class Cursor
 
     /**
      * Whether the cursor is indented to INDENT_LEVEL
+	 * 游标是否缩进INDENT_LEVEL
      */
     public function isIndented(): bool
     {
@@ -185,6 +193,7 @@ class Cursor
 
     /**
      * Returns the next character (or null, if none) without advancing forwards
+	 * 返回下一个字符（如果没有，则为空），而不向前推进。
      */
     public function peek(int $offset = 1): ?string
     {
@@ -193,6 +202,7 @@ class Cursor
 
     /**
      * Whether the remainder is blank
+	 * 剩下的是空白的
      */
     public function isBlank(): bool
     {
@@ -209,6 +219,7 @@ class Cursor
 
     /**
      * Move the cursor forwards
+	 * 移动光标向前移动
      *
      * @param int  $characters       Number of characters to advance by
      * @param bool $advanceByColumns Whether to advance by columns instead of spaces
@@ -275,6 +286,7 @@ class Cursor
 
     /**
      * Advances the cursor by a single space or tab, if present
+	 * 将光标移动一个空格或制表符（如果存在）
      */
     public function advanceBySpaceOrTab(): bool
     {
@@ -291,6 +303,7 @@ class Cursor
 
     /**
      * Parse zero or more space/tab characters
+	 * 解析零或多个空格/标签字符
      *
      * @return int Number of positions moved
      */
@@ -315,6 +328,7 @@ class Cursor
 
     /**
      * Parse zero or more space characters, including at most one newline.
+	 * 解析零或更多的空格字符,包括最多一条新线。
      *
      * Tab characters are not parsed with this function.
      *
@@ -346,6 +360,7 @@ class Cursor
 
     /**
      * Move the position to the very end of the line
+	 * 把位置移动到直线的末端
      *
      * @return int The number of characters moved
      */
@@ -392,6 +407,7 @@ class Cursor
 
     /**
      * Try to match a regular expression
+	 * 试着与正则表达式相匹配
      *
      * Returns the matching text and advances to the end of that match
      *
@@ -426,6 +442,7 @@ class Cursor
 
     /**
      * Encapsulates the current state of this cursor in case you need to rollback later.
+	 * 封装此游标的当前状态，以便以后需要回滚。
      *
      * WARNING: Do not parse or use the return value for ANYTHING except for
      * passing it back into restoreState(), as the number of values and their
@@ -445,6 +462,7 @@ class Cursor
 
     /**
      * Restore the cursor to a previous state.
+	 * 将光标恢复到以前的状态。
      *
      * Pass in the value previously obtained by calling saveState().
      */

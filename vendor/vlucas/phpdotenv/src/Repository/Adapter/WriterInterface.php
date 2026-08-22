@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dotenv，Repository，适配器，写入接口
+ */
 
 declare(strict_types=1);
 
@@ -8,6 +11,7 @@ interface WriterInterface
 {
     /**
      * Write to an environment variable, if possible.
+	 * 如果可能的话,写入环境变量
      *
      * @param non-empty-string $name
      * @param string           $value
@@ -18,6 +22,7 @@ interface WriterInterface
 
     /**
      * Delete an environment variable, if possible.
+	 * 如果可能的话,删除一个环境变量
      *
      * @param non-empty-string $name
      *

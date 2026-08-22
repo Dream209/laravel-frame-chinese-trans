@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，通知，匿名通报
+ * Illuminate，通知，匿名通知
  */
 
 namespace Illuminate\Notifications;
@@ -20,6 +20,7 @@ class AnonymousNotifiable
 
     /**
      * Add routing information to the target.
+	 * 向目标器添加路由信息
      *
      * @param  string  $channel
      * @param  mixed  $route
@@ -40,6 +41,7 @@ class AnonymousNotifiable
 
     /**
      * Send the given notification.
+	 * 发送给定的通知
      *
      * @param  mixed  $notification
      * @return void
@@ -51,6 +53,7 @@ class AnonymousNotifiable
 
     /**
      * Send the given notification immediately.
+	 * 立即发送给定的通知
      *
      * @param  mixed  $notification
      * @return void
@@ -62,6 +65,7 @@ class AnonymousNotifiable
 
     /**
      * Get the notification routing information for the given driver.
+	 * 获取给定驱动程序的通知路由信息
      *
      * @param  string  $driver
      * @return mixed

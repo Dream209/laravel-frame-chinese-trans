@@ -1,15 +1,19 @@
 <?php
+/**
+ * Illuminate，验证，规则，数据库规则
+ */
 
 namespace Illuminate\Validation\Rules;
 
 use Closure;
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 trait DatabaseRule
 {
     /**
      * The table to run the query against.
+	 * 要运行查询的表
      *
      * @var string
      */
@@ -17,6 +21,7 @@ trait DatabaseRule
 
     /**
      * The column to check on.
+	 * 要检查的列
      *
      * @var string
      */
@@ -24,6 +29,7 @@ trait DatabaseRule
 
     /**
      * The extra where clauses for the query.
+	 * 查询的额外where子句
      *
      * @var array
      */
@@ -31,6 +37,7 @@ trait DatabaseRule
 
     /**
      * The array of custom query callbacks.
+	 * 自定义查询回调函数数组
      *
      * @var array
      */
@@ -38,6 +45,7 @@ trait DatabaseRule
 
     /**
      * Create a new rule instance.
+	 * 创建新的规则实例
      *
      * @param  string  $table
      * @param  string  $column
@@ -52,20 +60,21 @@ trait DatabaseRule
 
     /**
      * Resolves the name of the table from the given string.
+	 * 从给定字符串中解析表的名称
      *
      * @param  string  $table
      * @return string
      */
     public function resolveTableName($table)
     {
-        if (! str_contains($table, '\\') || ! class_exists($table)) {
+        if (! Str::contains($table, '\\') || ! class_exists($table)) {
             return $table;
         }
 
         if (is_subclass_of($table, Model::class)) {
             $model = new $table;
 
-            if (str_contains($model->getTable(), '.')) {
+            if (Str::contains($model->getTable(), '.')) {
                 return $table;
             }
 
@@ -79,14 +88,15 @@ trait DatabaseRule
 
     /**
      * Set a "where" constraint on the query.
+	 * 在查询上设置"where"约束
      *
      * @param  \Closure|string  $column
-     * @param  \Illuminate\Contracts\Support\Arrayable|array|string|int|null  $value
+     * @param  array|string|int|null  $value
      * @return $this
      */
     public function where($column, $value = null)
     {
-        if ($value instanceof Arrayable || is_array($value)) {
+        if (is_array($value)) {
             return $this->whereIn($column, $value);
         }
 
@@ -105,14 +115,15 @@ trait DatabaseRule
 
     /**
      * Set a "where not" constraint on the query.
+	 * 在查询上设置"where not"约束
      *
      * @param  string  $column
-     * @param  \Illuminate\Contracts\Support\Arrayable|array|string  $value
+     * @param  array|string  $value
      * @return $this
      */
     public function whereNot($column, $value)
     {
-        if ($value instanceof Arrayable || is_array($value)) {
+        if (is_array($value)) {
             return $this->whereNotIn($column, $value);
         }
 
@@ -121,6 +132,7 @@ trait DatabaseRule
 
     /**
      * Set a "where null" constraint on the query.
+	 * 在查询上设置"where null"约束
      *
      * @param  string  $column
      * @return $this
@@ -132,6 +144,7 @@ trait DatabaseRule
 
     /**
      * Set a "where not null" constraint on the query.
+	 * 在查询上设置"where not null"约束
      *
      * @param  string  $column
      * @return $this
@@ -143,12 +156,13 @@ trait DatabaseRule
 
     /**
      * Set a "where in" constraint on the query.
+	 * 在查询上设置"where in"约束
      *
      * @param  string  $column
-     * @param  \Illuminate\Contracts\Support\Arrayable|array  $values
+     * @param  array  $values
      * @return $this
      */
-    public function whereIn($column, $values)
+    public function whereIn($column, array $values)
     {
         return $this->where(function ($query) use ($column, $values) {
             $query->whereIn($column, $values);
@@ -157,12 +171,13 @@ trait DatabaseRule
 
     /**
      * Set a "where not in" constraint on the query.
+	 * 在查询上设置"where not in"约束
      *
      * @param  string  $column
-     * @param  \Illuminate\Contracts\Support\Arrayable|array  $values
+     * @param  array  $values
      * @return $this
      */
-    public function whereNotIn($column, $values)
+    public function whereNotIn($column, array $values)
     {
         return $this->where(function ($query) use ($column, $values) {
             $query->whereNotIn($column, $values);
@@ -170,33 +185,8 @@ trait DatabaseRule
     }
 
     /**
-     * Ignore soft deleted models during the existence check.
-     *
-     * @param  string  $deletedAtColumn
-     * @return $this
-     */
-    public function withoutTrashed($deletedAtColumn = 'deleted_at')
-    {
-        $this->whereNull($deletedAtColumn);
-
-        return $this;
-    }
-
-    /**
-     * Only include soft deleted models during the existence check.
-     *
-     * @param  string  $deletedAtColumn
-     * @return $this
-     */
-    public function onlyTrashed($deletedAtColumn = 'deleted_at')
-    {
-        $this->whereNotNull($deletedAtColumn);
-
-        return $this;
-    }
-
-    /**
      * Register a custom query callback.
+	 * 注册一个自定义查询回调
      *
      * @param  \Closure  $callback
      * @return $this
@@ -210,6 +200,7 @@ trait DatabaseRule
 
     /**
      * Get the custom query callbacks for the rule.
+	 * 获取规则的自定义查询回调
      *
      * @return array
      */
@@ -220,6 +211,7 @@ trait DatabaseRule
 
     /**
      * Format the where clauses.
+	 * 格式化where子句
      *
      * @return string
      */

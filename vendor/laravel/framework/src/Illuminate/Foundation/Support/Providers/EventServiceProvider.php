@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，支持，提供商，事件服务提供商
+ * Illuminate，基础，支持，提供商，事件服务提供者
  */
 
 namespace Illuminate\Foundation\Support\Providers;
@@ -13,27 +13,23 @@ class EventServiceProvider extends ServiceProvider
 {
     /**
      * The event handler mappings for the application.
+	 * 应用程序的事件处理程序映射
      *
-     * @var array<string, array<int, string>>
+     * @var array
      */
     protected $listen = [];
 
     /**
-     * The subscribers to register.
+     * The subscriber classes to register.
+	 * 要注册的订阅者类
      *
      * @var array
      */
     protected $subscribe = [];
 
     /**
-     * The model observers to register.
-     *
-     * @var array
-     */
-    protected $observers = [];
-
-    /**
      * Register the application's event listeners.
+	 * 注册应用的事件侦听器
      *
      * @return void
      */
@@ -43,7 +39,7 @@ class EventServiceProvider extends ServiceProvider
             $events = $this->getEvents();
 
             foreach ($events as $event => $listeners) {
-                foreach (array_unique($listeners, SORT_REGULAR) as $listener) {
+                foreach (array_unique($listeners) as $listener) {
                     Event::listen($event, $listener);
                 }
             }
@@ -51,15 +47,12 @@ class EventServiceProvider extends ServiceProvider
             foreach ($this->subscribe as $subscriber) {
                 Event::subscribe($subscriber);
             }
-
-            foreach ($this->observers as $model => $observers) {
-                $model::observe($observers);
-            }
         });
     }
 
     /**
      * Boot any application services.
+	 * 启动任何应用服务
      *
      * @return void
      */
@@ -70,6 +63,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Get the events and handlers.
+	 * 得到事件和处理程序
      *
      * @return array
      */
@@ -80,6 +74,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Get the discovered events and listeners for the application.
+	 * 获取已发现的应用程序事件和监听器
      *
      * @return array
      */
@@ -99,6 +94,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Get the discovered events for the application.
+	 * 获取已发现的应用程序事件
      *
      * @return array
      */
@@ -111,6 +107,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Determine if events and listeners should be automatically discovered.
+	 * 确定是否应该自动发现事件和监听器
      *
      * @return bool
      */
@@ -121,6 +118,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Discover the events and listeners for the application.
+	 * 发现应用程序的事件和监听器
      *
      * @return array
      */
@@ -140,6 +138,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Get the listener directories that should be used to discover events.
+	 * 获取应该用于发现事件的监听器目录
      *
      * @return array
      */
@@ -152,6 +151,7 @@ class EventServiceProvider extends ServiceProvider
 
     /**
      * Get the base path to be used during event discovery.
+	 * 获取要在事件发现期间使用的基本路径
      *
      * @return string
      */

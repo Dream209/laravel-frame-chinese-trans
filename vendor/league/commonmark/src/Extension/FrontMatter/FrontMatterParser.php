@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，前物质，前物质解析器
+ */
 
 declare(strict_types=1);
 
@@ -50,6 +53,7 @@ final class FrontMatterParser implements FrontMatterParserInterface
         }
 
         // Parse the resulting YAML data
+		// 解析得到的YAML数据
         $data = $this->frontMatterParser->parse($frontMatter);
 
         // Advance through any remaining newlines which separated the front matter from the Markdown text

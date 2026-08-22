@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，Config，异常，配置异常接口
+ */
 
 declare(strict_types=1);
 
@@ -15,6 +18,7 @@ namespace League\Config\Exception;
 
 /**
  * Marker interface for any/all exceptions thrown by this library
+ * 该库抛出的任何/所有异常的标记接口
  */
 interface ConfigurationExceptionInterface extends \Throwable
 {

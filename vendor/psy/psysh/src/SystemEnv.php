@@ -1,4 +1,7 @@
 <?php
+/**
+ * Psy，系统 Env
+ */
 
 /*
  * This file is part of Psy Shell.
@@ -13,6 +16,7 @@ namespace Psy;
 
 /**
  * Environment variables implementation via getenv().
+ * 通过getenv（）实现环境变量。
  */
 class SystemEnv implements EnvInterface
 {

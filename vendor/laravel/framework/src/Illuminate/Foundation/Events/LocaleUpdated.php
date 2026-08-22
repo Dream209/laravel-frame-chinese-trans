@@ -9,6 +9,7 @@ class LocaleUpdated
 {
     /**
      * The new locale.
+	 * 新的语言设置
      *
      * @var string
      */
@@ -16,6 +17,7 @@ class LocaleUpdated
 
     /**
      * Create a new event instance.
+	 * 创建新的事件实例
      *
      * @param  string  $locale
      * @return void

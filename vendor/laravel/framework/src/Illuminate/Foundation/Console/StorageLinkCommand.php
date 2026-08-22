@@ -1,15 +1,17 @@
 <?php
+/**
+ * Illuminate，基础，控制台，storage:link 存储链路命令
+ */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'storage:link')]
 class StorageLinkCommand extends Command
 {
     /**
      * The console command signature.
+	 * 控制台命令签名
      *
      * @var string
      */
@@ -18,18 +20,8 @@ class StorageLinkCommand extends Command
                 {--force : Recreate existing symbolic links}';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'storage:link';
-
-    /**
      * The console command description.
+	 * console命令说明
      *
      * @var string
      */
@@ -37,6 +29,7 @@ class StorageLinkCommand extends Command
 
     /**
      * Execute the console command.
+	 * 执行控制台命令
      *
      * @return void
      */
@@ -46,7 +39,7 @@ class StorageLinkCommand extends Command
 
         foreach ($this->links() as $link => $target) {
             if (file_exists($link) && ! $this->isRemovableSymlink($link, $this->option('force'))) {
-                $this->components->error("The [$link] link already exists.");
+                $this->error("The [$link] link already exists.");
                 continue;
             }
 
@@ -60,12 +53,15 @@ class StorageLinkCommand extends Command
                 $this->laravel->make('files')->link($target, $link);
             }
 
-            $this->components->info("The [$link] link has been connected to [$target].");
+            $this->info("The [$link] link has been connected to [$target].");
         }
+
+        $this->info('The links have been created.');
     }
 
     /**
      * Get the symbolic links that are configured for the application.
+	 * 获取为应用程序配置的符号链接
      *
      * @return array
      */
@@ -77,6 +73,7 @@ class StorageLinkCommand extends Command
 
     /**
      * Determine if the provided path is a symlink that can be removed.
+	 * 确定所提供的路径是否是可以删除的符号链接
      *
      * @param  string  $link
      * @param  bool  $force

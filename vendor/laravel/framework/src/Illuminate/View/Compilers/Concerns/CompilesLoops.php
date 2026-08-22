@@ -1,13 +1,15 @@
 <?php
+/**
+ * Illuminate，视图，编译，问题，编译循环
+ */
 
 namespace Illuminate\View\Compilers\Concerns;
-
-use Illuminate\Contracts\View\ViewCompilationException;
 
 trait CompilesLoops
 {
     /**
      * Counter to keep track of nested forelse statements.
+	 * 计数器来跟踪嵌套的前句语句
      *
      * @var int
      */
@@ -15,21 +17,16 @@ trait CompilesLoops
 
     /**
      * Compile the for-else statements into valid PHP.
+	 * 将for-else语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
-     *
-     * @throws \Illuminate\Contracts\View\ViewCompilationException
      */
     protected function compileForelse($expression)
     {
         $empty = '$__empty_'.++$this->forElseCounter;
 
-        preg_match('/\( *(.+) +as +(.+)\)$/is', $expression ?? '', $matches);
-
-        if (count($matches) === 0) {
-            throw new ViewCompilationException('Malformed @forelse statement.');
-        }
+        preg_match('/\( *(.*) +as *(.*)\)$/is', $expression, $matches);
 
         $iteratee = trim($matches[1]);
 
@@ -44,6 +41,7 @@ trait CompilesLoops
 
     /**
      * Compile the for-else-empty and empty statements into valid PHP.
+	 * 将for-else-empty和empty语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -61,6 +59,7 @@ trait CompilesLoops
 
     /**
      * Compile the end-for-else statements into valid PHP.
+	 * 将end-for-else语句编译成有效的PHP
      *
      * @return string
      */
@@ -71,6 +70,7 @@ trait CompilesLoops
 
     /**
      * Compile the end-empty statements into valid PHP.
+	 * 将end-empty语句编译成有效的PHP
      *
      * @return string
      */
@@ -81,6 +81,7 @@ trait CompilesLoops
 
     /**
      * Compile the for statements into valid PHP.
+	 * 将for语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -92,19 +93,14 @@ trait CompilesLoops
 
     /**
      * Compile the for-each statements into valid PHP.
+	 * 将for-each语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
-     *
-     * @throws \Illuminate\Contracts\View\ViewCompilationException
      */
     protected function compileForeach($expression)
     {
-        preg_match('/\( *(.+) +as +(.*)\)$/is', $expression ?? '', $matches);
-
-        if (count($matches) === 0) {
-            throw new ViewCompilationException('Malformed @foreach statement.');
-        }
+        preg_match('/\( *(.*) +as *(.*)\)$/is', $expression, $matches);
 
         $iteratee = trim($matches[1]);
 
@@ -119,6 +115,7 @@ trait CompilesLoops
 
     /**
      * Compile the break statements into valid PHP.
+	 * 将break语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -136,6 +133,7 @@ trait CompilesLoops
 
     /**
      * Compile the continue statements into valid PHP.
+	 * 将continue语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -153,6 +151,7 @@ trait CompilesLoops
 
     /**
      * Compile the end-for statements into valid PHP.
+	 * 将end-for语句编译成有效的PHP
      *
      * @return string
      */
@@ -163,6 +162,7 @@ trait CompilesLoops
 
     /**
      * Compile the end-for-each statements into valid PHP.
+	 * 将end-for-each语句编译成有效的PHP
      *
      * @return string
      */
@@ -173,6 +173,7 @@ trait CompilesLoops
 
     /**
      * Compile the while statements into valid PHP.
+	 * 将while语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -184,6 +185,7 @@ trait CompilesLoops
 
     /**
      * Compile the end-while statements into valid PHP.
+	 * 将结束while语句编译成有效的PHP
      *
      * @return string
      */

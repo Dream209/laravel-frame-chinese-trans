@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 基础, Http, 维护模式旁路Cookie
+ * Illuminate，基础，Http，维护模式旁路Cookie
  */
 
 namespace Illuminate\Foundation\Http;
@@ -12,6 +12,7 @@ class MaintenanceModeBypassCookie
 {
     /**
      * Create a new maintenance mode bypass cookie.
+	 * 创建新的维护模式旁路cookie
      *
      * @param  string  $key
      * @return \Symfony\Component\HttpFoundation\Cookie
@@ -23,11 +24,12 @@ class MaintenanceModeBypassCookie
         return new Cookie('laravel_maintenance', base64_encode(json_encode([
             'expires_at' => $expiresAt->getTimestamp(),
             'mac' => hash_hmac('sha256', $expiresAt->getTimestamp(), $key),
-        ])), $expiresAt, config('session.path'), config('session.domain'));
+        ])), $expiresAt);
     }
 
     /**
      * Determine if the given maintenance mode bypass cookie is valid.
+	 * 确定给定的维护模式旁路cookie是否有效
      *
      * @param  string  $cookie
      * @param  string  $key

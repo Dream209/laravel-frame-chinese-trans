@@ -10,12 +10,12 @@ use Closure;
 use Illuminate\Contracts\Support\DeferringDisplayableValue;
 use Illuminate\Support\Enumerable;
 use IteratorAggregate;
-use Traversable;
 
 class InvokableComponentVariable implements DeferringDisplayableValue, IteratorAggregate
 {
     /**
      * The callable instance to resolve the variable value.
+	 * 解析变量值的可调用实例
      *
      * @var \Closure
      */
@@ -23,6 +23,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Create a new variable instance.
+	 * 创建一个新的变量实例
      *
      * @param  \Closure  $callable
      * @return void
@@ -34,6 +35,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Resolve the displayable value that the class is deferring.
+	 * 解析类要延迟的可显示值
      *
      * @return \Illuminate\Contracts\Support\Htmlable|string
      */
@@ -44,10 +46,12 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Get an interator instance for the variable.
+	 * 获取变量的交互器实例
      *
      * @return \ArrayIterator
      */
-    public function getIterator(): Traversable
+    #[\ReturnTypeWillChange]
+    public function getIterator()
     {
         $result = $this->__invoke();
 
@@ -56,6 +60,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Dynamically proxy attribute access to the variable.
+	 * 动态代理属性访问变量
      *
      * @param  string  $key
      * @return mixed
@@ -67,6 +72,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Dynamically proxy method access to the variable.
+	 * 动态代理方法访问变量
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -79,6 +85,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Resolve the variable.
+	 * 解析变量
      *
      * @return mixed
      */
@@ -89,6 +96,7 @@ class InvokableComponentVariable implements DeferringDisplayableValue, IteratorA
 
     /**
      * Resolve the variable as a string.
+	 * 将变量解析为字符串
      *
      * @return mixed
      */

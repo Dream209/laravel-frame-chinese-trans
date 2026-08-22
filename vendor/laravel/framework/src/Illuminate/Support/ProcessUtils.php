@@ -1,12 +1,13 @@
 <?php
 /**
- * Illuminate, 支持, 进程工具套件
+ * Illuminate，支持，进程常用工具
  */
 
 namespace Illuminate\Support;
 
 /**
  * ProcessUtils is a bunch of utility methods.
+ * ProcessUtils是一堆实用程序方法
  *
  * This class was originally copied from Symfony 3.
  */
@@ -14,6 +15,7 @@ class ProcessUtils
 {
     /**
      * Escapes a string to be used as a shell argument.
+	 * 转义要用作shell参数的字符串
      *
      * @param  string  $argument
      * @return string
@@ -25,7 +27,7 @@ class ProcessUtils
         // @see https://bugs.php.net/bug.php?id=43784
         // @see https://bugs.php.net/bug.php?id=49446
         if ('\\' === DIRECTORY_SEPARATOR) {
-            if ($argument === '') {
+            if ('' === $argument) {
                 return '""';
             }
 
@@ -33,14 +35,14 @@ class ProcessUtils
             $quote = false;
 
             foreach (preg_split('/(")/', $argument, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE) as $part) {
-                if ($part === '"') {
+                if ('"' === $part) {
                     $escapedArgument .= '\\"';
                 } elseif (self::isSurroundedBy($part, '%')) {
                     // Avoid environment variable expansion
                     $escapedArgument .= '^%"'.substr($part, 1, -1).'"^%';
                 } else {
                     // escape trailing backslash
-                    if (str_ends_with($part, '\\')) {
+                    if ('\\' === substr($part, -1)) {
                         $part .= '\\';
                     }
                     $quote = true;
@@ -60,6 +62,7 @@ class ProcessUtils
 
     /**
      * Is the given string surrounded by the given character?
+	 * 给定字符串是否被给定字符包围？
      *
      * @param  string  $arg
      * @param  string  $char
@@ -67,6 +70,6 @@ class ProcessUtils
      */
     protected static function isSurroundedBy($arg, $char)
     {
-        return strlen($arg) > 2 && $char === $arg[0] && $char === $arg[strlen($arg) - 1];
+        return 2 < strlen($arg) && $char === $arg[0] && $char === $arg[strlen($arg) - 1];
     }
 }

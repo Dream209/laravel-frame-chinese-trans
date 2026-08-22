@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，支持，特性，反射闭包
+ */
 
 namespace Illuminate\Support\Traits;
 
@@ -11,6 +14,7 @@ trait ReflectsClosures
 {
     /**
      * Get the class name of the first parameter of the given Closure.
+	 * 获取给定闭包的第一个参数的类名
      *
      * @param  \Closure  $closure
      * @return string
@@ -35,6 +39,7 @@ trait ReflectsClosures
 
     /**
      * Get the class names of the first parameter of the given Closure, including union types.
+	 * 获取给定闭包的第一个参数的类名，包括联合类型。
      *
      * @param  \Closure  $closure
      * @return array
@@ -67,6 +72,7 @@ trait ReflectsClosures
 
     /**
      * Get the class names / types of the parameters of the given Closure.
+	 * 获取给定闭包参数的类名/类型
      *
      * @param  \Closure  $closure
      * @return array

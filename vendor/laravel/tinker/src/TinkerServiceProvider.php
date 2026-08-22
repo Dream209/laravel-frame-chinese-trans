@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Tinker，Tinker 服务提供商
+ */
 
 namespace Laravel\Tinker;
 
@@ -12,6 +15,7 @@ class TinkerServiceProvider extends ServiceProvider implements DeferrableProvide
 {
     /**
      * Boot the service provider.
+	 * 启动服务提供者
      *
      * @return void
      */

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，CI，Github 动作报告
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,12 +18,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Utility class for Github actions.
+ * Github操作的实用类。
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  */
 class GithubActionReporter
 {
-    private OutputInterface $output;
+    private $output;
 
     /**
      * @see https://github.com/actions/toolkit/blob/5e5e1b7aacba68a53836a34db4a288c3c1c1585b/packages/core/src/command.ts#L80-L85
@@ -54,6 +58,7 @@ class GithubActionReporter
 
     /**
      * Output an error using the Github annotations format.
+	 * 使用Github注释格式输出错误
      *
      * @see https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-commands-for-github-actions#setting-an-error-message
      */
@@ -64,6 +69,7 @@ class GithubActionReporter
 
     /**
      * Output a warning using the Github annotations format.
+	 * 使用Github注释格式输出警告
      *
      * @see https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-commands-for-github-actions#setting-a-warning-message
      */
@@ -74,6 +80,7 @@ class GithubActionReporter
 
     /**
      * Output a debug log using the Github annotations format.
+	 * 使用Github注释格式输出调试日志
      *
      * @see https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-commands-for-github-actions#setting-a-debug-message
      */
@@ -89,11 +96,11 @@ class GithubActionReporter
 
         if (!$file) {
             // No file provided, output the message solely:
-            $this->output->writeln(\sprintf('::%s::%s', $type, $message));
+            $this->output->writeln(sprintf('::%s::%s', $type, $message));
 
             return;
         }
 
-        $this->output->writeln(\sprintf('::%s file=%s,line=%s,col=%s::%s', $type, strtr($file, self::ESCAPED_PROPERTIES), strtr($line ?? 1, self::ESCAPED_PROPERTIES), strtr($col ?? 0, self::ESCAPED_PROPERTIES), $message));
+        $this->output->writeln(sprintf('::%s file=%s,line=%s,col=%s::%s', $type, strtr($file, self::ESCAPED_PROPERTIES), strtr($line ?? 1, self::ESCAPED_PROPERTIES), strtr($col ?? 0, self::ESCAPED_PROPERTIES), $message));
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，标准化器，文本标准化器
+ */
 
 /*
  * This file is part of the league/commonmark package.
@@ -15,6 +18,7 @@ namespace League\CommonMark\Normalizer;
 
 /***
  * Normalize text input using the steps given by the CommonMark spec to normalize labels
+ * 使用CommonMark规范给出的代码来规范文本输入,以规范标签
  *
  * @see https://spec.commonmark.org/0.29/#matches
  *

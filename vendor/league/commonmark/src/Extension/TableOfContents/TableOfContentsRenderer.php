@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，目录，目录渲染器
+ */
 
 declare(strict_types=1);
 

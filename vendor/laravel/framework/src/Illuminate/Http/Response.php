@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, Http, 响应
+ * Illuminate，Http，响应
  */
 
 namespace Illuminate\Http;
@@ -23,6 +23,7 @@ class Response extends SymfonyResponse
 
     /**
      * Create a new HTTP response.
+	 * 创建一个新的HTTP响应
      *
      * @param  mixed  $content
      * @param  int  $status
@@ -42,19 +43,22 @@ class Response extends SymfonyResponse
 
     /**
      * Set the content on the response.
+	 * 设置响应的内容
      *
      * @param  mixed  $content
      * @return $this
      *
      * @throws \InvalidArgumentException
      */
-    public function setContent(mixed $content): static
+    public function setContent($content)
     {
         $this->original = $content;
 
         // If the content is "JSONable" we will set the appropriate header and convert
         // the content to JSON. This is useful when returning something like models
         // from routes that will be automatically transformed to their JSON form.
+		// 如果内容是"JSONable"，我们将设置适当的标头并进行转换内容到JSON。
+		// 当从路由返回类似模型的数据时，这非常有用，因为这些数据会自动转换为 JSON 格式。
         if ($this->shouldBeJson($content)) {
             $this->header('Content-Type', 'application/json');
 
@@ -68,6 +72,7 @@ class Response extends SymfonyResponse
         // If this content implements the "Renderable" interface then we will call the
         // render method on the object so we will avoid any "__toString" exceptions
         // that might be thrown and have their errors obscured by PHP's handling.
+		// 如果这个内容实现了"Renderable"接口，那么我们将调用对象上的渲染方法。
         elseif ($content instanceof Renderable) {
             $content = $content->render();
         }
@@ -79,6 +84,7 @@ class Response extends SymfonyResponse
 
     /**
      * Determine if the given content should be turned into JSON.
+	 * 确定是否应该将给定的内容转换为JSON
      *
      * @param  mixed  $content
      * @return bool
@@ -94,6 +100,7 @@ class Response extends SymfonyResponse
 
     /**
      * Morph the given content into JSON.
+	 * 将给定的内容转换为JSON
      *
      * @param  mixed  $content
      * @return string

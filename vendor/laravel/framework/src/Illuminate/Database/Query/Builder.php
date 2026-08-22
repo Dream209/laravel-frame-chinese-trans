@@ -1,15 +1,13 @@
 <?php
 /**
- * Illuminate，数据库，查询，构建者
+ * Illuminate，数据库，查询，生成器
  */
 
 namespace Illuminate\Database\Query;
 
 use BackedEnum;
-use Carbon\CarbonPeriod;
 use Closure;
 use DateTimeInterface;
-use Illuminate\Contracts\Database\Query\Builder as BuilderContract;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Concerns\BuildsQueries;
 use Illuminate\Database\Concerns\ExplainsQueries;
@@ -29,7 +27,7 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 
-class Builder implements BuilderContract
+class Builder
 {
     use BuildsQueries, ExplainsQueries, ForwardsCalls, Macroable {
         __call as macroCall;
@@ -111,14 +109,6 @@ class Builder implements BuilderContract
      * @var string
      */
     public $from;
-
-    /**
-     * The index hint for the query.
-	 * 查询的索引提示
-     *
-     * @var \Illuminate\Database\Query\IndexHint
-     */
-    public $indexHint;
 
     /**
      * The table joins for the query.
@@ -233,7 +223,7 @@ class Builder implements BuilderContract
     public $operators = [
         '=', '<', '>', '<=', '>=', '<>', '!=', '<=>',
         'like', 'like binary', 'not like', 'ilike',
-        '&', '|', '^', '<<', '>>', '&~', 'is', 'is not',
+        '&', '|', '^', '<<', '>>', '&~',
         'rlike', 'not rlike', 'regexp', 'not regexp',
         '~', '~*', '!~', '!~*', 'similar to',
         'not similar to', 'not ilike', '~~*', '!~~*',
@@ -259,7 +249,7 @@ class Builder implements BuilderContract
 
     /**
      * Create a new query builder instance.
-	 * 创建一个新的查询生成器实例
+	 * 创建新的查询生成器实例
      *
      * @param  \Illuminate\Database\ConnectionInterface  $connection
      * @param  \Illuminate\Database\Query\Grammars\Grammar|null  $grammar
@@ -286,7 +276,6 @@ class Builder implements BuilderContract
     {
         $this->columns = [];
         $this->bindings['select'] = [];
-
         $columns = is_array($columns) ? $columns : func_get_args();
 
         foreach ($columns as $as => $column) {
@@ -342,7 +331,7 @@ class Builder implements BuilderContract
      * Makes "from" fetch from a subquery.
 	 * 从子查询中获取"from"
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|string  $query
+     * @param  \Closure|\Illuminate\Database\Query\Builder|string  $query
      * @param  string  $as
      * @return $this
      *
@@ -376,7 +365,7 @@ class Builder implements BuilderContract
      * Creates a subquery and parse it.
 	 * 创建一个子查询并解析它
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|string  $query
+     * @param  \Closure|\Illuminate\Database\Query\Builder|string  $query
      * @return array
      */
     protected function createSub($query)
@@ -431,7 +420,7 @@ class Builder implements BuilderContract
             $this->getConnection()->getDatabaseName()) {
             $databaseName = $query->getConnection()->getDatabaseName();
 
-            if (! str_starts_with($query->from, $databaseName) && ! str_contains($query->from, '.')) {
+            if (strpos($query->from, $databaseName) !== 0 && strpos($query->from, '.') === false) {
                 $query->from($databaseName.'.'.$query->from);
             }
         }
@@ -458,10 +447,6 @@ class Builder implements BuilderContract
 
                 $this->selectSub($column, $as);
             } else {
-                if (is_array($this->columns) && in_array($column, $this->columns, true)) {
-                    continue;
-                }
-
                 $this->columns[] = $column;
             }
         }
@@ -473,6 +458,7 @@ class Builder implements BuilderContract
      * Force the query to only return distinct results.
 	 * 强制查询只返回不同的结果
      *
+     * @param  mixed  ...$distinct
      * @return $this
      */
     public function distinct()
@@ -492,7 +478,7 @@ class Builder implements BuilderContract
      * Set the table which the query is targeting.
 	 * 设置查询所针对的表
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|string  $table
+     * @param  \Closure|\Illuminate\Database\Query\Builder|string  $table
      * @param  string|null  $as
      * @return $this
      */
@@ -503,48 +489,6 @@ class Builder implements BuilderContract
         }
 
         $this->from = $as ? "{$table} as {$as}" : $table;
-
-        return $this;
-    }
-
-    /**
-     * Add an index hint to suggest a query index.
-	 * 添加索引提示以建议查询索引
-     *
-     * @param  string  $index
-     * @return $this
-     */
-    public function useIndex($index)
-    {
-        $this->indexHint = new IndexHint('hint', $index);
-
-        return $this;
-    }
-
-    /**
-     * Add an index hint to force a query index.
-	 * 添加索引提示来强制查询索引
-     *
-     * @param  string  $index
-     * @return $this
-     */
-    public function forceIndex($index)
-    {
-        $this->indexHint = new IndexHint('force', $index);
-
-        return $this;
-    }
-
-    /**
-     * Add an index hint to ignore a query index.
-	 * 添加索引提示以忽略查询索引
-     *
-     * @param  string  $index
-     * @return $this
-     */
-    public function ignoreIndex($index)
-    {
-        $this->indexHint = new IndexHint('ignore', $index);
 
         return $this;
     }
@@ -568,7 +512,7 @@ class Builder implements BuilderContract
         // If the first "column" of the join is really a Closure instance the developer
         // is trying to build a join with a complex "on" clause containing more than
         // one condition, so we'll add the join and call a Closure with the query.
-		// 如果连接的第一个"列"确实是一个Closure实例，则开发人员可以。
+		// 如果连接的第一个"列"确实是一个Closure实例，则开发人员试图建立一个连接与一个复杂的"on"子句包含超过。
         if ($first instanceof Closure) {
             $first($join);
 
@@ -580,6 +524,7 @@ class Builder implements BuilderContract
         // If the column is simply a string, we can assume the join simply has a basic
         // "on" clause with a single condition. So we will just build the join with
         // this simple join clauses attached to it. There is not a join callback.
+		// 如果列只是一个字符串，我们可以假设连接只有一个基本的。
         else {
             $method = $where ? 'where' : 'on';
 
@@ -750,7 +695,7 @@ class Builder implements BuilderContract
      * Add a subquery cross join to the query.
 	 * 向查询添加子查询交叉连接
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|string  $query
+     * @param  \Closure|\Illuminate\Database\Query\Builder|string  $query
      * @param  string  $as
      * @return $this
      */
@@ -783,11 +728,11 @@ class Builder implements BuilderContract
 
     /**
      * Merge an array of where clauses and bindings.
-	 * 合并where子句和绑定的数组
+	 * 获取一个新的连接子句
      *
      * @param  array  $wheres
      * @param  array  $bindings
-     * @return $this
+     * @return void
      */
     public function mergeWheres($wheres, $bindings)
     {
@@ -796,8 +741,6 @@ class Builder implements BuilderContract
         $this->bindings['where'] = array_values(
             array_merge($this->bindings['where'], (array) $bindings)
         );
-
-        return $this;
     }
 
     /**
@@ -823,13 +766,15 @@ class Builder implements BuilderContract
         // Here we will make some assumptions about the operator. If only 2 values are
         // passed to the method, we will assume that the operator is an equals sign
         // and keep going. Otherwise, we'll require the operator to be passed in.
+		// 这里我们将对运算符做一些假设。如果只有2个值传递给该方法时，我们将假定操作符是一个等号。
         [$value, $operator] = $this->prepareValueAndOperator(
             $value, $operator, func_num_args() === 2
         );
 
-        // If the column is actually a Closure instance, we will assume the developer
-        // wants to begin a nested where statement which is wrapped in parentheses.
-        // We will add that Closure to the query and return back out immediately.
+        // If the columns is actually a Closure instance, we will assume the developer
+        // wants to begin a nested where statement which is wrapped in parenthesis.
+        // We'll add that Closure to the query then return back out immediately.
+		// 如果列实际上是一个Closure实例，我们将假定开发人员想要开始一个嵌套的where语句，该语句用括号括起来。
         if ($column instanceof Closure && is_null($operator)) {
             return $this->whereNested($column, $boolean);
         }
@@ -837,6 +782,7 @@ class Builder implements BuilderContract
         // If the column is a Closure instance and there is an operator value, we will
         // assume the developer wants to run a subquery and then compare the result
         // of that subquery with the given value that was provided to the method.
+		// 如果列是一个Closure实例，并且有一个操作符值，我们将假设开发人员想要运行一个子查询，然后比较结果。
         if ($this->isQueryable($column) && ! is_null($operator)) {
             [$sub, $bindings] = $this->createSub($column);
 
@@ -847,6 +793,7 @@ class Builder implements BuilderContract
         // If the given operator is not found in the list of valid operators we will
         // assume that the developer is just short-cutting the '=' operators and
         // we will set the operators to '=' and set the values appropriately.
+		// 如果给定的操作符未在有效操作符列表中找到，则将假设开发人员只是简化了'='操作符。
         if ($this->invalidOperator($operator)) {
             [$value, $operator] = [$operator, '='];
         }
@@ -854,6 +801,7 @@ class Builder implements BuilderContract
         // If the value is a Closure, it means the developer is performing an entire
         // sub-select within the query and we will need to compile the sub-select
         // within the where clause to get the appropriate query record results.
+		// 如果该值是Closure，则意味着开发人员正在执行一个完整的子选择在查询中。
         if ($value instanceof Closure) {
             return $this->whereSub($column, $operator, $value, $boolean);
         }
@@ -861,6 +809,7 @@ class Builder implements BuilderContract
         // If the value is "null", we will just assume the developer wants to add a
         // where null clause to the query. So, we will allow a short-cut here to
         // that method for convenience so the developer doesn't have to check.
+		// 如果值为"null"，我们将假设开发人员想要添加空子句在哪里查询。
         if (is_null($value)) {
             return $this->whereNull($column, $boolean, $operator !== '=');
         }
@@ -870,7 +819,8 @@ class Builder implements BuilderContract
         // If the column is making a JSON reference we'll check to see if the value
         // is a boolean. If it is, we'll add the raw boolean string as an actual
         // value to the query to ensure this is properly handled by the query.
-        if (str_contains($column, '->') && is_bool($value)) {
+		// 如果列正在进行JSON引用，我们将检查该值是否为布尔。
+        if (Str::contains($column, '->') && is_bool($value)) {
             $value = new Expression($value ? 'true' : 'false');
 
             if (is_string($column)) {
@@ -885,6 +835,7 @@ class Builder implements BuilderContract
         // Now that we are working with just a simple query we can put the elements
         // in our array and add the query binding to our array of bindings that
         // will be bound to each SQL statements when it is finally executed.
+		// 现在我们正在处理一个简单的查询，我们可以放入元素并将查询绑定添加到绑定数组中。
         $this->wheres[] = compact(
             'type', 'column', 'operator', 'value', 'boolean'
         );
@@ -912,7 +863,7 @@ class Builder implements BuilderContract
                 if (is_numeric($key) && is_array($value)) {
                     $query->{$method}(...array_values($value));
                 } else {
-                    $query->{$method}($key, '=', $value, $boolean);
+                    $query->$method($key, '=', $value, $boolean);
                 }
             }
         }, $boolean);
@@ -945,6 +896,7 @@ class Builder implements BuilderContract
 	 * 确定给定的操作符和值组合是否合法
      *
      * Prevents using Null values with invalid operators.
+	 * 防止对无效操作符使用Null值
      *
      * @param  string  $operator
      * @param  mixed  $value
@@ -1001,43 +953,8 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Add a basic "where not" clause to the query.
-	 * 在查询中添加一个基本的"where not"子句
-     *
-     * @param  \Closure|string|array  $column
-     * @param  mixed  $operator
-     * @param  mixed  $value
-     * @param  string  $boolean
-     * @return $this
-     */
-    public function whereNot($column, $operator = null, $value = null, $boolean = 'and')
-    {
-        if (is_array($column)) {
-            return $this->whereNested(function ($query) use ($column, $operator, $value, $boolean) {
-                $query->where($column, $operator, $value, $boolean);
-            }, $boolean.' not');
-        }
-
-        return $this->where($column, $operator, $value, $boolean.' not');
-    }
-
-    /**
-     * Add an "or where not" clause to the query.
-	 * 在查询中添加"or where not"子句
-     *
-     * @param  \Closure|string|array  $column
-     * @param  mixed  $operator
-     * @param  mixed  $value
-     * @return $this
-     */
-    public function orWhereNot($column, $operator = null, $value = null)
-    {
-        return $this->whereNot($column, $operator, $value, 'or');
-    }
-
-    /**
      * Add a "where" clause comparing two columns to the query.
-	 * 添加一个"where"子句，比较查询中的两列。
+	 * 添加一个"where"子句，比较查询中的两列
      *
      * @param  string|array  $first
      * @param  string|null  $operator
@@ -1050,7 +967,7 @@ class Builder implements BuilderContract
         // If the column is an array, we will assume it is an array of key-value pairs
         // and can add them each as a where clause. We will maintain the boolean we
         // received when the method was called and pass it into the nested where.
-		// 如果列是一个数组，我们将假定它是一个键值对数组。
+		// 如果列是一个数组，我们将假定它是一个键值对数组并且可以将它们分别作为where子句添加。
         if (is_array($first)) {
             return $this->addArrayOfWheres($first, $boolean, 'whereColumn');
         }
@@ -1058,6 +975,7 @@ class Builder implements BuilderContract
         // If the given operator is not found in the list of valid operators we will
         // assume that the developer is just short-cutting the '=' operators and
         // we will set the operators to '=' and set the values appropriately.
+		// 如果给定的操作符未在有效操作符列表中找到，我们将假设开发人员只是简化了'='操作符。
         if ($this->invalidOperator($operator)) {
             [$second, $operator] = [$operator, '='];
         }
@@ -1065,6 +983,7 @@ class Builder implements BuilderContract
         // Finally, we will add this where clause into this array of clauses that we
         // are building for the query. All of them will be compiled via a grammar
         // once the query is about to be executed and run against the database.
+		// 最后，我们将把这个where子句添加到这个子句数组中。
         $type = 'Column';
 
         $this->wheres[] = compact(
@@ -1134,9 +1053,9 @@ class Builder implements BuilderContract
         $type = $not ? 'NotIn' : 'In';
 
         // If the value is a query builder instance we will assume the developer wants to
-        // look for any values that exist within this given query. So, we will add the
+        // look for any values that exists within this given query. So we will add the
         // query accordingly so that this query is properly executed when it is run.
-		// 如果该值是一个查询生成器实例，我们将假设开发人员希望这样做。
+		// 如果该值是一个查询生成器实例，我们将假设开发人员希望查找这个给定查询中存在的任何值。
         if ($this->isQueryable($values)) {
             [$query, $bindings] = $this->createSub($values);
 
@@ -1148,19 +1067,17 @@ class Builder implements BuilderContract
         // Next, if the value is Arrayable we need to cast it to its raw array form so we
         // have the underlying array value instead of an Arrayable object which is not
         // able to be added as a binding, etc. We will then add to the wheres array.
+		// 接下来，如果值是Arrayable，我们需要将其转换为原始数组形式。
         if ($values instanceof Arrayable) {
             $values = $values->toArray();
         }
 
         $this->wheres[] = compact('type', 'column', 'values', 'boolean');
 
-        if (count($values) !== count(Arr::flatten($values, 1))) {
-            throw new InvalidArgumentException('Nested arrays may not be passed to whereIn method.');
-        }
-
-        // Finally, we'll add a binding for each value unless that value is an expression
+        // Finally we'll add a binding for each values unless that value is an expression
         // in which case we will just skip over it since it will be the query as a raw
         // string and not as a parameterized place-holder to be replaced by the PDO.
+		// 最后，我们将为每个值添加绑定，除非该值是表达式。
         $this->addBinding($this->cleanBindings($values), 'where');
 
         return $this;
@@ -1195,7 +1112,7 @@ class Builder implements BuilderContract
 
     /**
      * Add an "or where not in" clause to the query.
-	 * 在查询中添加"or where not in"子句
+	 * 在查询中添加"或不在"子句
      *
      * @param  string  $column
      * @param  mixed  $values
@@ -1223,8 +1140,6 @@ class Builder implements BuilderContract
         if ($values instanceof Arrayable) {
             $values = $values->toArray();
         }
-
-        $values = Arr::flatten($values);
 
         foreach ($values as &$value) {
             $value = (int) $value;
@@ -1325,18 +1240,14 @@ class Builder implements BuilderContract
 	 * 向查询添加where between语句
      *
      * @param  string|\Illuminate\Database\Query\Expression  $column
-     * @param  iterable  $values
+     * @param  array  $values
      * @param  string  $boolean
      * @param  bool  $not
      * @return $this
      */
-    public function whereBetween($column, iterable $values, $boolean = 'and', $not = false)
+    public function whereBetween($column, array $values, $boolean = 'and', $not = false)
     {
         $type = 'between';
-
-        if ($values instanceof CarbonPeriod) {
-            $values = $values->toArray();
-        }
 
         $this->wheres[] = compact('type', 'column', 'values', 'boolean', 'not');
 
@@ -1369,10 +1280,10 @@ class Builder implements BuilderContract
 	 * 在查询中添加or where between语句
      *
      * @param  string  $column
-     * @param  iterable  $values
+     * @param  array  $values
      * @return $this
      */
-    public function orWhereBetween($column, iterable $values)
+    public function orWhereBetween($column, array $values)
     {
         return $this->whereBetween($column, $values, 'or');
     }
@@ -1395,11 +1306,11 @@ class Builder implements BuilderContract
 	 * 向查询添加where not between语句
      *
      * @param  string  $column
-     * @param  iterable  $values
+     * @param  array  $values
      * @param  string  $boolean
      * @return $this
      */
-    public function whereNotBetween($column, iterable $values, $boolean = 'and')
+    public function whereNotBetween($column, array $values, $boolean = 'and')
     {
         return $this->whereBetween($column, $values, $boolean, true);
     }
@@ -1423,10 +1334,10 @@ class Builder implements BuilderContract
 	 * 在查询中添加or where not between语句
      *
      * @param  string  $column
-     * @param  iterable  $values
+     * @param  array  $values
      * @return $this
      */
-    public function orWhereNotBetween($column, iterable $values)
+    public function orWhereNotBetween($column, array $values)
     {
         return $this->whereNotBetween($column, $values, 'or');
     }
@@ -1460,7 +1371,7 @@ class Builder implements BuilderContract
      * Add a "where date" statement to the query.
 	 * 向查询添加"where date"语句
      *
-     * @param  string  $column
+     * @param  \Illuminate\Database\Query\Expression|string  $column
      * @param  string  $operator
      * @param  \DateTimeInterface|string|null  $value
      * @param  string  $boolean
@@ -1483,7 +1394,7 @@ class Builder implements BuilderContract
 
     /**
      * Add an "or where date" statement to the query.
-	 * 向查询添加"or where dat"语句
+	 * 向查询添加"or where date"语句
      *
      * @param  string  $column
      * @param  string  $operator
@@ -1548,7 +1459,7 @@ class Builder implements BuilderContract
      *
      * @param  string  $column
      * @param  string  $operator
-     * @param  \DateTimeInterface|string|int|null  $value
+     * @param  \DateTimeInterface|string|null  $value
      * @param  string  $boolean
      * @return $this
      */
@@ -1565,7 +1476,7 @@ class Builder implements BuilderContract
         }
 
         if (! $value instanceof Expression) {
-            $value = sprintf('%02d', $value);
+            $value = str_pad($value, 2, '0', STR_PAD_LEFT);
         }
 
         return $this->addDateBasedWhere('Day', $column, $operator, $value, $boolean);
@@ -1577,7 +1488,7 @@ class Builder implements BuilderContract
      *
      * @param  string  $column
      * @param  string  $operator
-     * @param  \DateTimeInterface|string|int|null  $value
+     * @param  \DateTimeInterface|string|null  $value
      * @return $this
      */
     public function orWhereDay($column, $operator, $value = null)
@@ -1595,7 +1506,7 @@ class Builder implements BuilderContract
      *
      * @param  string  $column
      * @param  string  $operator
-     * @param  \DateTimeInterface|string|int|null  $value
+     * @param  \DateTimeInterface|string|null  $value
      * @param  string  $boolean
      * @return $this
      */
@@ -1612,7 +1523,7 @@ class Builder implements BuilderContract
         }
 
         if (! $value instanceof Expression) {
-            $value = sprintf('%02d', $value);
+            $value = str_pad($value, 2, '0', STR_PAD_LEFT);
         }
 
         return $this->addDateBasedWhere('Month', $column, $operator, $value, $boolean);
@@ -1624,7 +1535,7 @@ class Builder implements BuilderContract
      *
      * @param  string  $column
      * @param  string  $operator
-     * @param  \DateTimeInterface|string|int|null  $value
+     * @param  \DateTimeInterface|string|null  $value
      * @return $this
      */
     public function orWhereMonth($column, $operator, $value = null)
@@ -1711,7 +1622,7 @@ class Builder implements BuilderContract
      */
     public function whereNested(Closure $callback, $boolean = 'and')
     {
-        $callback($query = $this->forNestedWhere());
+        call_user_func($callback, $query = $this->forNestedWhere());
 
         return $this->addNestedWhereQuery($query, $boolean);
     }
@@ -1765,8 +1676,8 @@ class Builder implements BuilderContract
         // Once we have the query instance we can simply execute it so it can add all
         // of the sub-select's conditions to itself, and then we can cache it off
         // in the array of where clauses for the "main" parent query instance.
-		// 一旦我们有了查询实例，我们可以简单地执行它，这样它就可以添加所有。
-        $callback($query = $this->forSubQuery());
+		// 一旦我们有了查询实例，我们可以简单地执行它，这样它就可以添加所有子选择的条件。
+        call_user_func($callback, $query = $this->forSubQuery());
 
         $this->wheres[] = compact(
             'type', 'column', 'operator', 'query', 'boolean'
@@ -1794,7 +1705,7 @@ class Builder implements BuilderContract
         // the developer may cleanly specify the entire exists query and we will
         // compile the whole thing in the grammar and insert it into the SQL.
 		// 与子选择子句类似，我们将这样创建一个新的查询实例。
-        $callback($query);
+        call_user_func($callback, $query);
 
         return $this->addWhereExistsQuery($query, $boolean, $not);
     }
@@ -1923,7 +1834,7 @@ class Builder implements BuilderContract
 
     /**
      * Add an "or where JSON contains" clause to the query.
-	 * 向查询中添加"or where JSON contains"子句
+	 * 向查询中添加"或JSON包含的地方"子句
      *
      * @param  string  $column
      * @param  mixed  $value
@@ -1950,7 +1861,7 @@ class Builder implements BuilderContract
 
     /**
      * Add an "or where JSON not contains" clause to the query.
-	 * 在查询中添加"or where JSON not contains"子句
+	 * 在查询中添加"或JSON不包含的地方"子句
      *
      * @param  string  $column
      * @param  mixed  $value
@@ -1962,63 +1873,8 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Add a clause that determines if a JSON path exists to the query.
-	 * 添加一个子句，用于确定查询是否存在JSON路径。
-     *
-     * @param  string  $column
-     * @param  string  $boolean
-     * @param  bool  $not
-     * @return $this
-     */
-    public function whereJsonContainsKey($column, $boolean = 'and', $not = false)
-    {
-        $type = 'JsonContainsKey';
-
-        $this->wheres[] = compact('type', 'column', 'boolean', 'not');
-
-        return $this;
-    }
-
-    /**
-     * Add an "or" clause that determines if a JSON path exists to the query.
-	 * 添加一个"or"子句，用于确定查询是否存在JSON路径。
-     *
-     * @param  string  $column
-     * @return $this
-     */
-    public function orWhereJsonContainsKey($column)
-    {
-        return $this->whereJsonContainsKey($column, 'or');
-    }
-
-    /**
-     * Add a clause that determines if a JSON path does not exist to the query.
-	 * 向查询添加一个子句，用于确定JSON路径是否不存在。
-     *
-     * @param  string  $column
-     * @param  string  $boolean
-     * @return $this
-     */
-    public function whereJsonDoesntContainKey($column, $boolean = 'and')
-    {
-        return $this->whereJsonContainsKey($column, $boolean, true);
-    }
-
-    /**
-     * Add an "or" clause that determines if a JSON path does not exist to the query.
-	 * 向查询添加一个"or"子句，用于确定JSON路径是否不存在。
-     *
-     * @param  string  $column
-     * @return $this
-     */
-    public function orWhereJsonDoesntContainKey($column)
-    {
-        return $this->whereJsonDoesntContainKey($column, 'or');
-    }
-
-    /**
      * Add a "where JSON length" clause to the query.
-	 * 向查询添加"where JSON length"子句
+	 * 向查询添加"where JSON长度"子句
      *
      * @param  string  $column
      * @param  mixed  $operator
@@ -2045,7 +1901,7 @@ class Builder implements BuilderContract
 
     /**
      * Add an "or where JSON length" clause to the query.
-	 * 向查询中添加"or where JSON length"子句
+	 * 向查询中添加"或where JSON长度"子句
      *
      * @param  string  $column
      * @param  mixed  $operator
@@ -2080,7 +1936,7 @@ class Builder implements BuilderContract
         // The connector variable will determine which connector will be used for the
         // query condition. We will change it as we come across new boolean values
         // in the dynamic method strings, which could contain a number of these.
-		// 连接器变量将决定将使用哪个连接器
+		// 连接器变量将决定将使用哪个连接器。
         $connector = 'and';
 
         $index = 0;
@@ -2089,6 +1945,8 @@ class Builder implements BuilderContract
             // If the segment is not a boolean connector, we can assume it is a column's name
             // and we will add it to the query as a new constraint as a where clause, then
             // we can keep iterating through the dynamic method string's segments again.
+			// 如果段不是布尔连接器，则可以假定它是一个列名。
+			// 我们将把它作为where子句的新约束添加到查询中。
             if ($segment !== 'And' && $segment !== 'Or') {
                 $this->addDynamic($segment, $connector, $parameters, $index);
 
@@ -2098,6 +1956,7 @@ class Builder implements BuilderContract
             // Otherwise, we will store the connector so we know how the next where clause we
             // find in the query should be connected to the previous ones, meaning we will
             // have the proper boolean connector to connect the next where clause found.
+			// 否则，我们将存储连接器，以便我们知道下一个where子句如何。
             else {
                 $connector = $segment;
             }
@@ -2121,6 +1980,7 @@ class Builder implements BuilderContract
         // Once we have parsed out the columns and formatted the boolean operators we
         // are ready to add it to this query as a where clause just like any other
         // clause on the query. Then we'll increment the parameter index values.
+		// 一旦我们解析出列并格式化了布尔运算符，我们就可以准备好将其作为where子句添加到此查询中了。
         $bool = strtolower($connector);
 
         $this->where(Str::snake($segment), '=', $parameters[$index], $bool);
@@ -2199,11 +2059,11 @@ class Builder implements BuilderContract
 
     /**
      * Add a "having" clause to the query.
-	 * 在查询中添加"having"子句
+	 * 在查询中添加“having”子句
      *
-     * @param  \Closure|string  $column
-     * @param  string|int|float|null  $operator
-     * @param  string|int|float|null  $value
+     * @param  string  $column
+     * @param  string|null  $operator
+     * @param  string|null  $value
      * @param  string  $boolean
      * @return $this
      */
@@ -2214,18 +2074,15 @@ class Builder implements BuilderContract
         // Here we will make some assumptions about the operator. If only 2 values are
         // passed to the method, we will assume that the operator is an equals sign
         // and keep going. Otherwise, we'll require the operator to be passed in.
-		// 这里我们将对运算符做一些假设。
+		// 这里我们将对运算符做一些假设。如果只有2个值传递给方法。
         [$value, $operator] = $this->prepareValueAndOperator(
             $value, $operator, func_num_args() === 2
         );
 
-        if ($column instanceof Closure && is_null($operator)) {
-            return $this->havingNested($column, $boolean);
-        }
-
         // If the given operator is not found in the list of valid operators we will
         // assume that the developer is just short-cutting the '=' operators and
         // we will set the operators to '=' and set the values appropriately.
+		// 如果给定的操作符未在有效操作符列表中找到，我们将假设开发人员只是简化了'='操作符。
         if ($this->invalidOperator($operator)) {
             [$value, $operator] = [$operator, '='];
         }
@@ -2247,9 +2104,9 @@ class Builder implements BuilderContract
      * Add an "or having" clause to the query.
 	 * 在查询中添加"or having"子句
      *
-     * @param  \Closure|string  $column
-     * @param  string|int|float|null  $operator
-     * @param  string|int|float|null  $value
+     * @param  string  $column
+     * @param  string|null  $operator
+     * @param  string|null  $value
      * @return $this
      */
     public function orHaving($column, $operator = null, $value = null)
@@ -2262,100 +2119,7 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Add a nested having statement to the query.
-	 * 向查询添加嵌套的having语句
-     *
-     * @param  \Closure  $callback
-     * @param  string  $boolean
-     * @return $this
-     */
-    public function havingNested(Closure $callback, $boolean = 'and')
-    {
-        $callback($query = $this->forNestedWhere());
-
-        return $this->addNestedHavingQuery($query, $boolean);
-    }
-
-    /**
-     * Add another query builder as a nested having to the query builder.
-	 * 将另一个查询构建器添加为查询构建器的嵌套项
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  string  $boolean
-     * @return $this
-     */
-    public function addNestedHavingQuery($query, $boolean = 'and')
-    {
-        if (count($query->havings)) {
-            $type = 'Nested';
-
-            $this->havings[] = compact('type', 'query', 'boolean');
-
-            $this->addBinding($query->getRawBindings()['having'], 'having');
-        }
-
-        return $this;
-    }
-
-    /**
-     * Add a "having null" clause to the query.
-	 * 向查询添加"having null"子句
-     *
-     * @param  string|array  $columns
-     * @param  string  $boolean
-     * @param  bool  $not
-     * @return $this
-     */
-    public function havingNull($columns, $boolean = 'and', $not = false)
-    {
-        $type = $not ? 'NotNull' : 'Null';
-
-        foreach (Arr::wrap($columns) as $column) {
-            $this->havings[] = compact('type', 'column', 'boolean');
-        }
-
-        return $this;
-    }
-
-    /**
-     * Add an "or having null" clause to the query.
-	 * 向查询添加"or having null"子句
-     *
-     * @param  string  $column
-     * @return $this
-     */
-    public function orHavingNull($column)
-    {
-        return $this->havingNull($column, 'or');
-    }
-
-    /**
-     * Add a "having not null" clause to the query.
-	 * 在查询中添加"非空"子句
-     *
-     * @param  string|array  $columns
-     * @param  string  $boolean
-     * @return $this
-     */
-    public function havingNotNull($columns, $boolean = 'and')
-    {
-        return $this->havingNull($columns, $boolean, true);
-    }
-
-    /**
-     * Add an "or having not null" clause to the query.
-	 * 向查询添加"or having not null"子句
-     *
-     * @param  string  $column
-     * @return $this
-     */
-    public function orHavingNotNull($column)
-    {
-        return $this->havingNotNull($column, 'or');
-    }
-
-    /**
-     * Add a "having between " clause to the query.
+     * Add a "having between" clause to the query.
 	 * 在查询中添加"having between"子句
      *
      * @param  string  $column
@@ -2410,9 +2174,9 @@ class Builder implements BuilderContract
 
     /**
      * Add an "order by" clause to the query.
-	 * 向查询添加"order by"子句
+	 * 向查询添加“order by”子句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Expression|string  $column
+     * @param  \Closure|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
      * @param  string  $direction
      * @return $this
      *
@@ -2446,7 +2210,7 @@ class Builder implements BuilderContract
      * Add a descending "order by" clause to the query.
 	 * 向查询添加降序"order by"子句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Expression|string  $column
+     * @param  \Closure|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
      * @return $this
      */
     public function orderByDesc($column)
@@ -2458,7 +2222,7 @@ class Builder implements BuilderContract
      * Add an "order by" clause for a timestamp to the query.
 	 * 在查询中为时间戳添加"order by"子句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
+     * @param  \Closure|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
      * @return $this
      */
     public function latest($column = 'created_at')
@@ -2470,7 +2234,7 @@ class Builder implements BuilderContract
      * Add an "order by" clause for a timestamp to the query.
 	 * 在查询中为时间戳添加"order by"子句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
+     * @param  \Closure|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string  $column
      * @return $this
      */
     public function oldest($column = 'created_at')
@@ -2482,7 +2246,7 @@ class Builder implements BuilderContract
      * Put the query's results in random order.
 	 * 将查询的结果按随机顺序排列
      *
-     * @param  string|int  $seed
+     * @param  string  $seed
      * @return $this
      */
     public function inRandomOrder($seed = '')
@@ -2551,7 +2315,7 @@ class Builder implements BuilderContract
 
     /**
      * Set the "limit" value of the query.
-	 *设置查询的"limit"值
+	 * 设置查询的"limit"值
      *
      * @param  int  $value
      * @return $this
@@ -2624,7 +2388,7 @@ class Builder implements BuilderContract
 
     /**
      * Remove all existing orders and optionally add a new order.
-	 * 删除所有现有订单，并可选择添加新订单。
+	 * 删除所有现有订单，并可选择添加新订单
      *
      * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Query\Expression|string|null  $column
      * @param  string  $direction
@@ -2664,14 +2428,14 @@ class Builder implements BuilderContract
      * Add a union statement to the query.
 	 * 向查询添加一个联合语句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder  $query
+     * @param  \Illuminate\Database\Query\Builder|\Closure  $query
      * @param  bool  $all
      * @return $this
      */
     public function union($query, $all = false)
     {
         if ($query instanceof Closure) {
-            $query($query = $this->newQuery());
+            call_user_func($query, $query = $this->newQuery());
         }
 
         $this->unions[] = compact('query', 'all');
@@ -2685,7 +2449,7 @@ class Builder implements BuilderContract
      * Add a union all statement to the query.
 	 * 向查询添加一个联合all语句
      *
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder  $query
+     * @param  \Illuminate\Database\Query\Builder|\Closure  $query
      * @return $this
      */
     public function unionAll($query)
@@ -2715,7 +2479,7 @@ class Builder implements BuilderContract
      * Lock the selected rows in the table for updating.
 	 * 锁定表中所选的行以进行更新
      *
-     * @return $this
+     * @return \Illuminate\Database\Query\Builder
      */
     public function lockForUpdate()
     {
@@ -2726,7 +2490,7 @@ class Builder implements BuilderContract
      * Share lock the selected rows in the table.
 	 * 共享锁表中选定的行
      *
-     * @return $this
+     * @return \Illuminate\Database\Query\Builder
      */
     public function sharedLock()
     {
@@ -2749,7 +2513,7 @@ class Builder implements BuilderContract
 
     /**
      * Invoke the "before query" modification callbacks.
-	 * 调用"before query"修改回调
+	 * 调用"查询前"修改回调
      *
      * @return void
      */
@@ -2780,36 +2544,12 @@ class Builder implements BuilderContract
 	 * 按ID对单个记录执行查询
      *
      * @param  int|string  $id
-     * @param  array|string  $columns
+     * @param  array  $columns
      * @return mixed|static
      */
     public function find($id, $columns = ['*'])
     {
         return $this->where('id', '=', $id)->first($columns);
-    }
-
-    /**
-     * Execute a query for a single record by ID or call a callback.
-	 * 按ID对单个记录执行查询或调用回调
-     *
-     * @param  mixed  $id
-     * @param  \Closure|array|string  $columns
-     * @param  \Closure|null  $callback
-     * @return mixed|static
-     */
-    public function findOr($id, $columns = ['*'], Closure $callback = null)
-    {
-        if ($columns instanceof Closure) {
-            $callback = $columns;
-
-            $columns = ['*'];
-        }
-
-        if (! is_null($data = $this->find($id, $columns))) {
-            return $data;
-        }
-
-        return $callback();
     }
 
     /**
@@ -2824,38 +2564,6 @@ class Builder implements BuilderContract
         $result = (array) $this->first([$column]);
 
         return count($result) > 0 ? reset($result) : null;
-    }
-
-    /**
-     * Get a single expression value from the first result of a query.
-	 * 从查询的第一个结果中获取单个表达式值
-     *
-     * @param  string  $expression
-     * @param  array  $bindings
-     * @return mixed
-     */
-    public function rawValue(string $expression, array $bindings = [])
-    {
-        $result = (array) $this->selectRaw($expression, $bindings)->first();
-
-        return count($result) > 0 ? reset($result) : null;
-    }
-
-    /**
-     * Get a single column's value from the first result of a query if it's the sole matching record.
-	 * 如果查询的第一个结果是唯一匹配的记录，则从该结果中获取单个列的值。
-     *
-     * @param  string  $column
-     * @return mixed
-     *
-     * @throws \Illuminate\Database\RecordsNotFoundException
-     * @throws \Illuminate\Database\MultipleRecordsFoundException
-     */
-    public function soleValue($column)
-    {
-        $result = (array) $this->sole([$column]);
-
-        return reset($result);
     }
 
     /**
@@ -2889,8 +2597,8 @@ class Builder implements BuilderContract
      * Paginate the given query into a simple paginator.
 	 * 将给定查询分页到一个简单的分页器中
      *
-     * @param  int|\Closure  $perPage
-     * @param  array|string  $columns
+     * @param  int  $perPage
+     * @param  array  $columns
      * @param  string  $pageName
      * @param  int|null  $page
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
@@ -2900,8 +2608,6 @@ class Builder implements BuilderContract
         $page = $page ?: Paginator::resolveCurrentPage($pageName);
 
         $total = $this->getCountForPagination();
-
-        $perPage = $perPage instanceof Closure ? $perPage($total) : $perPage;
 
         $results = $total ? $this->forPage($page, $perPage)->get($columns) : collect();
 
@@ -2916,10 +2622,9 @@ class Builder implements BuilderContract
 	 * 获取只支持简单的下一个和上一个链接的分页器
      *
      * This is more efficient on larger data-sets, etc.
-	 * 这在更大的数据集上更有效
      *
      * @param  int  $perPage
-     * @param  array|string  $columns
+     * @param  array  $columns
      * @param  string  $pageName
      * @param  int|null  $page
      * @return \Illuminate\Contracts\Pagination\Paginator
@@ -2943,7 +2648,7 @@ class Builder implements BuilderContract
      * This is more efficient on larger data-sets, etc.
      *
      * @param  int|null  $perPage
-     * @param  array|string  $columns
+     * @param  array  $columns
      * @param  string  $cursorName
      * @param  \Illuminate\Pagination\Cursor|string|null  $cursor
      * @return \Illuminate\Contracts\Pagination\CursorPaginator
@@ -3104,7 +2809,7 @@ class Builder implements BuilderContract
         // First, we will need to select the results of the query accounting for the
         // given columns / key. Once we have the results, we will be able to take
         // the results and get the exact data that was requested for the query.
-		// 首先，我们需要选择查询的结果。
+		// 首先，我们需要选择查询的结果给定列/键。
         $queryResult = $this->onceWithColumns(
             is_null($key) ? [$column] : [$column, $key],
             function () {
@@ -3121,7 +2826,7 @@ class Builder implements BuilderContract
         // If the columns are qualified with a table or have an alias, we cannot use
         // those directly in the "pluck" operations since the results from the DB
         // are only keyed by the column itself. We'll strip the table out here.
-		// 如果列用表限定或具有别名，则不能使用。
+		// 如果列用表限定或具有别名，我们不能使用那些直接在"拔"操作。
         $column = $this->stripTableForPluck($column);
 
         $key = $this->stripTableForPluck($key);
@@ -3144,7 +2849,7 @@ class Builder implements BuilderContract
             return $column;
         }
 
-        $separator = str_contains(strtolower($column), ' as ') ? ' as ' : '\.';
+        $separator = strpos(strtolower($column), ' as ') !== false ? ' as ' : '\.';
 
         return last(preg_split('~'.$separator.'~i', $column));
     }
@@ -3228,10 +2933,10 @@ class Builder implements BuilderContract
             $this->grammar->compileExists($this), $this->getBindings(), ! $this->useWritePdo
         );
 
-        // If the results have rows, we will get the row and see if the exists column is a
-        // boolean true. If there are no results for this query we will return false as
-        // there are no rows for this query at all, and we can return that info here.
-		// 如果结果有行，我们将获取行并查看存在列是否为真。
+        // If the results has rows, we will get the row and see if the exists column is a
+        // boolean true. If there is no results for this query we will return false as
+        // there are no rows for this query at all and we can return that info here.
+		// 如果结果有行，我们将获取该行并查看exists列是否为布尔true。
         if (isset($results[0])) {
             $results = (array) $results[0];
 
@@ -3385,7 +3090,7 @@ class Builder implements BuilderContract
         // If there is no result, we can obviously just return 0 here. Next, we will check
         // if the result is an integer or float. If it is already one of these two data
         // types we can just return the result as-is, otherwise we will convert this.
-		// 如果没有结果，我们显然可以在这里返回0。
+		// 如果没有结果，我们显然可以在这里返回0。接下来，我们将进行检查如果结果是整数或浮点数。
         if (! $result) {
             return 0;
         }
@@ -3397,7 +3102,8 @@ class Builder implements BuilderContract
         // If the result doesn't contain a decimal place, we will assume it is an int then
         // cast it to one. When it does we will cast it to a float since it needs to be
         // cast to the expected data type for the developers out of pure convenience.
-        return ! str_contains((string) $result, '.')
+		// 如果结果不包含小数点，则假定它是int类型。
+        return strpos((string) $result, '.') === false
                 ? (int) $result : (float) $result;
     }
 
@@ -3459,7 +3165,7 @@ class Builder implements BuilderContract
         // Since every insert gets treated like a batch insert, we will make sure the
         // bindings are structured in a way that is convenient when building these
         // inserts statements by verifying these elements are actually an array.
-		// 由于每次插入都被视为批处理插入，因此我们将确保。
+		// 由于每次插入都被视为批处理插入，因此我们将确保绑定在某种程度上是结构化的。
         if (empty($values)) {
             return true;
         }
@@ -3471,6 +3177,7 @@ class Builder implements BuilderContract
         // Here, we will sort the insert keys for every record so that each insert is
         // in the same order for the record. We need to make sure this is the case
         // so there are not any errors or problems when inserting these records.
+		// 这里，我们将对每条记录的插入键进行排序，以便每次插入都是以同样的顺序记录。
         else {
             foreach ($values as $key => $value) {
                 ksort($value);
@@ -3484,6 +3191,7 @@ class Builder implements BuilderContract
         // Finally, we will run this query against the database connection and return
         // the results. We will need to also flatten these bindings before running
         // the query so they are all in one huge, flattened array for execution.
+		// 最后，我们将针对数据库连接运行此查询并返回结果。
         return $this->connection->insert(
             $this->grammar->compileInsert($this, $values),
             $this->cleanBindings(Arr::flatten($values, 1))
@@ -3522,7 +3230,7 @@ class Builder implements BuilderContract
 
     /**
      * Insert a new record and get the value of the primary key.
-	 * 插入一条新记录并获取主键的值
+	 * 插入一条新记录并获取主键的值。
      *
      * @param  array  $values
      * @param  string|null  $sequence
@@ -3544,7 +3252,7 @@ class Builder implements BuilderContract
 	 * 使用子查询将新记录插入表中
      *
      * @param  array  $columns
-     * @param  \Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder|string  $query
+     * @param  \Closure|\Illuminate\Database\Query\Builder|string  $query
      * @return int
      */
     public function insertUsing(array $columns, $query)
@@ -3683,32 +3391,11 @@ class Builder implements BuilderContract
             throw new InvalidArgumentException('Non-numeric value passed to increment method.');
         }
 
-        return $this->incrementEach([$column => $amount], $extra);
-    }
+        $wrapped = $this->grammar->wrap($column);
 
-    /**
-     * Increment the given column's values by the given amounts.
-	 * 将给定列的值增加给定的量
-     *
-     * @param  array<string, float|int|numeric-string>  $columns
-     * @param  array<string, mixed>  $extra
-     * @return int
-     *
-     * @throws \InvalidArgumentException
-     */
-    public function incrementEach(array $columns, array $extra = [])
-    {
-        foreach ($columns as $column => $amount) {
-            if (! is_numeric($amount)) {
-                throw new InvalidArgumentException("Non-numeric value passed as increment amount for column: '$column'.");
-            } elseif (! is_string($column)) {
-                throw new InvalidArgumentException('Non-associative array passed to incrementEach method.');
-            }
+        $columns = array_merge([$column => $this->raw("$wrapped + $amount")], $extra);
 
-            $columns[$column] = $this->raw("{$this->grammar->wrap($column)} + $amount");
-        }
-
-        return $this->update(array_merge($columns, $extra));
+        return $this->update($columns);
     }
 
     /**
@@ -3728,32 +3415,11 @@ class Builder implements BuilderContract
             throw new InvalidArgumentException('Non-numeric value passed to decrement method.');
         }
 
-        return $this->decrementEach([$column => $amount], $extra);
-    }
+        $wrapped = $this->grammar->wrap($column);
 
-    /**
-     * Decrement the given column's values by the given amounts.
-	 * 将给定列的值减去给定的量
-     *
-     * @param  array<string, float|int|numeric-string>  $columns
-     * @param  array<string, mixed>  $extra
-     * @return int
-     *
-     * @throws \InvalidArgumentException
-     */
-    public function decrementEach(array $columns, array $extra = [])
-    {
-        foreach ($columns as $column => $amount) {
-            if (! is_numeric($amount)) {
-                throw new InvalidArgumentException("Non-numeric value passed as decrement amount for column: '$column'.");
-            } elseif (! is_string($column)) {
-                throw new InvalidArgumentException('Non-associative array passed to decrementEach method.');
-            }
+        $columns = array_merge([$column => $this->raw("$wrapped - $amount")], $extra);
 
-            $columns[$column] = $this->raw("{$this->grammar->wrap($column)} - $amount");
-        }
-
-        return $this->update(array_merge($columns, $extra));
+        return $this->update($columns);
     }
 
     /**
@@ -4007,8 +3673,8 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Use the "write" PDO connection when executing the query.
-	 * 在执行查询时使用"write"PDO连接
+     * Use the write pdo for query.
+	 * 对查询使用写pdo
      *
      * @return $this
      */
@@ -4117,7 +3783,7 @@ class Builder implements BuilderContract
             return $this->macroCall($method, $parameters);
         }
 
-        if (str_starts_with($method, 'where')) {
+        if (Str::startsWith($method, 'where')) {
             return $this->dynamicWhere($method, $parameters);
         }
 

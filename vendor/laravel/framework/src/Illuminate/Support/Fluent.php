@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate, 支持, 流畅的
+ * Illuminate，支持，流畅的
  */
 
 namespace Illuminate\Support;
@@ -10,27 +10,21 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
 use JsonSerializable;
 
-/**
- * @template TKey of array-key
- * @template TValue
- *
- * @implements \Illuminate\Contracts\Support\Arrayable<TKey, TValue>
- * @implements \ArrayAccess<TKey, TValue>
- */
 class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 {
     /**
      * All of the attributes set on the fluent instance.
 	 * 在流畅实例上设置的所有属性
      *
-     * @var array<TKey, TValue>
+     * @var array
      */
     protected $attributes = [];
 
     /**
      * Create a new fluent instance.
+	 * 创建新的流畅实例
      *
-     * @param  iterable<TKey, TValue>  $attributes
+     * @param  array|object  $attributes
      * @return void
      */
     public function __construct($attributes = [])
@@ -42,12 +36,11 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Get an attribute from the fluent instance.
+	 * 从流畅实例获取属性
      *
-     * @template TGetDefault
-     *
-     * @param  TKey  $key
-     * @param  TGetDefault|(\Closure(): TGetDefault)  $default
-     * @return TValue|TGetDefault
+     * @param  string  $key
+     * @param  mixed  $default
+     * @return mixed
      */
     public function get($key, $default = null)
     {
@@ -60,8 +53,9 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Get the attributes from the fluent instance.
+	 * 从流畅实例获取属性
      *
-     * @return array<TKey, TValue>
+     * @return array
      */
     public function getAttributes()
     {
@@ -70,8 +64,9 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Convert the fluent instance to an array.
+	 * 转换流畅实例为数组
      *
-     * @return array<TKey, TValue>
+     * @return array
      */
     public function toArray()
     {
@@ -80,16 +75,19 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Convert the object into something JSON serializable.
+	 * 将对象转换为JSON可序列化的对象
      *
-     * @return array<TKey, TValue>
+     * @return array
      */
-    public function jsonSerialize(): array
+    #[\ReturnTypeWillChange]
+    public function jsonSerialize()
     {
         return $this->toArray();
     }
 
     /**
      * Convert the fluent instance to JSON.
+	 * 将fluent实例转换为JSON
      *
      * @param  int  $options
      * @return string
@@ -101,68 +99,78 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Determine if the given offset exists.
+	 * 确定给定的偏移量是否存在
      *
-     * @param  TKey  $offset
+     * @param  string  $offset
      * @return bool
      */
-    public function offsetExists($offset): bool
+    #[\ReturnTypeWillChange]
+    public function offsetExists($offset)
     {
         return isset($this->attributes[$offset]);
     }
 
     /**
      * Get the value for a given offset.
+	 * 获取给定偏移量的值
      *
-     * @param  TKey  $offset
-     * @return TValue|null
+     * @param  string  $offset
+     * @return mixed
      */
-    public function offsetGet($offset): mixed
+    #[\ReturnTypeWillChange]
+    public function offsetGet($offset)
     {
         return $this->get($offset);
     }
 
     /**
      * Set the value at the given offset.
+	 * 在给定的偏移量处设置值
      *
-     * @param  TKey  $offset
-     * @param  TValue  $value
+     * @param  string  $offset
+     * @param  mixed  $value
      * @return void
      */
-    public function offsetSet($offset, $value): void
+    #[\ReturnTypeWillChange]
+    public function offsetSet($offset, $value)
     {
         $this->attributes[$offset] = $value;
     }
 
     /**
      * Unset the value at the given offset.
+	 * 在给定偏移量处取消值的设置
      *
-     * @param  TKey  $offset
+     * @param  string  $offset
      * @return void
      */
-    public function offsetUnset($offset): void
+    #[\ReturnTypeWillChange]
+    public function offsetUnset($offset)
     {
         unset($this->attributes[$offset]);
     }
 
     /**
      * Handle dynamic calls to the fluent instance to set attributes.
+	 * 处理对fluent实例的动态调用以设置属性
      *
-     * @param  TKey  $method
-     * @param  array{0: ?TValue}  $parameters
+     * @param  string  $method
+     * @param  array  $parameters
      * @return $this
      */
     public function __call($method, $parameters)
     {
-        $this->attributes[$method] = count($parameters) > 0 ? reset($parameters) : true;
+        $this->attributes[$method] = count($parameters) > 0 ? $parameters[0] : true;
 
         return $this;
     }
 
     /**
      * Dynamically retrieve the value of an attribute.
+	 * 动态检索属性的值
      *
-     * @param  TKey  $key
-     * @return TValue|null
+     * @param  string  $key
+     * @return mixed
      */
     public function __get($key)
     {
@@ -171,9 +179,10 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Dynamically set the value of an attribute.
+	 * 动态设置属性的值
      *
-     * @param  TKey  $key
-     * @param  TValue  $value
+     * @param  string  $key
+     * @param  mixed  $value
      * @return void
      */
     public function __set($key, $value)
@@ -183,8 +192,9 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Dynamically check if an attribute is set.
+	 * 动态检查是否设置了属性
      *
-     * @param  TKey  $key
+     * @param  string  $key
      * @return bool
      */
     public function __isset($key)
@@ -194,8 +204,9 @@ class Fluent implements Arrayable, ArrayAccess, Jsonable, JsonSerializable
 
     /**
      * Dynamically unset an attribute.
+	 * 动态取消设置属性
      *
-     * @param  TKey  $key
+     * @param  string  $key
      * @return void
      */
     public function __unset($key)

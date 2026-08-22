@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，视图，匿名的组件
+ * Illuminate，视图，匿名组件
  */
 
 namespace Illuminate\View;
@@ -17,6 +17,7 @@ class AnonymousComponent extends Component
 
     /**
      * The component data.
+	 * 组件数据
      *
      * @var array
      */
@@ -24,6 +25,7 @@ class AnonymousComponent extends Component
 
     /**
      * Create a new anonymous component instance.
+	 * 创建一个新的匿名组件实例
      *
      * @param  string  $view
      * @param  array  $data
@@ -37,6 +39,7 @@ class AnonymousComponent extends Component
 
     /**
      * Get the view / view contents that represent the component.
+	 * 获取表示组件的视图/视图内容
      *
      * @return string
      */
@@ -47,6 +50,7 @@ class AnonymousComponent extends Component
 
     /**
      * Get the data that should be supplied to the view.
+	 * 获取应该提供给视图的数据
      *
      * @return array
      */
@@ -55,7 +59,7 @@ class AnonymousComponent extends Component
         $this->attributes = $this->attributes ?: $this->newAttributeBag();
 
         return array_merge(
-            ($this->data['attributes'] ?? null)?->getAttributes() ?: [],
+            optional($this->data['attributes'] ?? null)->getAttributes() ?: [],
             $this->attributes->getAttributes(),
             $this->data,
             ['attributes' => $this->attributes]

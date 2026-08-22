@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，通用标志转换器
+ */
 
 declare(strict_types=1);
 
@@ -21,11 +24,13 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 
 /**
  * Converts CommonMark-compatible Markdown to HTML.
+ * 将commonmark兼容的Markdown转换为HTML。
  */
 final class CommonMarkConverter extends MarkdownConverter
 {
     /**
      * Create a new Markdown converter pre-configured for CommonMark
+	 * 为CommonMark创建一个新的Markdown转换器
      *
      * @param array<string, mixed> $config
      */

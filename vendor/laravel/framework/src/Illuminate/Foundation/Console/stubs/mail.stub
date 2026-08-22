@@ -1,12 +1,13 @@
 <?php
+/**
+ * Illuminate，基础，控制台，存根，邮件
+ */
 
 namespace {{ namespace }};
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class {{ class }} extends Mailable
@@ -15,6 +16,7 @@ class {{ class }} extends Mailable
 
     /**
      * Create a new message instance.
+	 * 创建新的消息实例
      *
      * @return void
      */
@@ -24,36 +26,13 @@ class {{ class }} extends Mailable
     }
 
     /**
-     * Get the message envelope.
+     * Build the message.
+	 * 构建消息
      *
-     * @return \Illuminate\Mail\Mailables\Envelope
+     * @return $this
      */
-    public function envelope()
+    public function build()
     {
-        return new Envelope(
-            subject: '{{ subject }}',
-        );
-    }
-
-    /**
-     * Get the message content definition.
-     *
-     * @return \Illuminate\Mail\Mailables\Content
-     */
-    public function content()
-    {
-        return new Content(
-            view: 'view.name',
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array
-     */
-    public function attachments()
-    {
-        return [];
+        return $this->view('view.name');
     }
 }

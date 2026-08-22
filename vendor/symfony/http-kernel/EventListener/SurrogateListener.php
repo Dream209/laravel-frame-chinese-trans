@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，事件监听器，代理侦听器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -19,6 +22,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * SurrogateListener adds a Surrogate-Control HTTP header when the Response needs to be parsed for Surrogates.
+ * 当需要为代理解析响应时，SurrogateListener添加了一个代理控制HTTP报头。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  *
@@ -26,7 +30,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 class SurrogateListener implements EventSubscriberInterface
 {
-    private ?SurrogateInterface $surrogate;
+    private $surrogate;
 
     public function __construct(?SurrogateInterface $surrogate = null)
     {
@@ -36,7 +40,7 @@ class SurrogateListener implements EventSubscriberInterface
     /**
      * Filters the Response.
      */
-    public function onKernelResponse(ResponseEvent $event): void
+    public function onKernelResponse(ResponseEvent $event)
     {
         if (!$event->isMainRequest()) {
             return;

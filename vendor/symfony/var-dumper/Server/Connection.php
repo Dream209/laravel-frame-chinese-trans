@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，VarDumper，服务器，连接
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,13 +19,14 @@ use Symfony\Component\VarDumper\Dumper\ContextProvider\ContextProviderInterface;
 
 /**
  * Forwards serialized Data clones to a server.
+ * 将序列化的数据克隆转发到服务器。
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  */
 class Connection
 {
-    private string $host;
-    private array $contextProviders;
+    private $host;
+    private $contextProviders;
 
     /**
      * @var resource|null
@@ -62,7 +66,7 @@ class Connection
         $context = array_filter($context);
         $encodedPayload = base64_encode(serialize([$data, $context]))."\n";
 
-        set_error_handler(static fn () => null);
+        set_error_handler([self::class, 'nullErrorHandler']);
         try {
             if (-1 !== stream_socket_sendto($this->socket, $encodedPayload)) {
                 return true;
@@ -82,14 +86,16 @@ class Connection
         return false;
     }
 
-    /**
-     * @return resource|null
-     */
+    private static function nullErrorHandler(int $t, string $m)
+    {
+        // no-op
+    }
+
     private function createSocket()
     {
-        set_error_handler(static fn () => null);
+        set_error_handler([self::class, 'nullErrorHandler']);
         try {
-            return stream_socket_client($this->host, $errno, $errstr, 3) ?: null;
+            return stream_socket_client($this->host, $errno, $errstr, 3);
         } finally {
             restore_error_handler();
         }

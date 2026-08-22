@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，缓存回暖，缓存回暖抽象类
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,14 +16,12 @@ namespace Symfony\Component\HttpKernel\CacheWarmer;
 
 /**
  * Abstract cache warmer that knows how to write a file to the cache.
+ * 抽象缓存加热器，它知道如何将文件写入缓存。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 abstract class CacheWarmer implements CacheWarmerInterface
 {
-    /**
-     * @return void
-     */
     protected function writeCacheFile(string $file, $content)
     {
         $tmpFile = @tempnam(\dirname($file), basename($file));
@@ -30,6 +31,6 @@ abstract class CacheWarmer implements CacheWarmerInterface
             return;
         }
 
-        throw new \RuntimeException(\sprintf('Failed to write cache file "%s".', $file));
+        throw new \RuntimeException(sprintf('Failed to write cache file "%s".', $file));
     }
 }

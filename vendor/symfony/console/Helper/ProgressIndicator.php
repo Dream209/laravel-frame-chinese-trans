@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，助手，进度指示器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -31,20 +34,20 @@ class ProgressIndicator
         'very_verbose_no_ansi' => ' %message% (%elapsed:6s%, %memory:6s%)',
     ];
 
-    private OutputInterface $output;
-    private int $startTime;
-    private ?string $format = null;
-    private ?string $message = null;
-    private array $indicatorValues;
-    private int $indicatorCurrent;
-    private int $indicatorChangeInterval;
-    private float $indicatorUpdateTime;
-    private bool $started = false;
+    private $output;
+    private $startTime;
+    private $format;
+    private $message;
+    private $indicatorValues;
+    private $indicatorCurrent;
+    private $indicatorChangeInterval;
+    private $indicatorUpdateTime;
+    private $started = false;
 
     /**
      * @var array<string, callable>
      */
-    private static array $formatters;
+    private static $formatters;
 
     /**
      * @param int        $indicatorChangeInterval Change interval in milliseconds
@@ -54,8 +57,14 @@ class ProgressIndicator
     {
         $this->output = $output;
 
-        $format ??= $this->determineBestFormat();
-        $indicatorValues ??= ['-', '\\', '|', '/'];
+        if (null === $format) {
+            $format = $this->determineBestFormat();
+        }
+
+        if (null === $indicatorValues) {
+            $indicatorValues = ['-', '\\', '|', '/'];
+        }
+
         $indicatorValues = array_values($indicatorValues);
 
         if (2 > \count($indicatorValues)) {
@@ -70,8 +79,7 @@ class ProgressIndicator
 
     /**
      * Sets the current indicator message.
-     *
-     * @return void
+	 * 设置当前的指示信息
      */
     public function setMessage(?string $message)
     {
@@ -82,8 +90,7 @@ class ProgressIndicator
 
     /**
      * Starts the indicator output.
-     *
-     * @return void
+	 * 启动指示输出
      */
     public function start(string $message)
     {
@@ -102,8 +109,7 @@ class ProgressIndicator
 
     /**
      * Advances the indicator.
-     *
-     * @return void
+	 * 推进指示器
      */
     public function advance()
     {
@@ -129,8 +135,7 @@ class ProgressIndicator
 
     /**
      * Finish the indicator with message.
-     *
-     * @return void
+	 * 用消息完成指示器
      */
     public function finish(string $message)
     {
@@ -146,37 +151,46 @@ class ProgressIndicator
 
     /**
      * Gets the format for a given name.
+	 * 获取给定名称的格式
+     *
+     * @return string|null
      */
-    public static function getFormatDefinition(string $name): ?string
+    public static function getFormatDefinition(string $name)
     {
         return self::FORMATS[$name] ?? null;
     }
 
     /**
      * Sets a placeholder formatter for a given name.
+	 * 为给定名称设置一个占位符格式器。
      *
      * This method also allow you to override an existing placeholder.
-     *
-     * @return void
      */
     public static function setPlaceholderFormatterDefinition(string $name, callable $callable)
     {
-        self::$formatters ??= self::initPlaceholderFormatters();
+        if (!self::$formatters) {
+            self::$formatters = self::initPlaceholderFormatters();
+        }
 
         self::$formatters[$name] = $callable;
     }
 
     /**
      * Gets the placeholder formatter for a given name (including the delimiter char like %).
+	 * 获取给定名称的占位符格式器(包括分隔符char,如%)
+     *
+     * @return callable|null
      */
-    public static function getPlaceholderFormatterDefinition(string $name): ?callable
+    public static function getPlaceholderFormatterDefinition(string $name)
     {
-        self::$formatters ??= self::initPlaceholderFormatters();
+        if (!self::$formatters) {
+            self::$formatters = self::initPlaceholderFormatters();
+        }
 
         return self::$formatters[$name] ?? null;
     }
 
-    private function display(): void
+    private function display()
     {
         if (OutputInterface::VERBOSITY_QUIET === $this->output->getVerbosity()) {
             return;
@@ -193,19 +207,23 @@ class ProgressIndicator
 
     private function determineBestFormat(): string
     {
-        return match ($this->output->getVerbosity()) {
+        switch ($this->output->getVerbosity()) {
             // OutputInterface::VERBOSITY_QUIET: display is disabled anyway
-            OutputInterface::VERBOSITY_VERBOSE => $this->output->isDecorated() ? 'verbose' : 'verbose_no_ansi',
-            OutputInterface::VERBOSITY_VERY_VERBOSE,
-            OutputInterface::VERBOSITY_DEBUG => $this->output->isDecorated() ? 'very_verbose' : 'very_verbose_no_ansi',
-            default => $this->output->isDecorated() ? 'normal' : 'normal_no_ansi',
-        };
+            case OutputInterface::VERBOSITY_VERBOSE:
+                return $this->output->isDecorated() ? 'verbose' : 'verbose_no_ansi';
+            case OutputInterface::VERBOSITY_VERY_VERBOSE:
+            case OutputInterface::VERBOSITY_DEBUG:
+                return $this->output->isDecorated() ? 'very_verbose' : 'very_verbose_no_ansi';
+            default:
+                return $this->output->isDecorated() ? 'normal' : 'normal_no_ansi';
+        }
     }
 
     /**
      * Overwrites a previous message to the output.
+	 * 将前面的消息覆盖到输出中
      */
-    private function overwrite(string $message): void
+    private function overwrite(string $message)
     {
         if ($this->output->isDecorated()) {
             $this->output->write("\x0D\x1B[2K");
@@ -220,16 +238,21 @@ class ProgressIndicator
         return round(microtime(true) * 1000);
     }
 
-    /**
-     * @return array<string, \Closure>
-     */
     private static function initPlaceholderFormatters(): array
     {
         return [
-            'indicator' => fn (self $indicator) => $indicator->indicatorValues[$indicator->indicatorCurrent % \count($indicator->indicatorValues)],
-            'message' => fn (self $indicator) => $indicator->message,
-            'elapsed' => fn (self $indicator) => Helper::formatTime(time() - $indicator->startTime, 2),
-            'memory' => fn () => Helper::formatMemory(memory_get_usage(true)),
+            'indicator' => function (self $indicator) {
+                return $indicator->indicatorValues[$indicator->indicatorCurrent % \count($indicator->indicatorValues)];
+            },
+            'message' => function (self $indicator) {
+                return $indicator->message;
+            },
+            'elapsed' => function (self $indicator) {
+                return Helper::formatTime(time() - $indicator->startTime);
+            },
+            'memory' => function () {
+                return Helper::formatMemory(memory_get_usage(true));
+            },
         ];
     }
 }

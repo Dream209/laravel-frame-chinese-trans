@@ -1,6 +1,6 @@
 <?php
 /**
- * 测试，单元，用例测试
+ * 测试，单元，示例测试
  */
 
 namespace Tests\Unit;
@@ -11,11 +11,11 @@ class ExampleTest extends TestCase
 {
     /**
      * A basic test example.
-	 * 基本测试用例
+	 * 基本测试示例
      *
      * @return void
      */
-    public function test_that_true_is_true()
+    public function test_example()
     {
         $this->assertTrue(true);
     }

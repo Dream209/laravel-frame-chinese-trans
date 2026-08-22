@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，验证，验证服务提供程序
+ * Illuminate，验证，验证器服务提供者
  */
 
 namespace Illuminate\Validation;
@@ -14,6 +14,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
 {
     /**
      * Register the service provider.
+	 * 注册服务提供者
      *
      * @return void
      */
@@ -26,6 +27,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
 
     /**
      * Register the validation factory.
+	 * 注册验证工厂
      *
      * @return void
      */
@@ -37,6 +39,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
             // The validation presence verifier is responsible for determining the existence of
             // values in a given data collection which is typically a relational database or
             // other persistent data stores. It is used to check for "uniqueness" as well.
+			// 验证状态验证者负责确定是否存在。
             if (isset($app['db'], $app['validation.presence'])) {
                 $validator->setPresenceVerifier($app['validation.presence']);
             }
@@ -47,6 +50,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
 
     /**
      * Register the database presence verifier.
+	 * 注册数据库状态验证器
      *
      * @return void
      */
@@ -59,6 +63,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
 
     /**
      * Register the uncompromised password verifier.
+	 * 注册未泄露密码验证器
      *
      * @return void
      */
@@ -71,6 +76,7 @@ class ValidationServiceProvider extends ServiceProvider implements DeferrablePro
 
     /**
      * Get the services provided by the provider.
+	 * 获取提供者提供的服务
      *
      * @return array
      */

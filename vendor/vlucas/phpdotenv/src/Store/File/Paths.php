@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dotenv，Store，文件，路径
+ */
 
 declare(strict_types=1);
 
@@ -11,6 +14,7 @@ final class Paths
 {
     /**
      * This class is a singleton.
+	 * 这个类是单例
      *
      * @codeCoverageIgnore
      *
@@ -23,6 +27,7 @@ final class Paths
 
     /**
      * Returns the full paths to the files.
+	 * 返回文件的完整路径
      *
      * @param string[] $paths
      * @param string[] $names

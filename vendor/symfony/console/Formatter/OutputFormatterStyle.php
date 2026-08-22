@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，格式化程序，输出格式化程序样式
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,20 +18,22 @@ use Symfony\Component\Console\Color;
 
 /**
  * Formatter style class for defining styles.
+ * 格式化样式类,用于定义样式。
  *
  * @author Konstantin Kudryashov <ever.zet@gmail.com>
  */
 class OutputFormatterStyle implements OutputFormatterStyleInterface
 {
-    private Color $color;
-    private string $foreground;
-    private string $background;
-    private array $options;
-    private ?string $href = null;
-    private bool $handlesHrefGracefully;
+    private $color;
+    private $foreground;
+    private $background;
+    private $options;
+    private $href;
+    private $handlesHrefGracefully;
 
     /**
      * Initializes output formatter style.
+	 * 初始化输出格式化程序样式
      *
      * @param string|null $foreground The style foreground color name
      * @param string|null $background The style background color name
@@ -39,24 +44,18 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setForeground(?string $color = null)
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/console', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         $this->color = new Color($this->foreground = $color ?: '', $this->background, $this->options);
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setBackground(?string $color = null)
     {
-        if (1 > \func_num_args()) {
-            trigger_deprecation('symfony/console', '6.2', 'Calling "%s()" without any arguments is deprecated, pass null explicitly instead.', __METHOD__);
-        }
         $this->color = new Color($this->foreground, $this->background = $color ?: '', $this->options);
     }
 
@@ -66,7 +65,7 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setOption(string $option)
     {
@@ -75,7 +74,7 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function unsetOption(string $option)
     {
@@ -88,18 +87,23 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setOptions(array $options)
     {
         $this->color = new Color($this->foreground, $this->background, $this->options = $options);
     }
 
-    public function apply(string $text): string
+    /**
+     * {@inheritdoc}
+     */
+    public function apply(string $text)
     {
-        $this->handlesHrefGracefully ??= 'JetBrains-JediTerm' !== getenv('TERMINAL_EMULATOR')
-            && (!getenv('KONSOLE_VERSION') || (int) getenv('KONSOLE_VERSION') > 201100)
-            && !isset($_SERVER['IDEA_INITIAL_DIRECTORY']);
+        if (null === $this->handlesHrefGracefully) {
+            $this->handlesHrefGracefully = 'JetBrains-JediTerm' !== getenv('TERMINAL_EMULATOR')
+                && (!getenv('KONSOLE_VERSION') || (int) getenv('KONSOLE_VERSION') > 201100)
+                && !isset($_SERVER['IDEA_INITIAL_DIRECTORY']);
+        }
 
         if (null !== $this->href && $this->handlesHrefGracefully) {
             $text = "\033]8;;$this->href\033\\$text\033]8;;\033\\";

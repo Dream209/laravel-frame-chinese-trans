@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，事件监听器，响应监听器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -17,6 +20,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * ResponseListener fixes the Response headers based on the Request.
+ * ResponseListener根据请求修复响应头。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  *
@@ -24,8 +28,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 class ResponseListener implements EventSubscriberInterface
 {
-    private string $charset;
-    private bool $addContentLanguageHeader;
+    private $charset;
+    private $addContentLanguageHeader;
 
     public function __construct(string $charset, bool $addContentLanguageHeader = false)
     {
@@ -35,8 +39,9 @@ class ResponseListener implements EventSubscriberInterface
 
     /**
      * Filters the Response.
+	 * 过滤响应
      */
-    public function onKernelResponse(ResponseEvent $event): void
+    public function onKernelResponse(ResponseEvent $event)
     {
         if (!$event->isMainRequest()) {
             return;

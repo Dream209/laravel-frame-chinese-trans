@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，契约，处理者
+ */
 
 declare(strict_types=1);
 
@@ -14,6 +17,7 @@ interface Handler extends HandlerInterface
 {
     /**
      * Sets the output.
+	 * 设置输出
      *
      * @return \NunoMaduro\Collision\Contracts\Handler
      */
@@ -21,6 +25,7 @@ interface Handler extends HandlerInterface
 
     /**
      * Returns the writer.
+	 * 返回写入器
      *
      * @return \NunoMaduro\Collision\Contracts\Writer
      */

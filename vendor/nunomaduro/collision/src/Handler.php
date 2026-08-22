@@ -1,4 +1,7 @@
 <?php
+/**
+ * NunoMaduro，Collision，处理者
+ */
 
 declare(strict_types=1);
 
@@ -18,6 +21,7 @@ final class Handler extends AbstractHandler implements HandlerContract
 {
     /**
      * Holds an instance of the writer.
+	 * 保存写入器的实例
      *
      * @var \NunoMaduro\Collision\Contracts\Writer
      */
@@ -25,6 +29,7 @@ final class Handler extends AbstractHandler implements HandlerContract
 
     /**
      * Creates an instance of the Handler.
+	 * 创建处理程序的实例
      */
     public function __construct(WriterContract $writer = null)
     {

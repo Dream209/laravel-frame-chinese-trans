@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpFoundation，Session，储存，会话存储工厂接口
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -20,6 +23,8 @@ interface SessionStorageFactoryInterface
 {
     /**
      * Creates a new instance of SessionStorageInterface.
+	 * 创建SessionStorageInterface的新实例
+	 *
      */
     public function createStorage(?Request $request): SessionStorageInterface;
 }

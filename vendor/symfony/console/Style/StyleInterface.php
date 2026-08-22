@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，样式，样式接口
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -13,6 +16,7 @@ namespace Symfony\Component\Console\Style;
 
 /**
  * Output style helpers.
+ * 将消息格式化为文本块
  *
  * @author Kevin Bond <kevinbond@gmail.com>
  */
@@ -20,119 +24,129 @@ interface StyleInterface
 {
     /**
      * Formats a command title.
-     *
-     * @return void
+	 * 格式化一个命令标题
      */
     public function title(string $message);
 
     /**
      * Formats a section title.
-     *
-     * @return void
+	 * 格式化标题
      */
     public function section(string $message);
 
     /**
      * Formats a list.
-     *
-     * @return void
+	 * 格式化列表
      */
     public function listing(array $elements);
 
     /**
      * Formats informational text.
+	 * 格式化信息文本
      *
-     * @return void
+     * @param string|array $message
      */
-    public function text(string|array $message);
+    public function text($message);
 
     /**
      * Formats a success result bar.
+	 * 格式化一个成功的结果栏
      *
-     * @return void
+     * @param string|array $message
      */
-    public function success(string|array $message);
+    public function success($message);
 
     /**
      * Formats an error result bar.
+	 * 格式化一个错误结果条
      *
-     * @return void
+     * @param string|array $message
      */
-    public function error(string|array $message);
+    public function error($message);
 
     /**
      * Formats an warning result bar.
+	 * 格式化一个警告结果条
      *
-     * @return void
+     * @param string|array $message
      */
-    public function warning(string|array $message);
+    public function warning($message);
 
     /**
      * Formats a note admonition.
+	 * 格式化一个提示
      *
-     * @return void
+     * @param string|array $message
      */
-    public function note(string|array $message);
+    public function note($message);
 
     /**
      * Formats a caution admonition.
+	 * 格式是一个谨慎的警告
      *
-     * @return void
+     * @param string|array $message
      */
-    public function caution(string|array $message);
+    public function caution($message);
 
     /**
      * Formats a table.
-     *
-     * @return void
      */
     public function table(array $headers, array $rows);
 
     /**
      * Asks a question.
+     *
+     * @return mixed
      */
-    public function ask(string $question, ?string $default = null, ?callable $validator = null): mixed;
+    public function ask(string $question, ?string $default = null, ?callable $validator = null);
 
     /**
      * Asks a question with the user input hidden.
+	 * 询问一个隐藏用户输入的问题
+     *
+     * @return mixed
      */
-    public function askHidden(string $question, ?callable $validator = null): mixed;
+    public function askHidden(string $question, ?callable $validator = null);
 
     /**
      * Asks for confirmation.
+	 * 要求确认
+     *
+     * @return bool
      */
-    public function confirm(string $question, bool $default = true): bool;
+    public function confirm(string $question, bool $default = true);
 
     /**
      * Asks a choice question.
+	 * 问一个选择题
+     *
+     * @param string|int|null $default
+     *
+     * @return mixed
      */
-    public function choice(string $question, array $choices, mixed $default = null): mixed;
+    public function choice(string $question, array $choices, $default = null);
 
     /**
      * Add newline(s).
-     *
-     * @return void
+	 * 添加换行符(年代)
      */
     public function newLine(int $count = 1);
 
     /**
      * Starts the progress output.
-     *
-     * @return void
+	 * 启动进度输出
      */
     public function progressStart(int $max = 0);
 
     /**
      * Advances the progress output X steps.
-     *
-     * @return void
+	 * 将进度输出推进X步
      */
     public function progressAdvance(int $step = 1);
 
     /**
      * Finishes the progress output.
-     *
-     * @return void
+	 * 完成进度输出
      */
     public function progressFinish();
 }

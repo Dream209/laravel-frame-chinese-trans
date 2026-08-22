@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，建立者，Uuid 生成器接口
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -19,20 +22,23 @@ use Ramsey\Uuid\UuidInterface;
 
 /**
  * A UUID builder builds instances of UuidInterface
+ * uuuid builder构建UuidInterface的实例
  *
- * @immutable
+ * @psalm-immutable
  */
 interface UuidBuilderInterface
 {
     /**
      * Builds and returns a UuidInterface
+	 * 构建并返回UuidInterface
      *
      * @param CodecInterface $codec The codec to use for building this UuidInterface instance
      * @param string $bytes The byte string from which to construct a UUID
      *
-     * @return UuidInterface Implementations may choose to return more specific instances of UUIDs that implement UuidInterface
+     * @return UuidInterface Implementations may choose to return more specific
+     *     instances of UUIDs that implement UuidInterface
      *
-     * @pure
+     * @psalm-pure
      */
     public function build(CodecInterface $codec, string $bytes): UuidInterface;
 }

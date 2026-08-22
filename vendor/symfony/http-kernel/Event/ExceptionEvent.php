@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，事件，异常事件
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,6 +19,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
  * Allows to create a response for a thrown exception.
+ * 允许为抛出的异常创建响应。
  *
  * Call setResponse() to set the response that will be returned for the
  * current request. The propagation of this event is stopped as soon as a
@@ -29,8 +33,12 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  */
 final class ExceptionEvent extends RequestEvent
 {
-    private \Throwable $throwable;
-    private bool $allowCustomResponseCode = false;
+    private $throwable;
+
+    /**
+     * @var bool
+     */
+    private $allowCustomResponseCode = false;
 
     public function __construct(HttpKernelInterface $kernel, Request $request, int $requestType, \Throwable $e)
     {
@@ -46,6 +54,7 @@ final class ExceptionEvent extends RequestEvent
 
     /**
      * Replaces the thrown exception.
+	 * 替换引发的异常
      *
      * This exception will be thrown if no response is set in the event.
      */
@@ -56,6 +65,7 @@ final class ExceptionEvent extends RequestEvent
 
     /**
      * Mark the event as allowing a custom response code.
+	 * 将事件标记为允许自定义响应代码
      */
     public function allowCustomResponseCode(): void
     {
@@ -64,6 +74,7 @@ final class ExceptionEvent extends RequestEvent
 
     /**
      * Returns true if the event allows a custom response code.
+	 * 如果事件允许自定义响应代码，则返回true。
      */
     public function isAllowingCustomResponseCode(): bool
     {

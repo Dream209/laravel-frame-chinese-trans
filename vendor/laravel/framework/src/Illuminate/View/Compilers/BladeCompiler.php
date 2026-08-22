@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，编译，问题，Blade 编译器
+ */
 
 namespace Illuminate\View\Compilers;
 
@@ -21,7 +24,6 @@ class BladeCompiler extends Compiler implements CompilerInterface
         Concerns\CompilesConditionals,
         Concerns\CompilesEchos,
         Concerns\CompilesErrors,
-        Concerns\CompilesFragments,
         Concerns\CompilesHelpers,
         Concerns\CompilesIncludes,
         Concerns\CompilesInjections,
@@ -31,12 +33,12 @@ class BladeCompiler extends Compiler implements CompilerInterface
         Concerns\CompilesLoops,
         Concerns\CompilesRawPhp,
         Concerns\CompilesStacks,
-        Concerns\CompilesStyles,
         Concerns\CompilesTranslations,
         ReflectsClosures;
 
     /**
      * All of the registered extensions.
+	 * 所有已注册的扩展
      *
      * @var array
      */
@@ -44,6 +46,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * All custom "directive" handlers.
+	 * 所有自定义"指令"处理程序
      *
      * @var array
      */
@@ -51,6 +54,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * All custom "condition" handlers.
+	 * 所有自定义"条件"处理程序
      *
      * @var array
      */
@@ -58,6 +62,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * All of the registered precompilers.
+	 * 所有注册的预编译器
      *
      * @var array
      */
@@ -65,6 +70,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * The file currently being compiled.
+	 * 当前正在编译的文件
      *
      * @var string
      */
@@ -72,6 +78,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * All of the available compiler functions.
+	 * 所有可用的编译器函数
      *
      * @var string[]
      */
@@ -84,6 +91,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Array of opening and closing tags for raw echos.
+	 * 原始回声的开始和结束标记数组
      *
      * @var string[]
      */
@@ -91,6 +99,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Array of opening and closing tags for regular echos.
+	 * 常规回显的开始和结束标记数组
      *
      * @var string[]
      */
@@ -98,6 +107,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Array of opening and closing tags for escaped echos.
+	 * 转义回显的开始和结束标记数组
      *
      * @var string[]
      */
@@ -105,6 +115,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * The "regular" / legacy echo string format.
+	 * "常规"/遗留回显字符串格式
      *
      * @var string
      */
@@ -112,6 +123,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Array of footer lines to be added to the template.
+	 * 要添加到模板中的页脚行数组
      *
      * @var array
      */
@@ -119,27 +131,15 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Array to temporarily store the raw blocks found in the template.
+	 * 数组来临时存储在模板中找到的原始块
      *
      * @var array
      */
     protected $rawBlocks = [];
 
     /**
-     * The array of anonymous component paths to search for components in.
-     *
-     * @var array
-     */
-    protected $anonymousComponentPaths = [];
-
-    /**
-     * The array of anonymous component namespaces to autoload from.
-     *
-     * @var array
-     */
-    protected $anonymousComponentNamespaces = [];
-
-    /**
      * The array of class component aliases and their class names.
+	 * 类组件别名及其类名的数组
      *
      * @var array
      */
@@ -147,6 +147,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * The array of class component namespaces to autoload from.
+	 * 要从中自动加载的类组件名称空间数组
      *
      * @var array
      */
@@ -154,6 +155,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Indicates if component tags should be compiled.
+	 * 指示是否应该编译组件标记
      *
      * @var bool
      */
@@ -161,6 +163,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Compile the view at the given path.
+	 * 在给定路径编译视图
      *
      * @param  string|null  $path
      * @return void
@@ -188,6 +191,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Append the file path to the compiled string.
+	 * 将文件路径附加到编译后的字符串
      *
      * @param  string  $contents
      * @return string
@@ -205,6 +209,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get the open and closing PHP tag tokens from the given string.
+	 * 从给定字符串中获取打开和关闭PHP标记令牌
      *
      * @param  string  $contents
      * @return \Illuminate\Support\Collection
@@ -220,6 +225,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get the path currently being compiled.
+	 * 获取当前正在编译的路径
      *
      * @return string
      */
@@ -230,6 +236,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Set the path currently being compiled.
+	 * 设置当前正在编译的路径
      *
      * @param  string  $path
      * @return void
@@ -241,6 +248,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Compile the given Blade template contents.
+	 * 编译给定的Blade模板内容
      *
      * @param  string  $value
      * @return string
@@ -252,17 +260,22 @@ class BladeCompiler extends Compiler implements CompilerInterface
         // First we will compile the Blade component tags. This is a precompile style
         // step which compiles the component Blade tags into @component directives
         // that may be used by Blade. Then we should call any other precompilers.
+		// 首先，我们将编译Blade组件标签。
+		// 这是一个预编译步骤，将组件的 Blade 标签编译为 @component 指令，以便 Blade 可以使用。
+		// 然后我们应该调用任何其他预编译器。
         $value = $this->compileComponentTags(
             $this->compileComments($this->storeUncompiledBlocks($value))
         );
 
         foreach ($this->precompilers as $precompiler) {
-            $value = $precompiler($value);
+            $value = call_user_func($precompiler, $value);
         }
 
         // Here we will loop through all of the tokens returned by the Zend lexer and
         // parse each one into the corresponding valid PHP. We will then have this
         // template as the correctly rendered PHP that can be rendered natively.
+		// 这里，我们将循环遍历Zend词法分析器返回的所有令牌，并将每一个解析为相应的有效PHP。
+		// 然后我们将拥有这个模板作为正确渲染的 PHP，可原生渲染。
         foreach (token_get_all($value) as $token) {
             $result .= is_array($token) ? $this->parseToken($token) : $token;
         }
@@ -274,6 +287,8 @@ class BladeCompiler extends Compiler implements CompilerInterface
         // If there are any footer lines that need to get added to a template we will
         // add them here at the end of the template. This gets used mainly for the
         // template inheritance via the extends keyword that should be appended.
+		// 如果模板需要添加任何页脚内容，我们将在模板末尾添加这些内容。
+		// 这主要用于通过 extends 关键字进行模板继承，该关键字应被附加。
         if (count($this->footer) > 0) {
             $result = $this->addFooters($result);
         }
@@ -290,6 +305,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Evaluate and render a Blade string to HTML.
+	 * 求值并将Blade字符串呈现为HTML
      *
      * @param  string  $string
      * @param  array  $data
@@ -326,6 +342,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Render a component instance to HTML.
+	 * 将组件实例呈现为HTML
      *
      * @param  \Illuminate\View\Component  $component
      * @return string
@@ -350,17 +367,18 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Store the blocks that do not receive compilation.
+	 * 存储不接受编译的块
      *
      * @param  string  $value
      * @return string
      */
     protected function storeUncompiledBlocks($value)
     {
-        if (str_contains($value, '@verbatim')) {
+        if (strpos($value, '@verbatim') !== false) {
             $value = $this->storeVerbatimBlocks($value);
         }
 
-        if (str_contains($value, '@php')) {
+        if (strpos($value, '@php') !== false) {
             $value = $this->storePhpBlocks($value);
         }
 
@@ -369,6 +387,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Store the verbatim blocks and replace them with a temporary placeholder.
+	 * 存储逐字块并用临时占位符替换它们
      *
      * @param  string  $value
      * @return string
@@ -382,6 +401,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Store the PHP blocks and replace them with a temporary placeholder.
+	 * 存储PHP块并用临时占位符替换它们
      *
      * @param  string  $value
      * @return string
@@ -395,6 +415,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Store a raw block and return a unique raw placeholder.
+	 * 存储一个原始块并返回一个唯一的原始占位符
      *
      * @param  string  $value
      * @return string
@@ -408,6 +429,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Compile the component tags.
+	 * 编译组件标签
      *
      * @param  string  $value
      * @return string
@@ -425,6 +447,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Replace the raw placeholders with the original code stored in the raw blocks.
+	 * 用存储在原始块中的原始代码替换原始占位符
      *
      * @param  string  $result
      * @return string
@@ -442,6 +465,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get a placeholder to temporarily mark the position of raw blocks.
+	 * 获取一个占位符来临时标记原始块的位置
      *
      * @param  int|string  $replace
      * @return string
@@ -453,6 +477,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Add the stored footers onto the given content.
+	 * 将存储的页脚添加到给定的内容中
      *
      * @param  string  $result
      * @return string
@@ -465,6 +490,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Parse the tokens from the template.
+	 * 解析模板中的令牌
      *
      * @param  array  $token
      * @return string
@@ -484,6 +510,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Execute the user defined extensions.
+	 * 执行用户定义的扩展
      *
      * @param  string  $value
      * @return string
@@ -499,131 +526,35 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Compile Blade statements that start with "@".
+	 * 编译以"@"开头的Blade语句
      *
-     * @param  string  $template
+     * @param  string  $value
      * @return string
      */
-    protected function compileStatements($template)
+    protected function compileStatements($value)
     {
-        preg_match_all('/\B@(@?\w+(?:::\w+)?)([ \t]*)(\( ( [\S\s]*? ) \))?/x', $template, $matches);
-
-        $offset = 0;
-
-        for ($i = 0; isset($matches[0][$i]); $i++) {
-            $match = [
-                $matches[0][$i],
-                $matches[1][$i],
-                $matches[2][$i],
-                $matches[3][$i] ?: null,
-                $matches[4][$i] ?: null,
-            ];
-
-            // Here we check to see if we have properly found the closing parenthesis by
-            // regex pattern or not, and will recursively continue on to the next ")"
-            // then check again until the tokenizer confirms we find the right one.
-            while (isset($match[4]) &&
-                   Str::endsWith($match[0], ')') &&
-                   ! $this->hasEvenNumberOfParentheses($match[0])) {
-                if (($after = Str::after($template, $match[0])) === $template) {
-                    break;
-                }
-
-                $rest = Str::before($after, ')');
-
-                if (isset($matches[0][$i + 1]) && Str::contains($rest.')', $matches[0][$i + 1])) {
-                    unset($matches[0][$i + 1]);
-                    $i++;
-                }
-
-                $match[0] = $match[0].$rest.')';
-                $match[3] = $match[3].$rest.')';
-                $match[4] = $match[4].$rest;
-            }
-
-            [$template, $offset] = $this->replaceFirstStatement(
-                $match[0],
-                $this->compileStatement($match),
-                $template,
-                $offset
-            );
-        }
-
-        return $template;
-    }
-
-    /**
-     * Replace the first match for a statement compilation operation.
-     *
-     * @param  string  $search
-     * @param  string  $replace
-     * @param  string  $subject
-     * @param  int  $offset
-     * @return array
-     */
-    protected function replaceFirstStatement($search, $replace, $subject, $offset)
-    {
-        $search = (string) $search;
-
-        if ($search === '') {
-            return $subject;
-        }
-
-        $position = strpos($subject, $search, $offset);
-
-        if ($position !== false) {
-            return [
-                substr_replace($subject, $replace, $position, strlen($search)),
-                $position + strlen($replace),
-            ];
-        }
-
-        return [$subject, 0];
-    }
-
-    /**
-     * Determine if the given expression has the same number of opening and closing parentheses.
-     *
-     * @param  string  $expression
-     * @return bool
-     */
-    protected function hasEvenNumberOfParentheses(string $expression)
-    {
-        $tokens = token_get_all('<?php '.$expression);
-
-        if (Arr::last($tokens) !== ')') {
-            return false;
-        }
-
-        $opening = 0;
-        $closing = 0;
-
-        foreach ($tokens as $token) {
-            if ($token == ')') {
-                $closing++;
-            } elseif ($token == '(') {
-                $opening++;
-            }
-        }
-
-        return $opening === $closing;
+        return preg_replace_callback(
+            '/\B@(@?\w+(?:::\w+)?)([ \t]*)(\( ( (?>[^()]+) | (?3) )* \))?/x', function ($match) {
+                return $this->compileStatement($match);
+            }, $value
+        );
     }
 
     /**
      * Compile a single Blade @ statement.
+	 * 编译一条Blade @语句
      *
      * @param  array  $match
      * @return string
      */
     protected function compileStatement($match)
     {
-        if (str_contains($match[1], '@')) {
+        if (Str::contains($match[1], '@')) {
             $match[0] = isset($match[3]) ? $match[1].$match[3] : $match[1];
         } elseif (isset($this->customDirectives[$match[1]])) {
             $match[0] = $this->callCustomDirective($match[1], Arr::get($match, 3));
         } elseif (method_exists($this, $method = 'compile'.ucfirst($match[1]))) {
             $match[0] = $this->$method(Arr::get($match, 3));
-        } else {
-            return $match[0];
         }
 
         return isset($match[3]) ? $match[0] : $match[0].$match[2];
@@ -631,6 +562,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Call the given directive with the given value.
+	 * 用给定的值调用给定的指令
      *
      * @param  string  $name
      * @param  string|null  $value
@@ -638,9 +570,9 @@ class BladeCompiler extends Compiler implements CompilerInterface
      */
     protected function callCustomDirective($name, $value)
     {
-        $value ??= '';
+        $value = $value ?? '';
 
-        if (str_starts_with($value, '(') && str_ends_with($value, ')')) {
+        if (Str::startsWith($value, '(') && Str::endsWith($value, ')')) {
             $value = Str::substr($value, 1, -1);
         }
 
@@ -649,6 +581,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Strip the parentheses from the given expression.
+	 * 从给定表达式中去掉括号
      *
      * @param  string  $expression
      * @return string
@@ -664,6 +597,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register a custom Blade compiler.
+	 * 注册一个自定义的Blade编译器
      *
      * @param  callable  $compiler
      * @return void
@@ -675,6 +609,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get the extensions used by the compiler.
+	 * 获取编译器使用的扩展名
      *
      * @return array
      */
@@ -685,6 +620,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register an "if" statement directive.
+	 * 注册一个"if"语句指令
      *
      * @param  string  $name
      * @param  callable  $callback
@@ -719,9 +655,10 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Check the result of a condition.
+	 * 检查条件的结果
      *
      * @param  string  $name
-     * @param  mixed  ...$parameters
+     * @param  array  $parameters
      * @return bool
      */
     public function check($name, ...$parameters)
@@ -731,6 +668,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register a class-based component alias directive.
+	 * 注册一个基于类的组件别名指令
      *
      * @param  string  $class
      * @param  string|null  $alias
@@ -739,12 +677,12 @@ class BladeCompiler extends Compiler implements CompilerInterface
      */
     public function component($class, $alias = null, $prefix = '')
     {
-        if (! is_null($alias) && str_contains($alias, '\\')) {
+        if (! is_null($alias) && Str::contains($alias, '\\')) {
             [$class, $alias] = [$alias, $class];
         }
 
         if (is_null($alias)) {
-            $alias = str_contains($class, '\\View\\Components\\')
+            $alias = Str::contains($class, '\\View\\Components\\')
                             ? collect(explode('\\', Str::after($class, '\\View\\Components\\')))->map(function ($segment) {
                                 return Str::kebab($segment);
                             })->implode(':')
@@ -760,6 +698,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register an array of class-based components.
+	 * 注册一个基于类的组件数组
      *
      * @param  array  $components
      * @param  string  $prefix
@@ -778,6 +717,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get the registered class component aliases.
+	 * 获取已注册的类组件别名
      *
      * @return array
      */
@@ -787,46 +727,8 @@ class BladeCompiler extends Compiler implements CompilerInterface
     }
 
     /**
-     * Register a new anonymous component path.
-     *
-     * @param  string  $path
-     * @param  string|null  $prefix
-     * @return void
-     */
-    public function anonymousComponentPath(string $path, string $prefix = null)
-    {
-        $prefixHash = md5($prefix ?: $path);
-
-        $this->anonymousComponentPaths[] = [
-            'path' => $path,
-            'prefix' => $prefix,
-            'prefixHash' => $prefixHash,
-        ];
-
-        Container::getInstance()
-                ->make(ViewFactory::class)
-                ->addNamespace($prefixHash, $path);
-    }
-
-    /**
-     * Register an anonymous component namespace.
-     *
-     * @param  string  $directory
-     * @param  string|null  $prefix
-     * @return void
-     */
-    public function anonymousComponentNamespace(string $directory, string $prefix = null)
-    {
-        $prefix ??= $directory;
-
-        $this->anonymousComponentNamespaces[$prefix] = Str::of($directory)
-                ->replace('/', '.')
-                ->trim('. ')
-                ->toString();
-    }
-
-    /**
      * Register a class-based component namespace.
+	 * 注册一个基于类的组件命名空间
      *
      * @param  string  $namespace
      * @param  string  $prefix
@@ -838,27 +740,8 @@ class BladeCompiler extends Compiler implements CompilerInterface
     }
 
     /**
-     * Get the registered anonymous component paths.
-     *
-     * @return array
-     */
-    public function getAnonymousComponentPaths()
-    {
-        return $this->anonymousComponentPaths;
-    }
-
-    /**
-     * Get the registered anonymous component namespaces.
-     *
-     * @return array
-     */
-    public function getAnonymousComponentNamespaces()
-    {
-        return $this->anonymousComponentNamespaces;
-    }
-
-    /**
      * Get the registered class component namespaces.
+	 * 获取已注册的类组件名称空间
      *
      * @return array
      */
@@ -869,6 +752,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register a component alias directive.
+	 * 注册一个组件别名指令
      *
      * @param  string  $path
      * @param  string|null  $alias
@@ -891,6 +775,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register an include alias directive.
+	 * 注册一个包含别名指令
      *
      * @param  string  $path
      * @param  string|null  $alias
@@ -903,6 +788,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register an include alias directive.
+	 * 注册一个包含别名指令
      *
      * @param  string  $path
      * @param  string|null  $alias
@@ -921,6 +807,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register a handler for custom directives.
+	 * 为自定义指令注册一个处理程序
      *
      * @param  string  $name
      * @param  callable  $handler
@@ -939,6 +826,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Get the list of custom directives.
+	 * 获取自定义指令列表
      *
      * @return array
      */
@@ -949,6 +837,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Register a new precompiler.
+	 * 注册一个新的预编译器
      *
      * @param  callable  $precompiler
      * @return void
@@ -960,6 +849,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Set the echo format to be used by the compiler.
+	 * 设置编译器要使用的echo格式
      *
      * @param  string  $format
      * @return void
@@ -971,6 +861,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Set the "echo" format to double encode entities.
+	 * 将"echo"格式设置为对实体进行双编码
      *
      * @return void
      */
@@ -981,6 +872,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Set the "echo" format to not double encode entities.
+	 * 将"echo"格式设置为不对实体进行双重编码
      *
      * @return void
      */
@@ -991,6 +883,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
 
     /**
      * Indicate that component tags should not be compiled.
+	 * 指示不应该编译组件标记
      *
      * @return void
      */

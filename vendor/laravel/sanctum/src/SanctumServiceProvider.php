@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，Sanctum 服务提供者
+ */
 
 namespace Laravel\Sanctum;
 
@@ -15,6 +18,7 @@ class SanctumServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
+	 * 注册任何应用程序服务
      *
      * @return void
      */
@@ -87,7 +91,7 @@ class SanctumServiceProvider extends ServiceProvider
             Route::get(
                 '/csrf-cookie',
                 CsrfCookieController::class.'@show'
-            )->middleware('web')->name('sanctum.csrf-cookie');
+            )->middleware('web');
         });
     }
 

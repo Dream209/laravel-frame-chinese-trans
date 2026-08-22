@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，新的访问令牌
+ */
 
 namespace Laravel\Sanctum;
 
@@ -9,6 +12,7 @@ class NewAccessToken implements Arrayable, Jsonable
 {
     /**
      * The access token instance.
+	 * 访问令牌实例
      *
      * @var \Laravel\Sanctum\PersonalAccessToken
      */

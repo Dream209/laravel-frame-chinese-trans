@@ -10,7 +10,6 @@ use Illuminate\Database\ClassMorphViolationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\PendingHasThroughRelationship;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,7 +20,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -61,27 +59,6 @@ trait HasRelationships
      * @var array
      */
     protected static $relationResolvers = [];
-
-    /**
-     * Get the dynamic relation resolver if defined or inherited, or return null.
-	 * 获取定义或继承的动态关系解析器，否则返回null。
-     *
-     * @param  string  $class
-     * @param  string  $key
-     * @return mixed
-     */
-    public function relationResolver($class, $key)
-    {
-        if ($resolver = static::$relationResolvers[$class][$key] ?? null) {
-            return $resolver;
-        }
-
-        if ($parent = get_parent_class($class)) {
-            return $this->relationResolver($parent, $key);
-        }
-
-        return null;
-    }
 
     /**
      * Define a dynamic relation resolver.
@@ -148,7 +125,7 @@ trait HasRelationships
      */
     public function hasOneThrough($related, $through, $firstKey = null, $secondKey = null, $localKey = null, $secondLocalKey = null)
     {
-        $through = $this->newRelatedThroughInstance($through);
+        $through = new $through;
 
         $firstKey = $firstKey ?: $this->getForeignKey();
 
@@ -234,7 +211,8 @@ trait HasRelationships
         // If no relation name was given, we will use this debug backtrace to extract
         // the calling method's name and use that as the relationship name as most
         // of the time this will be what we desire to use for the relationships.
-		// 如果没有给出关系名称，我们将使用这个调试回溯来提取。
+		// 如果未提供关系名称，我们将使用此调试回溯信息来提取调用方法的名称，
+		// 并将其作为关系名称，因为大多数情况下这正是我们希望用于关系的名称。
         if (is_null($relation)) {
             $relation = $this->guessBelongsToRelation();
         }
@@ -244,14 +222,18 @@ trait HasRelationships
         // If no foreign key was supplied, we can use a backtrace to guess the proper
         // foreign key name by using the name of the relationship function, which
         // when combined with an "_id" should conventionally match the columns.
+		// 如果未提供外键，我们可以使用回溯来通过关系函数的名称猜测合适的外键名称。
+		// 该名称与“_id”结合时，通常应匹配相应的列。
+		// 
         if (is_null($foreignKey)) {
             $foreignKey = Str::snake($relation).'_'.$instance->getKeyName();
         }
 
-        // Once we have the foreign key names we'll just create a new Eloquent query
-        // for the related models and return the relationship instance which will
-        // actually be responsible for retrieving and hydrating every relation.
-		// 一旦我们有了外键名，我们就创建一个新的Eloquent查询。
+        // Once we have the foreign key names, we'll just create a new Eloquent query
+        // for the related models and returns the relationship instance which will
+        // actually be responsible for retrieving and hydrating every relations.
+		// 一旦我们获得了外键名称，就可以为相关模型创建一个新的 Eloquent 查询，
+		// 并返回关系实例，该实例将负责检索和填充所有关联数据。
         $ownerKey = $ownerKey ?: $instance->getKeyName();
 
         return $this->newBelongsTo(
@@ -290,7 +272,8 @@ trait HasRelationships
         // If no name is provided, we will use the backtrace to get the function name
         // since that is most likely the name of the polymorphic interface. We can
         // use that to get both the class and foreign key that will be utilized.
-		// 如果没有提供名称，我们将使用回溯来获取函数名称。
+		// 如果未提供名称，我们将使用回溯信息来获取函数名，因为这很可能是多态接口的名称。
+		// 我们可以利用这一点来获取将要使用的班级和外键。
         $name = $name ?: $this->guessBelongsToRelation();
 
         [$type, $id] = $this->getMorphs(
@@ -300,6 +283,8 @@ trait HasRelationships
         // If the type value is null it is probably safe to assume we're eager loading
         // the relationship. In this case we'll just pass in a dummy query where we
         // need to remove any eager loads that may already be defined on a model.
+		// 如果类型值为null，则可以安全地假设我们正在进行急于加载。
+		// 在这种情况下，我们只需传入一个占位查询，以移除模型上可能已定义的任何 eager load。
         return is_null($class = $this->getAttributeFromArray($type)) || $class === ''
                     ? $this->morphEagerTo($name, $type, $id, $ownerKey)
                     : $this->morphInstanceTo($class, $name, $type, $id, $ownerKey);
@@ -387,22 +372,6 @@ trait HasRelationships
     }
 
     /**
-     * Create a pending has-many-through or has-one-through relationship.
-	 * 创建挂起的"多次通过"或"一次通过"关系
-     *
-     * @param  string|\Illuminate\Database\Eloquent\Relations\HasMany|\Illuminate\Database\Eloquent\Relations\HasOne  $relationship
-     * @return \Illuminate\Database\Eloquent\PendingHasThroughRelationship
-     */
-    public function through($relationship)
-    {
-        if (is_string($relationship)) {
-            $relationship = $this->{$relationship}();
-        }
-
-        return new PendingHasThroughRelationship($this, $relationship);
-    }
-
-    /**
      * Define a one-to-many relationship.
 	 * 定义一对多关系
      *
@@ -441,7 +410,7 @@ trait HasRelationships
 
     /**
      * Define a has-many-through relationship.
-	 * 定义一个多次通过的关系。
+	 * 定义一个多次通过的关系
      *
      * @param  string  $related
      * @param  string  $through
@@ -453,7 +422,7 @@ trait HasRelationships
      */
     public function hasManyThrough($related, $through, $firstKey = null, $secondKey = null, $localKey = null, $secondLocalKey = null)
     {
-        $through = $this->newRelatedThroughInstance($through);
+        $through = new $through;
 
         $firstKey = $firstKey ?: $this->getForeignKey();
 
@@ -506,7 +475,8 @@ trait HasRelationships
         // Here we will gather up the morph type and ID for the relationship so that we
         // can properly query the intermediate table of a relation. Finally, we will
         // get the table and create the relationship instances for the developers.
-		// 这里我们将收集关系的变形类型和ID
+		// 在这里，我们将收集关系的变形类型和ID，以便我们能够正确查询关系的中间表。
+		// 最后，我们将获取表格，并为开发人员创建关系实例。
         [$type, $id] = $this->getMorphs($name, $type, $id);
 
         $table = $instance->getTable();
@@ -551,7 +521,8 @@ trait HasRelationships
         // If no relationship name was passed, we will pull backtraces to get the
         // name of the calling function. We will use that function name as the
         // title of this relation since that is a great convention to apply.
-		// 如果没有传递关系名称，我们将拉回追溯以获取。
+		// 如果未传递关系名称，我们将回溯调用栈以获取调用函数的名称。
+		// 我们将使用该函数名作为此关系的标题，因为这是一个很好的约定。
         if (is_null($relation)) {
             $relation = $this->guessBelongsToManyRelation();
         }
@@ -559,7 +530,8 @@ trait HasRelationships
         // First, we'll need to determine the foreign key and "other key" for the
         // relationship. Once we have determined the keys we'll make the query
         // instances as well as the relationship instances we need for this.
-		// 首先，我们需要确定外键和关系为"其他键"。
+		// 首先，我们需要确定关系中的外键和“其他键”。
+		// 一旦确定了键，我们就会创建所需的查询实例以及关系实例。
         $instance = $this->newRelatedInstance($related);
 
         $foreignPivotKey = $foreignPivotKey ?: $this->getForeignKey();
@@ -569,7 +541,8 @@ trait HasRelationships
         // If no table name was provided, we can guess it by concatenating the two
         // models using underscores in alphabetical order. The two model names
         // are transformed to snake case from their default CamelCase also.
-		// 如果没有提供表名，我们可以通过连接这两个表名来猜测。
+		// 如果未提供表名，我们可以通过将两个模型用下划线连接并按字母顺序排列来猜测表名。
+		// 两个模型名称也从默认的驼峰命名法转换为蛇形命名法。
         if (is_null($table)) {
             $table = $this->joiningTable($related, $instance);
         }
@@ -624,17 +597,19 @@ trait HasRelationships
         // First, we will need to determine the foreign key and "other key" for the
         // relationship. Once we have determined the keys we will make the query
         // instances, as well as the relationship instances we need for these.
-		// 首先，我们需要确定外键和"其他键"。
+		// 首先，我们需要确定外键和"其他键"为关系。
+		// 一旦确定了键，我们将创建查询实例以及这些实例所需的关联实例。
         $instance = $this->newRelatedInstance($related);
 
         $foreignPivotKey = $foreignPivotKey ?: $name.'_id';
 
         $relatedPivotKey = $relatedPivotKey ?: $instance->getForeignKey();
 
-        // Now we're ready to create a new query builder for the related model and
-        // the relationship instances for this relation. This relation will set
-        // appropriate query constraints then entirely manage the hydrations.
-		// 现在我们准备为相关模型创建一个新的查询构建器且此关系的关系实例。
+        // Now we're ready to create a new query builder for this related model and
+        // the relationship instances for this relation. This relations will set
+        // appropriate query constraints then entirely manages the hydrations.
+		// 现在，我们准备为这个相关模型创建一个新的查询构建器。
+		// 这些关系将设置适当的查询约束，然后完全负责数据的加载。
         if (! $table) {
             $words = preg_split('/(_)/u', $name, -1, PREG_SPLIT_DELIM_CAPTURE);
 
@@ -676,7 +651,7 @@ trait HasRelationships
 
     /**
      * Define a polymorphic, inverse many-to-many relationship.
-	 * 定义一个多态的、反向的多对多关系。
+	 * 定义一个多态的、反向的多对多关系
      *
      * @param  string  $related
      * @param  string  $name
@@ -695,7 +670,8 @@ trait HasRelationships
         // For the inverse of the polymorphic many-to-many relations, we will change
         // the way we determine the foreign and other keys, as it is the opposite
         // of the morph-to-many method since we're figuring out these inverses.
-		// 对于多态多对多关系的逆，我们确定外键和其他键的方式。
+		// 对于多态的“一对多”关系的逆向关系，我们将改变确定外键和其他键的方式，
+		// 因为这是与“多对一”方法相反的做法，因为我们正在处理这些逆向关系。
         $relatedPivotKey = $relatedPivotKey ?: $name.'_id';
 
         return $this->morphToMany(
@@ -735,7 +711,8 @@ trait HasRelationships
         // The joining table name, by convention, is simply the snake cased models
         // sorted alphabetically and concatenated with an underscore, so we can
         // just sort the models and join them together to get the table name.
-		// 按照惯例，连接表的名称就是蛇形外壳模型。
+		// 根据惯例，连接表的名称是将蛇形命名的模型按字母顺序排序后用下划线连接起来的结果，
+		// 因此我们只需对模型进行排序并连接即可得到表名。
         $segments = [
             $instance ? $instance->joiningTableSegment()
                       : Str::snake(class_basename($related)),
@@ -745,7 +722,8 @@ trait HasRelationships
         // Now that we have the model names in an array we can just sort them and
         // use the implode function to join them together with an underscores,
         // which is typically used by convention within the database system.
-		// 现在我们在数组中有了模型名称，我们可以对它们进行排序。
+		// 现在我们已经将模型名称存储在数组中，只需对它们进行排序，
+		// 然后使用 implode 函数用下划线连接起来，这通常是数据库系统中的约定方式。
         sort($segments);
 
         return strtolower(implode('_', $segments));
@@ -823,10 +801,6 @@ trait HasRelationships
             return array_search(static::class, $morphMap, true);
         }
 
-        if (static::class === Pivot::class) {
-            return static::class;
-        }
-
         if (Relation::requiresMorphMap()) {
             throw new ClassMorphViolationException($this);
         }
@@ -848,18 +822,6 @@ trait HasRelationships
                 $instance->setConnection($this->connection);
             }
         });
-    }
-
-    /**
-     * Create a new model instance for a related "through" model.
-	 * 为相关的"直通"模型创建一个新的模型实例
-     *
-     * @param  string  $class
-     * @return mixed
-     */
-    protected function newRelatedThroughInstance($class)
-    {
-        return new $class;
     }
 
     /**
@@ -899,7 +861,7 @@ trait HasRelationships
 
     /**
      * Set the given relationship on the model.
-	 * 在模型上设置给定的关系
+	 * 设置模型上给定的关系
      *
      * @param  string  $relation
      * @param  mixed  $value

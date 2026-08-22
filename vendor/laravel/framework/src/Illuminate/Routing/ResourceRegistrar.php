@@ -5,7 +5,6 @@
 
 namespace Illuminate\Routing;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class ResourceRegistrar
@@ -27,14 +26,8 @@ class ResourceRegistrar
     protected $resourceDefaults = ['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'];
 
     /**
-     * The default actions for a singleton resource controller.
-     *
-     * @var string[]
-     */
-    protected $singletonResourceDefaults = ['show', 'edit', 'update'];
-
-    /**
      * The parameters set for this resource instance.
+	 * 为此资源实例设置的参数
      *
      * @var array|string
      */
@@ -42,6 +35,7 @@ class ResourceRegistrar
 
     /**
      * The global parameter mapping.
+	 * 全局参数映射
      *
      * @var array
      */
@@ -49,6 +43,7 @@ class ResourceRegistrar
 
     /**
      * Singular global parameters.
+	 * 奇异全局参数
      *
      * @var bool
      */
@@ -56,6 +51,7 @@ class ResourceRegistrar
 
     /**
      * The verbs used in the resource URIs.
+	 * 资源uri中使用的动词
      *
      * @var array
      */
@@ -66,6 +62,7 @@ class ResourceRegistrar
 
     /**
      * Create a new resource registrar instance.
+	 * 创建一个新的资源注册器实例
      *
      * @param  \Illuminate\Routing\Router  $router
      * @return void
@@ -77,6 +74,7 @@ class ResourceRegistrar
 
     /**
      * Route a resource to a controller.
+	 * 将资源路由到控制器
      *
      * @param  string  $name
      * @param  string  $controller
@@ -92,7 +90,8 @@ class ResourceRegistrar
         // If the resource name contains a slash, we will assume the developer wishes to
         // register these resource routes with a prefix so we will set that up out of
         // the box so they don't have to mess with it. Otherwise, we will continue.
-        if (str_contains($name, '/')) {
+		// 如果资源名包含斜杠，我们假定开发人员希望用前缀注册这些资源路由。
+        if (Str::contains($name, '/')) {
             $this->prefixedResource($name, $controller, $options);
 
             return;
@@ -101,66 +100,17 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
+		// 我们需要从资源名中提取基本资源。
+		// 框架支持嵌套资源，但我们需要知道在路由参数中占位符的名称，该名称应为基础资源。
         $base = $this->getResourceWildcard(last(explode('.', $name)));
 
         $defaults = $this->resourceDefaults;
 
         $collection = new RouteCollection;
 
-        $resourceMethods = $this->getResourceMethods($defaults, $options);
-
-        foreach ($resourceMethods as $m) {
+        foreach ($this->getResourceMethods($defaults, $options) as $m) {
             $route = $this->{'addResource'.ucfirst($m)}(
                 $name, $base, $controller, $options
-            );
-
-            if (isset($options['bindingFields'])) {
-                $this->setResourceBindingFields($route, $options['bindingFields']);
-            }
-
-            if (isset($options['trashed']) &&
-                in_array($m, ! empty($options['trashed']) ? $options['trashed'] : array_intersect($resourceMethods, ['show', 'edit', 'update']))) {
-                $route->withTrashed();
-            }
-
-            $collection->add($route);
-        }
-
-        return $collection;
-    }
-
-    /**
-     * Route a singleton resource to a controller.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\RouteCollection
-     */
-    public function singleton($name, $controller, array $options = [])
-    {
-        if (isset($options['parameters']) && ! isset($this->parameters)) {
-            $this->parameters = $options['parameters'];
-        }
-
-        // If the resource name contains a slash, we will assume the developer wishes to
-        // register these singleton routes with a prefix so we will set that up out of
-        // the box so they don't have to mess with it. Otherwise, we will continue.
-        if (str_contains($name, '/')) {
-            $this->prefixedSingleton($name, $controller, $options);
-
-            return;
-        }
-
-        $defaults = $this->singletonResourceDefaults;
-
-        $collection = new RouteCollection;
-
-        $resourceMethods = $this->getResourceMethods($defaults, $options);
-
-        foreach ($resourceMethods as $m) {
-            $route = $this->{'addSingleton'.ucfirst($m)}(
-                $name, $controller, $options
             );
 
             if (isset($options['bindingFields'])) {
@@ -175,6 +125,7 @@ class ResourceRegistrar
 
     /**
      * Build a set of prefixed resource routes.
+	 * 建立一组前缀资源路由
      *
      * @param  string  $name
      * @param  string  $controller
@@ -188,6 +139,7 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
+		// 我们需要从资源名中提取基本资源。
         $callback = function ($me) use ($name, $controller, $options) {
             $me->resource($name, $controller, $options);
         };
@@ -196,29 +148,8 @@ class ResourceRegistrar
     }
 
     /**
-     * Build a set of prefixed singleton routes.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return void
-     */
-    protected function prefixedSingleton($name, $controller, array $options)
-    {
-        [$name, $prefix] = $this->getResourcePrefix($name);
-
-        // We need to extract the base resource from the resource name. Nested resources
-        // are supported in the framework, but we need to know what name to use for a
-        // place-holder on the route parameters, which should be the base resources.
-        $callback = function ($me) use ($name, $controller, $options) {
-            $me->singleton($name, $controller, $options);
-        };
-
-        return $this->router->group(compact('prefix'), $callback);
-    }
-
-    /**
      * Extract the resource and prefix from a resource name.
+	 * 从资源名称中提取资源和前缀
      *
      * @param  string  $name
      * @return array
@@ -230,6 +161,8 @@ class ResourceRegistrar
         // To get the prefix, we will take all of the name segments and implode them on
         // a slash. This will generate a proper URI prefix for us. Then we take this
         // last segment, which will be considered the final resources name we use.
+		// 为了获得前缀，我们将把所有名称段落合并，并用斜杠连接起来。
+		// 这将为我们生成一个合适的URI前缀。然后我们取最后一个部分，作为我们使用的最终资源名称。
         $prefix = implode('/', array_slice($segments, 0, -1));
 
         return [end($segments), $prefix];
@@ -237,6 +170,7 @@ class ResourceRegistrar
 
     /**
      * Get the applicable resource methods.
+	 * 得到适用的资源方法
      *
      * @param  array  $defaults
      * @param  array  $options
@@ -254,29 +188,12 @@ class ResourceRegistrar
             $methods = array_diff($methods, (array) $options['except']);
         }
 
-        if (isset($options['creatable'])) {
-            $methods = isset($options['apiSingleton'])
-                            ? array_merge(['store', 'destroy'], $methods)
-                            : array_merge(['create', 'store', 'destroy'], $methods);
-
-            return $this->getResourceMethods(
-                $methods, array_values(Arr::except($options, ['creatable']))
-            );
-        }
-
-        if (isset($options['destroyable'])) {
-            $methods = array_merge(['destroy'], $methods);
-
-            return $this->getResourceMethods(
-                $methods, array_values(Arr::except($options, ['destroyable']))
-            );
-        }
-
         return $methods;
     }
 
     /**
      * Add the index method for a resourceful route.
+	 * 增加资源路由的索引方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -297,6 +214,7 @@ class ResourceRegistrar
 
     /**
      * Add the create method for a resourceful route.
+	 * 为资源路由添加create方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -317,6 +235,7 @@ class ResourceRegistrar
 
     /**
      * Add the store method for a resourceful route.
+	 * 为资源路由添加store方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -337,6 +256,7 @@ class ResourceRegistrar
 
     /**
      * Add the show method for a resourceful route.
+	 * 为资源路由增加show方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -357,6 +277,7 @@ class ResourceRegistrar
 
     /**
      * Add the edit method for a resourceful route.
+	 * 添加资源路由的编辑方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -377,6 +298,7 @@ class ResourceRegistrar
 
     /**
      * Add the update method for a resourceful route.
+	 * 添加资源路由的更新方式
      *
      * @param  string  $name
      * @param  string  $base
@@ -397,6 +319,7 @@ class ResourceRegistrar
 
     /**
      * Add the destroy method for a resourceful route.
+	 * 为资源路由添加destroy方法
      *
      * @param  string  $name
      * @param  string  $base
@@ -416,122 +339,8 @@ class ResourceRegistrar
     }
 
     /**
-     * Add the create method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonCreate($name, $controller, $options)
-    {
-        $uri = $this->getResourceUri($name).'/'.static::$verbs['create'];
-
-        unset($options['missing']);
-
-        $action = $this->getResourceAction($name, $controller, 'create', $options);
-
-        return $this->router->get($uri, $action);
-    }
-
-    /**
-     * Add the store method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonStore($name, $controller, $options)
-    {
-        $uri = $this->getResourceUri($name);
-
-        unset($options['missing']);
-
-        $action = $this->getResourceAction($name, $controller, 'store', $options);
-
-        return $this->router->post($uri, $action);
-    }
-
-    /**
-     * Add the show method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonShow($name, $controller, $options)
-    {
-        $uri = $this->getResourceUri($name);
-
-        unset($options['missing']);
-
-        $action = $this->getResourceAction($name, $controller, 'show', $options);
-
-        return $this->router->get($uri, $action);
-    }
-
-    /**
-     * Add the edit method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonEdit($name, $controller, $options)
-    {
-        $name = $this->getShallowName($name, $options);
-
-        $uri = $this->getResourceUri($name).'/'.static::$verbs['edit'];
-
-        $action = $this->getResourceAction($name, $controller, 'edit', $options);
-
-        return $this->router->get($uri, $action);
-    }
-
-    /**
-     * Add the update method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $base
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonUpdate($name, $controller, $options)
-    {
-        $name = $this->getShallowName($name, $options);
-
-        $uri = $this->getResourceUri($name);
-
-        $action = $this->getResourceAction($name, $controller, 'update', $options);
-
-        return $this->router->match(['PUT', 'PATCH'], $uri, $action);
-    }
-
-    /**
-     * Add the destroy method for a singleton route.
-     *
-     * @param  string  $name
-     * @param  string  $controller
-     * @param  array  $options
-     * @return \Illuminate\Routing\Route
-     */
-    protected function addSingletonDestroy($name, $controller, $options)
-    {
-        $name = $this->getShallowName($name, $options);
-
-        $uri = $this->getResourceUri($name);
-
-        $action = $this->getResourceAction($name, $controller, 'destroy', $options);
-
-        return $this->router->delete($uri, $action);
-    }
-
-    /**
      * Get the name for a given resource with shallowness applied when applicable.
+	 * 获取给定资源的名称，并在适用时应用浅度
      *
      * @param  string  $name
      * @param  array  $options
@@ -546,6 +355,7 @@ class ResourceRegistrar
 
     /**
      * Set the route's binding fields if the resource is scoped.
+	 * 如果资源有作用域，则设置路由的绑定字段。
      *
      * @param  \Illuminate\Routing\Route  $route
      * @param  array  $bindingFields
@@ -564,19 +374,22 @@ class ResourceRegistrar
 
     /**
      * Get the base resource URI for a given resource.
+	 * 获取给定资源的基本资源URI
      *
      * @param  string  $resource
      * @return string
      */
     public function getResourceUri($resource)
     {
-        if (! str_contains($resource, '.')) {
+        if (! Str::contains($resource, '.')) {
             return $resource;
         }
 
         // Once we have built the base URI, we'll remove the parameter holder for this
         // base resource name so that the individual route adders can suffix these
         // paths however they need to, as some do not have any parameters at all.
+		// 一旦我们构建了基本URI，我们将移除此基础资源名称的参数占位符。
+		// 以便各个路径添加器可以按需要后缀这些路径，因为有些路径根本没有参数。
         $segments = explode('.', $resource);
 
         $uri = $this->getNestedResourceUri($segments);
@@ -586,6 +399,7 @@ class ResourceRegistrar
 
     /**
      * Get the URI for a nested resource segment array.
+	 * 得到嵌套资源段数组的URI
      *
      * @param  array  $segments
      * @return string
@@ -595,6 +409,8 @@ class ResourceRegistrar
         // We will spin through the segments and create a place-holder for each of the
         // resource segments, as well as the resource itself. Then we should get an
         // entire string for the resource URI that contains all nested resources.
+		// 我们将遍历各个部分，为每个资源段以及资源本身创建占位符。
+		// 然后我们应该获取一个包含所有嵌套资源的完整字符串，作为资源URI。
         return implode('/', array_map(function ($s) {
             return $s.'/{'.$this->getResourceWildcard($s).'}';
         }, $segments));
@@ -602,6 +418,7 @@ class ResourceRegistrar
 
     /**
      * Format a resource parameter for usage.
+	 * 格式化资源参数以供使用
      *
      * @param  string  $value
      * @return string
@@ -621,6 +438,7 @@ class ResourceRegistrar
 
     /**
      * Get the action array for a resource route.
+	 * 得到资源路由的操作数组
      *
      * @param  string  $resource
      * @param  string  $controller
@@ -655,6 +473,7 @@ class ResourceRegistrar
 
     /**
      * Get the name for a given resource.
+	 * 得到给定资源的名称
      *
      * @param  string  $resource
      * @param  string  $method
@@ -668,6 +487,8 @@ class ResourceRegistrar
         // If the names array has been provided to us we will check for an entry in the
         // array first. We will also check for the specific method within this array
         // so the names may be specified on a more "granular" level using methods.
+		// 如果names数组已经提供给我们，我们将首先检查数组中的条目。
+		// 我们还会检查该数组中的具体方法，以便通过方法以更“精细”的方式指定名称。
         if (isset($options['names'])) {
             if (is_string($options['names'])) {
                 $name = $options['names'];
@@ -679,6 +500,7 @@ class ResourceRegistrar
         // If a global prefix has been assigned to all names for this resource, we will
         // grab that so we can prepend it onto the name when we create this name for
         // the resource action. Otherwise we'll just use an empty string for here.
+		// 如果为该资源的所有名称分配了全局前缀，我们将抓住它，这样我们就可以在创建这个名字的时候把它加到名字上。
         $prefix = isset($options['as']) ? $options['as'].'.' : '';
 
         return trim(sprintf('%s%s.%s', $prefix, $name, $method), '.');
@@ -686,6 +508,7 @@ class ResourceRegistrar
 
     /**
      * Set or unset the unmapped global parameters to singular.
+	 * 将未映射的全局参数设置或取消设置为单数
      *
      * @param  bool  $singular
      * @return void
@@ -697,6 +520,7 @@ class ResourceRegistrar
 
     /**
      * Get the global parameter map.
+	 * 得到全局参数映射
      *
      * @return array
      */
@@ -707,6 +531,7 @@ class ResourceRegistrar
 
     /**
      * Set the global parameter mapping.
+	 * 设置全局参数映射
      *
      * @param  array  $parameters
      * @return void
@@ -718,6 +543,7 @@ class ResourceRegistrar
 
     /**
      * Get or set the action verbs used in the resource URIs.
+	 * 获取或设置资源URI中使用的动作动词
      *
      * @param  array  $verbs
      * @return array

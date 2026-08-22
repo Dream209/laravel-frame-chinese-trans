@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，扩展，目录，标准化者，标准化者策略也是如此
+ */
 
 declare(strict_types=1);
 

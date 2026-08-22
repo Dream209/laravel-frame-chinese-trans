@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，解析器，内联解析器引擎
+ */
 
 declare(strict_types=1);
 
@@ -62,6 +65,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
         $inlineParserContext = new InlineParserContext($cursor, $block, $this->referenceMap, $this->environment->getConfiguration()->get('max_delimiters_per_line'));
 
         // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
+		// 所有的解析器都可以查看线来确定他们可能想要解析哪些位置,以及它们存在的位置
         foreach ($this->matchParsers($contents) as $matchPosition => $parsers) {
             $currentPosition = $cursor->getPosition();
             // We've already gone past this point
@@ -121,6 +125,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
 
     /**
      * Given the current line, ask all the parsers which parts of the text they would be interested in parsing.
+	 * 给定当前行，询问所有解析器它们有兴趣解析文本的哪些部分。
      *
      * The resulting array provides a list of character positions, which parsers are interested in trying to parse
      * the text at those points, and (for convenience/optimization) what the matching text happened to be.

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，事件监听器，转储监听器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -20,14 +23,15 @@ use Symfony\Component\VarDumper\VarDumper;
 
 /**
  * Configures dump() handler.
+ * 配置dump（）处理程序。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  */
 class DumpListener implements EventSubscriberInterface
 {
-    private ClonerInterface $cloner;
-    private DataDumperInterface $dumper;
-    private ?Connection $connection;
+    private $cloner;
+    private $dumper;
+    private $connection;
 
     public function __construct(ClonerInterface $cloner, DataDumperInterface $dumper, ?Connection $connection = null)
     {
@@ -36,20 +40,14 @@ class DumpListener implements EventSubscriberInterface
         $this->connection = $connection;
     }
 
-    /**
-     * @return void
-     */
     public function configure()
     {
         $cloner = $this->cloner;
         $dumper = $this->dumper;
         $connection = $this->connection;
 
-        VarDumper::setHandler(static function ($var, ?string $label = null) use ($cloner, $dumper, $connection) {
+        VarDumper::setHandler(static function ($var) use ($cloner, $dumper, $connection) {
             $data = $cloner->cloneVar($var);
-            if (null !== $label) {
-                $data = $data->withContext(['label' => $label]);
-            }
 
             if (!$connection || !$connection->write($data)) {
                 $dumper->dump($data);
@@ -57,13 +55,14 @@ class DumpListener implements EventSubscriberInterface
         });
     }
 
-    public static function getSubscribedEvents(): array
+    public static function getSubscribedEvents()
     {
         if (!class_exists(ConsoleEvents::class)) {
             return [];
         }
 
         // Register early to have a working dump() as early as possible
+		// 尽早注册，以便尽早拥有一个可用的dump（）
         return [ConsoleEvents::COMMAND => ['configure', 1024]];
     }
 }

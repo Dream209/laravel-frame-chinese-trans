@@ -14,6 +14,7 @@ trait DatabaseMigrations
 
     /**
      * Define hooks to migrate the database before and after each test.
+	 * 定义钩子，以便在每次测试之前和之后迁移数据库。
      *
      * @return void
      */

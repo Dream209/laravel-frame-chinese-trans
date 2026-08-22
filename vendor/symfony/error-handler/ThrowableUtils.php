@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，ErrorHandler，Throwable 工具包
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -18,7 +21,10 @@ use Symfony\Component\ErrorHandler\Exception\SilencedErrorContext;
  */
 class ThrowableUtils
 {
-    public static function getSeverity(SilencedErrorContext|\Throwable $throwable): int
+    /**
+     * @param SilencedErrorContext|\Throwable
+     */
+    public static function getSeverity($throwable): int
     {
         if ($throwable instanceof \ErrorException || $throwable instanceof SilencedErrorContext) {
             return $throwable->getSeverity();

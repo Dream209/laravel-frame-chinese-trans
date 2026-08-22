@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，通知，数据库通知收集
+ * Illuminate，通知，数据库通知集合
  */
 
 namespace Illuminate\Notifications;

@@ -1,5 +1,9 @@
 <?php declare(strict_types=1);
 
+/**
+ * Monolog，Attribute，作为 Monolog处理员
+ */
+
 /*
  * This file is part of the Monolog package.
  *
@@ -13,6 +17,7 @@ namespace Monolog\Attribute;
 
 /**
  * A reusable attribute to help configure a class or a method as a processor.
+ * 帮助将类或方法配置为处理器的可重用属性。
  * 
  * Using it offers no guarantee: it needs to be leveraged by a Monolog third-party consumer.
  * 

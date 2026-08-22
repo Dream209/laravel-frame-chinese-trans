@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，队列，序列化并恢复模型标识符
+ */
 
 namespace Illuminate\Queue;
 
@@ -13,6 +16,7 @@ trait SerializesAndRestoresModelIdentifiers
 {
     /**
      * Get the property value prepared for serialization.
+	 * 得到为序列化准备的属性值
      *
      * @param  mixed  $value
      * @return mixed
@@ -20,15 +24,11 @@ trait SerializesAndRestoresModelIdentifiers
     protected function getSerializedPropertyValue($value)
     {
         if ($value instanceof QueueableCollection) {
-            return (new ModelIdentifier(
+            return new ModelIdentifier(
                 $value->getQueueableClass(),
                 $value->getQueueableIds(),
                 $value->getQueueableRelations(),
                 $value->getQueueableConnection()
-            ))->useCollectionClass(
-                ($collectionClass = get_class($value)) !== EloquentCollection::class
-                    ? $collectionClass
-                    : null
             );
         }
 
@@ -46,6 +46,7 @@ trait SerializesAndRestoresModelIdentifiers
 
     /**
      * Get the restored property value after deserialization.
+	 * 得到反序列化后恢复的属性值
      *
      * @param  mixed  $value
      * @return mixed
@@ -63,6 +64,7 @@ trait SerializesAndRestoresModelIdentifiers
 
     /**
      * Restore a queueable collection instance.
+	 * 还原可排队的集合实例
      *
      * @param  \Illuminate\Contracts\Database\ModelIdentifier  $value
      * @return \Illuminate\Database\Eloquent\Collection
@@ -70,9 +72,7 @@ trait SerializesAndRestoresModelIdentifiers
     protected function restoreCollection($value)
     {
         if (! $value->class || count($value->id) === 0) {
-            return ! is_null($value->collectionClass ?? null)
-                ? new $value->collectionClass
-                : new EloquentCollection;
+            return new EloquentCollection;
         }
 
         $collection = $this->getQueryForModelRestoration(
@@ -97,6 +97,7 @@ trait SerializesAndRestoresModelIdentifiers
 
     /**
      * Restore the model from the model identifier instance.
+	 * 从模型标识符实例恢复模型
      *
      * @param  \Illuminate\Contracts\Database\ModelIdentifier  $value
      * @return \Illuminate\Database\Eloquent\Model
@@ -110,6 +111,7 @@ trait SerializesAndRestoresModelIdentifiers
 
     /**
      * Get the query for model restoration.
+	 * 得到模型恢复的查询
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
      * @param  array|int  $ids

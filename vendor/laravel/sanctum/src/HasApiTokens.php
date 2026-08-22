@@ -1,14 +1,17 @@
 <?php
+/**
+ * Laravel，Sanctum，有 Api令牌
+ */
 
 namespace Laravel\Sanctum;
 
-use DateTimeInterface;
 use Illuminate\Support\Str;
 
 trait HasApiTokens
 {
     /**
      * The access token the user is using for the current request.
+	 * 用户对当前请求使用的访问令牌
      *
      * @var \Laravel\Sanctum\Contracts\HasAbilities
      */
@@ -40,36 +43,17 @@ trait HasApiTokens
      *
      * @param  string  $name
      * @param  array  $abilities
-     * @param  \DateTimeInterface|null  $expiresAt
      * @return \Laravel\Sanctum\NewAccessToken
      */
-    public function createToken(string $name, array $abilities = ['*'], DateTimeInterface $expiresAt = null)
+    public function createToken(string $name, array $abilities = ['*'])
     {
-        $plainTextToken = $this->generateTokenString();
-
         $token = $this->tokens()->create([
             'name' => $name,
-            'token' => hash('sha256', $plainTextToken),
+            'token' => hash('sha256', $plainTextToken = Str::random(40)),
             'abilities' => $abilities,
-            'expires_at' => $expiresAt,
         ]);
 
         return new NewAccessToken($token, $token->getKey().'|'.$plainTextToken);
-    }
-
-    /**
-     * Generate the token string.
-     *
-     * @return string
-     */
-    public function generateTokenString()
-    {
-        return sprintf(
-            '%s%s%s',
-            config('sanctum.token_prefix', ''),
-            $tokenEntropy = Str::random(40),
-            hash('crc32b', $tokenEntropy)
-        );
     }
 
     /**

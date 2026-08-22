@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，依赖注入，可重置的服务通行证
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -23,8 +26,19 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 class ResettableServicePass implements CompilerPassInterface
 {
+    private $tagName;
+
+    public function __construct(string $tagName = 'kernel.reset')
+    {
+        if (0 < \func_num_args()) {
+            trigger_deprecation('symfony/http-kernel', '5.3', 'Configuring "%s" is deprecated.', __CLASS__);
+        }
+
+        $this->tagName = $tagName;
+    }
+
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function process(ContainerBuilder $container)
     {
@@ -34,12 +48,12 @@ class ResettableServicePass implements CompilerPassInterface
 
         $services = $methods = [];
 
-        foreach ($container->findTaggedServiceIds('kernel.reset', true) as $id => $tags) {
+        foreach ($container->findTaggedServiceIds($this->tagName, true) as $id => $tags) {
             $services[$id] = new Reference($id, ContainerInterface::IGNORE_ON_UNINITIALIZED_REFERENCE);
 
             foreach ($tags as $attributes) {
                 if (!isset($attributes['method'])) {
-                    throw new RuntimeException(\sprintf('Tag "kernel.reset" requires the "method" attribute to be set on service "%s".', $id));
+                    throw new RuntimeException(sprintf('Tag "%s" requires the "method" attribute to be set.', $this->tagName));
                 }
 
                 if (!isset($methods[$id])) {

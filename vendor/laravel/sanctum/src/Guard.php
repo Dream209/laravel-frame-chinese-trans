@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，Guard
+ */
 
 namespace Laravel\Sanctum;
 
@@ -11,6 +14,7 @@ class Guard
 {
     /**
      * The authentication factory implementation.
+	 * 身份验证工厂实现
      *
      * @var \Illuminate\Contracts\Auth\Factory
      */
@@ -18,6 +22,7 @@ class Guard
 
     /**
      * The number of minutes tokens should be allowed to remain valid.
+	 * 应该允许令牌保持有效的分钟数
      *
      * @var int
      */
@@ -25,6 +30,7 @@ class Guard
 
     /**
      * The provider name.
+	 * 提供者名称
      *
      * @var string
      */
@@ -32,6 +38,7 @@ class Guard
 
     /**
      * Create a new guard instance.
+	 * 创建一个新的守护实例
      *
      * @param  \Illuminate\Contracts\Auth\Factory  $auth
      * @param  int  $expiration
@@ -47,6 +54,7 @@ class Guard
 
     /**
      * Retrieve the authenticated user for the incoming request.
+	 * 为传入请求检索经过身份验证的用户
      *
      * @param  \Illuminate\Http\Request  $request
      * @return mixed
@@ -94,6 +102,7 @@ class Guard
 
     /**
      * Determine if the tokenable model supports API tokens.
+	 * 确定令牌模型是否支持API令牌
      *
      * @param  mixed  $tokenable
      * @return bool
@@ -107,6 +116,7 @@ class Guard
 
     /**
      * Get the token from the request.
+	 * 从请求中获取令牌
      *
      * @param  \Illuminate\Http\Request  $request
      * @return string|null
@@ -117,34 +127,12 @@ class Guard
             return (string) (Sanctum::$accessTokenRetrievalCallback)($request);
         }
 
-        $token = $request->bearerToken();
-
-        return $this->isValidBearerToken($token) ? $token : null;
-    }
-
-    /**
-     * Determine if the bearer token is in the correct format.
-     *
-     * @param  string|null  $token
-     * @return bool
-     */
-    protected function isValidBearerToken(string $token = null)
-    {
-        if (! is_null($token) && str_contains($token, '|')) {
-            $model = new Sanctum::$personalAccessTokenModel;
-
-            if ($model->getKeyType() === 'int') {
-                [$id, $token] = explode('|', $token, 2);
-
-                return ctype_digit($id) && ! empty($token);
-            }
-        }
-
-        return ! empty($token);
+        return $request->bearerToken();
     }
 
     /**
      * Determine if the provided access token is valid.
+	 * 确定所提供的访问令牌是否有效
      *
      * @param  mixed  $accessToken
      * @return bool
@@ -157,7 +145,6 @@ class Guard
 
         $isValid =
             (! $this->expiration || $accessToken->created_at->gt(now()->subMinutes($this->expiration)))
-            && (! $accessToken->expires_at || ! $accessToken->expires_at->isPast())
             && $this->hasValidProvider($accessToken->tokenable);
 
         if (is_callable(Sanctum::$accessTokenAuthenticationCallback)) {
@@ -169,6 +156,7 @@ class Guard
 
     /**
      * Determine if the tokenable model matches the provider's model type.
+	 * 确定可标记模型是否与提供者的模型类型匹配
      *
      * @param  \Illuminate\Database\Eloquent\Model  $tokenable
      * @return bool

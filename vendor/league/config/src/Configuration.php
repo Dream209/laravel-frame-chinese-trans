@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，Config，配置
+ */
 
 declare(strict_types=1);
 
@@ -64,6 +67,7 @@ final class Configuration implements ConfigurationBuilderInterface, Configuratio
 
     /**
      * Registers a new configuration schema at the given top-level key
+	 * 在给定的顶层键注册一个新的配置模式
      *
      * @psalm-allow-private-mutation
      */
@@ -161,6 +165,7 @@ final class Configuration implements ConfigurationBuilderInterface, Configuratio
 
     /**
      * Applies the schema against the configuration to return the final configuration
+	 * 将模式应用于配置以返回最终配置
      *
      * @throws ValidationException|UnknownOptionException|InvalidPathException
      *
@@ -198,6 +203,7 @@ final class Configuration implements ConfigurationBuilderInterface, Configuratio
 
     /**
      * Recursively converts stdClass instances to arrays
+	 * 递归地将stdClass实例转换为数组
      *
      * @phpstan-template T
      *

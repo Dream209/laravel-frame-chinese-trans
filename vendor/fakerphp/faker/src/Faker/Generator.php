@@ -1,4 +1,7 @@
 <?php
+/**
+ * Faker，生成器
+ */
 
 namespace Faker;
 
@@ -612,6 +615,7 @@ class Generator
     /**
      * With the unique generator you are guaranteed to never get the same two
      * values.
+	 * 使用独特的生成器，您将确保永远不会得到相同的两个值。
      *
      * <code>
      * // will never return twice the same value
@@ -637,6 +641,7 @@ class Generator
 
     /**
      * Get a value only some percentage of the time.
+	 * 只得到一定百分比的值
      *
      * @param float $weight A probability between 0 and 1, 0 means that we always get the default value.
      *
@@ -655,8 +660,10 @@ class Generator
     /**
      * To make sure the value meet some criteria, pass a callable that verifies the
      * output. If the validator fails, the generator will try again.
+	 * 为确保值满足某些条件，需传入一个可调用函数来验证输出。如果验证失败，生成器将重试。
      *
      * The value validity is determined by a function passed as first argument.
+	 * 值的有效性由作为第一个参数传递的函数确定。
      *
      * <code>
      * $values = array();
@@ -745,6 +752,7 @@ class Generator
 
     /**
      * Replaces tokens ('{{ tokenName }}') with the result from the token method call
+	 * 用令牌方法调用替换令牌({ tokenName } })
      *
      * @param string $string String that needs to bet parsed
      *
@@ -761,6 +769,7 @@ class Generator
 
     /**
      * Get a random MIME type
+	 * 随机MIME类型
      *
      * @example 'video/avi'
      */
@@ -771,6 +780,7 @@ class Generator
 
     /**
      * Get a random file extension (without a dot)
+	 * 得到一个随机的文件扩展(没有一个点)
      *
      * @example avi
      */
@@ -781,6 +791,7 @@ class Generator
 
     /**
      * Get a full path to a new real file on the system.
+	 * 在系统上得到一个新的真实文件的完整路径
      */
     public function filePath()
     {
@@ -789,6 +800,7 @@ class Generator
 
     /**
      * Get an actual blood type
+	 * 实际血型
      *
      * @example 'AB'
      */
@@ -799,6 +811,7 @@ class Generator
 
     /**
      * Get a random resis value
+	 * 得到一个随机的阻抗值
      *
      * @example '+'
      */
@@ -829,6 +842,7 @@ class Generator
 
     /**
      * Get a random EAN8 barcode.
+	 * 得到一个随机的EAN8条码
      *
      * @example '73513537'
      */
@@ -897,6 +911,7 @@ class Generator
 
     /**
      * Return a random float number
+	 * 返回一个随机浮点数
      *
      * @example 48.8932
      */
@@ -911,6 +926,7 @@ class Generator
 
     /**
      * Returns a random integer with 0 to $nbDigits digits.
+	 * 返回一个随机整数,0到$ nb位数
      *
      * The maximum value returned is mt_getrandmax()
      *

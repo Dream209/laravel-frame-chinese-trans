@@ -11,6 +11,7 @@ class File extends UploadedFile
 {
     /**
      * The name of the file.
+	 * 文件的名称
      *
      * @var string
      */
@@ -18,6 +19,7 @@ class File extends UploadedFile
 
     /**
      * The temporary file resource.
+	 * 临时文件资源
      *
      * @var resource
      */
@@ -25,6 +27,7 @@ class File extends UploadedFile
 
     /**
      * The "size" to report.
+	 * 报告的"大小"
      *
      * @var int
      */
@@ -32,6 +35,7 @@ class File extends UploadedFile
 
     /**
      * The MIME type to report.
+	 * 要报告的MIME类型
      *
      * @var string|null
      */
@@ -39,6 +43,7 @@ class File extends UploadedFile
 
     /**
      * Create a new file instance.
+	 * 创建新的文件实例
      *
      * @param  string  $name
      * @param  resource  $tempFile
@@ -57,6 +62,7 @@ class File extends UploadedFile
 
     /**
      * Create a new fake file.
+	 * 创建一个新的假文件
      *
      * @param  string  $name
      * @param  string|int  $kilobytes
@@ -69,6 +75,7 @@ class File extends UploadedFile
 
     /**
      * Create a new fake file with content.
+	 * 创建一个包含内容的新假文件
      *
      * @param  string  $name
      * @param  string  $content
@@ -81,6 +88,7 @@ class File extends UploadedFile
 
     /**
      * Create a new fake image.
+	 * 创建一个新的假图片
      *
      * @param  string  $name
      * @param  int  $width
@@ -94,6 +102,7 @@ class File extends UploadedFile
 
     /**
      * Set the "size" of the file in kilobytes.
+	 * 设置文件的"大小"，单位为千字节。
      *
      * @param  int  $kilobytes
      * @return $this
@@ -107,16 +116,19 @@ class File extends UploadedFile
 
     /**
      * Get the size of the file.
+	 * 获取文件的大小
      *
      * @return int
      */
-    public function getSize(): int
+    #[\ReturnTypeWillChange]
+    public function getSize()
     {
         return $this->sizeToReport ?: parent::getSize();
     }
 
     /**
      * Set the "MIME type" for the file.
+	 * 设置文件的"MIME类型"
      *
      * @param  string  $mimeType
      * @return $this
@@ -130,16 +142,18 @@ class File extends UploadedFile
 
     /**
      * Get the MIME type of the file.
+	 * 获取文件的MIME类型
      *
      * @return string
      */
-    public function getMimeType(): string
+    public function getMimeType()
     {
         return $this->mimeTypeToReport ?: MimeType::from($this->name);
     }
 
     /**
      * Get the path to the temporary file.
+	 * 获取临时文件的路径
      *
      * @return string
      */

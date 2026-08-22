@@ -6,7 +6,6 @@
 namespace Illuminate\Database\Concerns;
 
 use Closure;
-use Illuminate\Database\DeadlockException;
 use RuntimeException;
 use Throwable;
 
@@ -14,7 +13,7 @@ trait ManagesTransactions
 {
     /**
      * Execute a Closure within a transaction.
-	 * 执行事务中闭包
+	 * 在事务中执行闭包
      *
      * @param  \Closure  $callback
      * @param  int  $attempts
@@ -30,15 +29,17 @@ trait ManagesTransactions
             // We'll simply execute the given callback within a try / catch block and if we
             // catch any exception we can rollback this transaction so that none of this
             // gets actually persisted to a database or stored in a permanent fashion.
-			// 我们将简单地在try / catch块中执行给定的回调。
+			// 我们只需在try/catch块中执行给定的回调，如果我们捕获到任何异常，我们可以回滚此事务，
+			// 这样这些都不会实际持久化到数据库或以永久方式存储。
             try {
                 $callbackResult = $callback($this);
             }
 
             // If we catch an exception we'll rollback this transaction and try again if we
             // are not out of attempts. If we are out of attempts we will just throw the
-            // exception back out, and let the developer handle an uncaught exception.
-			// 如果我们捕获一个异常，我们将回滚这个事务并且尝试不是没有尝试过。
+            // exception back out and let the developer handle an uncaught exceptions.
+			// 如果我们捕获到异常，我们将回滚此事务，如果我们没有尝试完，则重试。
+			// 如果我们没有其他尝试，就直接抛出异常，并让开发者处理未捕获的异常。
             catch (Throwable $e) {
                 $this->handleTransactionException(
                     $e, $currentAttempt, $attempts
@@ -49,14 +50,13 @@ trait ManagesTransactions
 
             try {
                 if ($this->transactions == 1) {
-                    $this->fireConnectionEvent('committing');
                     $this->getPdo()->commit();
                 }
 
                 $this->transactions = max(0, $this->transactions - 1);
 
-                if ($this->afterCommitCallbacksShouldBeExecuted()) {
-                    $this->transactionsManager?->commit($this->getName());
+                if ($this->transactions == 0) {
+                    optional($this->transactionsManager)->commit($this->getName());
                 }
             } catch (Throwable $e) {
                 $this->handleCommitTransactionException(
@@ -88,22 +88,24 @@ trait ManagesTransactions
         // On a deadlock, MySQL rolls back the entire transaction so we can't just
         // retry the query. We have to throw this exception all the way out and
         // let the developer handle it in another way. We will decrement too.
-		// 当发生死锁时，MySQL回滚整个事务以便我们不能重试查询。
+		// 在死锁时，MySQL会回滚整个事务，因此我们不能只是重试查询。
+		// 我们必须将这个异常抛出，让开发者以另一种方式处理。我们也会进行递减操作。
         if ($this->causedByConcurrencyError($e) &&
             $this->transactions > 1) {
             $this->transactions--;
 
-            $this->transactionsManager?->rollback(
+            optional($this->transactionsManager)->rollback(
                 $this->getName(), $this->transactions
             );
 
-            throw new DeadlockException($e->getMessage(), is_int($e->getCode()) ? $e->getCode() : 0, $e);
+            throw $e;
         }
 
         // If there was an exception we will rollback this transaction and then we
         // can check if we have exceeded the maximum attempt count for this and
         // if we haven't we will return and try this query again in our loop.
-		// 如果出现异常，我们将回滚此事务。
+		// 如果发生异常，我们将回滚此事务，然后我们可以检查是否超过了此事务的最大尝试次数，
+		// 如果没有，我们将返回并在循环中再次尝试此查询。
         $this->rollBack();
 
         if ($this->causedByConcurrencyError($e) &&
@@ -128,7 +130,7 @@ trait ManagesTransactions
 
         $this->transactions++;
 
-        $this->transactionsManager?->begin(
+        optional($this->transactionsManager)->begin(
             $this->getName(), $this->transactions
         );
 
@@ -203,31 +205,17 @@ trait ManagesTransactions
      */
     public function commit()
     {
-        if ($this->transactionLevel() == 1) {
-            $this->fireConnectionEvent('committing');
+        if ($this->transactions == 1) {
             $this->getPdo()->commit();
         }
 
         $this->transactions = max(0, $this->transactions - 1);
 
-        if ($this->afterCommitCallbacksShouldBeExecuted()) {
-            $this->transactionsManager?->commit($this->getName());
+        if ($this->transactions == 0) {
+            optional($this->transactionsManager)->commit($this->getName());
         }
 
         $this->fireConnectionEvent('committed');
-    }
-
-    /**
-     * Determine if after commit callbacks should be executed.
-	 * 确定提交后是否应该执行回调
-     *
-     * @return bool
-     */
-    protected function afterCommitCallbacksShouldBeExecuted()
-    {
-        return $this->transactions == 0 ||
-            ($this->transactionsManager &&
-             $this->transactionsManager->callbackApplicableTransactions()->count() === 1);
     }
 
     /**
@@ -245,7 +233,8 @@ trait ManagesTransactions
     {
         $this->transactions = max(0, $this->transactions - 1);
 
-        if ($this->causedByConcurrencyError($e) && $currentAttempt < $maxAttempts) {
+        if ($this->causedByConcurrencyError($e) &&
+            $currentAttempt < $maxAttempts) {
             return;
         }
 
@@ -270,7 +259,8 @@ trait ManagesTransactions
         // We allow developers to rollback to a certain transaction level. We will verify
         // that this given transaction level is valid before attempting to rollback to
         // that level. If it's not we will just return out and not attempt anything.
-		// 我们允许开发人员回滚到某个事务级别。
+		// 我们允许开发人员回滚到某个事务级别。在尝试回滚到该事务级别之前，我们将验证该级别是否有效。
+		// 如果无效，则直接返回，不再进行任何操作。
         $toLevel = is_null($toLevel)
                     ? $this->transactions - 1
                     : $toLevel;
@@ -283,6 +273,7 @@ trait ManagesTransactions
         // rollback event. We will also set the current transaction level to the given
         // level that was passed into this method so it will be right from here out.
 		// 接下来，我们将在这个数据库中实际执行这个回滚，并触发回滚事件。
+		// 我们还将把当前事务级别设置为传递给此方法的指定级别，以便从现在起一直保持正确。
         try {
             $this->performRollBack($toLevel);
         } catch (Throwable $e) {
@@ -291,7 +282,7 @@ trait ManagesTransactions
 
         $this->transactions = $toLevel;
 
-        $this->transactionsManager?->rollback(
+        optional($this->transactionsManager)->rollback(
             $this->getName(), $this->transactions
         );
 
@@ -310,11 +301,7 @@ trait ManagesTransactions
     protected function performRollBack($toLevel)
     {
         if ($toLevel == 0) {
-            $pdo = $this->getPdo();
-
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
+            $this->getPdo()->rollBack();
         } elseif ($this->queryGrammar->supportsSavepoints()) {
             $this->getPdo()->exec(
                 $this->queryGrammar->compileSavepointRollBack('trans'.($toLevel + 1))
@@ -336,7 +323,7 @@ trait ManagesTransactions
         if ($this->causedByLostConnection($e)) {
             $this->transactions = 0;
 
-            $this->transactionsManager?->rollback(
+            optional($this->transactionsManager)->rollback(
                 $this->getName(), $this->transactions
             );
         }

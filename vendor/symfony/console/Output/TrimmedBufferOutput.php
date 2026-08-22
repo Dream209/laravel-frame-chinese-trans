@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，输出，修整的缓冲输出
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,18 +19,19 @@ use Symfony\Component\Console\Formatter\OutputFormatterInterface;
 
 /**
  * A BufferedOutput that keeps only the last N chars.
+ * 一个缓冲输出,只保留最后一个N个chars。
  *
  * @author Jérémy Derussé <jeremy@derusse.com>
  */
 class TrimmedBufferOutput extends Output
 {
-    private int $maxLength;
-    private string $buffer = '';
+    private $maxLength;
+    private $buffer = '';
 
     public function __construct(int $maxLength, ?int $verbosity = self::VERBOSITY_NORMAL, bool $decorated = false, ?OutputFormatterInterface $formatter = null)
     {
         if ($maxLength <= 0) {
-            throw new InvalidArgumentException(\sprintf('"%s()" expects a strictly positive maxLength. Got %d.', __METHOD__, $maxLength));
+            throw new InvalidArgumentException(sprintf('"%s()" expects a strictly positive maxLength. Got %d.', __METHOD__, $maxLength));
         }
 
         parent::__construct($verbosity, $decorated, $formatter);
@@ -36,8 +40,11 @@ class TrimmedBufferOutput extends Output
 
     /**
      * Empties buffer and returns its content.
+	 * 清空缓冲区并返回其内容
+     *
+     * @return string
      */
-    public function fetch(): string
+    public function fetch()
     {
         $content = $this->buffer;
         $this->buffer = '';
@@ -46,7 +53,7 @@ class TrimmedBufferOutput extends Output
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     protected function doWrite(string $message, bool $newline)
     {

@@ -1,24 +1,16 @@
 <?php
 /**
- * Illuminate, 支持, 字符串
+ * Illuminate，支持，字符串
  */
 
 namespace Illuminate\Support;
 
-use Closure;
 use Illuminate\Support\Traits\Macroable;
-use JsonException;
-use League\CommonMark\Environment\Environment;
-use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
-use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
-use League\CommonMark\MarkdownConverter;
 use Ramsey\Uuid\Codec\TimestampFirstCombCodec;
 use Ramsey\Uuid\Generator\CombGenerator;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidFactory;
-use Symfony\Component\Uid\Ulid;
-use Traversable;
 use voku\helper\ASCII;
 
 class Str
@@ -27,6 +19,7 @@ class Str
 
     /**
      * The cache of snake-cased words.
+	 * 蛇形大小写单词的缓存
      *
      * @var array
      */
@@ -34,6 +27,7 @@ class Str
 
     /**
      * The cache of camel-cased words.
+	 * 驼峰式大小写单词的缓存
      *
      * @var array
      */
@@ -41,6 +35,7 @@ class Str
 
     /**
      * The cache of studly-cased words.
+	 * 隐藏的刻意区分大小写的单词
      *
      * @var array
      */
@@ -48,20 +43,15 @@ class Str
 
     /**
      * The callback that should be used to generate UUIDs.
+	 * 应该用于生成uid的回调
      *
-     * @var callable|null
+     * @var callable
      */
     protected static $uuidFactory;
 
     /**
-     * The callback that should be used to generate random strings.
-     *
-     * @var callable|null
-     */
-    protected static $randomStringFactory;
-
-    /**
      * Get a new stringable object from the given string.
+	 * 从给定字符串中获取一个新的stringable对象
      *
      * @param  string  $string
      * @return \Illuminate\Support\Stringable
@@ -73,6 +63,7 @@ class Str
 
     /**
      * Return the remainder of a string after the first occurrence of a given value.
+	 * 返回给定值第一次出现后字符串的剩余部分
      *
      * @param  string  $subject
      * @param  string  $search
@@ -85,6 +76,7 @@ class Str
 
     /**
      * Return the remainder of a string after the last occurrence of a given value.
+	 * 返回给定值最后一次出现后字符串的剩余部分
      *
      * @param  string  $subject
      * @param  string  $search
@@ -107,6 +99,7 @@ class Str
 
     /**
      * Transliterate a UTF-8 value to ASCII.
+	 * 将UTF-8值音译为ASCII
      *
      * @param  string  $value
      * @param  string  $language
@@ -119,6 +112,7 @@ class Str
 
     /**
      * Transliterate a string to its closest ASCII representation.
+	 * 将字符串音译为最接近的ASCII表示形式
      *
      * @param  string  $string
      * @param  string|null  $unknown
@@ -132,6 +126,7 @@ class Str
 
     /**
      * Get the portion of a string before the first occurrence of a given value.
+	 * 获取字符串第一次出现给定值之前的部分
      *
      * @param  string  $subject
      * @param  string  $search
@@ -150,6 +145,7 @@ class Str
 
     /**
      * Get the portion of a string before the last occurrence of a given value.
+	 * 获取字符串最后一次出现给定值之前的部分
      *
      * @param  string  $subject
      * @param  string  $search
@@ -172,6 +168,7 @@ class Str
 
     /**
      * Get the portion of a string between two given values.
+	 * 获取两个给定值之间的字符串部分
      *
      * @param  string  $subject
      * @param  string  $from
@@ -188,24 +185,8 @@ class Str
     }
 
     /**
-     * Get the smallest possible portion of a string between two given values.
-     *
-     * @param  string  $subject
-     * @param  string  $from
-     * @param  string  $to
-     * @return string
-     */
-    public static function betweenFirst($subject, $from, $to)
-    {
-        if ($from === '' || $to === '') {
-            return $subject;
-        }
-
-        return static::before(static::after($subject, $from), $to);
-    }
-
-    /**
      * Convert a value to camel case.
+	 * 将值转换为驼峰形式
      *
      * @param  string  $value
      * @return string
@@ -221,28 +202,16 @@ class Str
 
     /**
      * Determine if a given string contains a given substring.
+	 * 确定给定字符串是否包含给定子字符串
      *
      * @param  string  $haystack
-     * @param  string|iterable<string>  $needles
-     * @param  bool  $ignoreCase
+     * @param  string|string[]  $needles
      * @return bool
      */
-    public static function contains($haystack, $needles, $ignoreCase = false)
+    public static function contains($haystack, $needles)
     {
-        if ($ignoreCase) {
-            $haystack = mb_strtolower($haystack);
-        }
-
-        if (! is_iterable($needles)) {
-            $needles = (array) $needles;
-        }
-
-        foreach ($needles as $needle) {
-            if ($ignoreCase) {
-                $needle = mb_strtolower($needle);
-            }
-
-            if ($needle !== '' && str_contains($haystack, $needle)) {
+        foreach ((array) $needles as $needle) {
+            if ($needle !== '' && mb_strpos($haystack, $needle) !== false) {
                 return true;
             }
         }
@@ -252,16 +221,16 @@ class Str
 
     /**
      * Determine if a given string contains all array values.
+	 * 确定给定字符串是否包含所有数组值
      *
      * @param  string  $haystack
-     * @param  iterable<string>  $needles
-     * @param  bool  $ignoreCase
+     * @param  string[]  $needles
      * @return bool
      */
-    public static function containsAll($haystack, $needles, $ignoreCase = false)
+    public static function containsAll($haystack, array $needles)
     {
         foreach ($needles as $needle) {
-            if (! static::contains($haystack, $needle, $ignoreCase)) {
+            if (! static::contains($haystack, $needle)) {
                 return false;
             }
         }
@@ -271,19 +240,19 @@ class Str
 
     /**
      * Determine if a given string ends with a given substring.
+	 * 确定给定字符串是否以给定子字符串结束
      *
      * @param  string  $haystack
-     * @param  string|iterable<string>  $needles
+     * @param  string|string[]  $needles
      * @return bool
      */
     public static function endsWith($haystack, $needles)
     {
-        if (! is_iterable($needles)) {
-            $needles = (array) $needles;
-        }
-
-        foreach ($needles as $needle) {
-            if ((string) $needle !== '' && str_ends_with($haystack, $needle)) {
+        foreach ((array) $needles as $needle) {
+            if (
+                $needle !== '' && $needle !== null
+                && substr($haystack, -strlen($needle)) === (string) $needle
+            ) {
                 return true;
             }
         }
@@ -292,43 +261,8 @@ class Str
     }
 
     /**
-     * Extracts an excerpt from text that matches the first instance of a phrase.
-     *
-     * @param  string  $text
-     * @param  string  $phrase
-     * @param  array  $options
-     * @return string|null
-     */
-    public static function excerpt($text, $phrase = '', $options = [])
-    {
-        $radius = $options['radius'] ?? 100;
-        $omission = $options['omission'] ?? '...';
-
-        preg_match('/^(.*?)('.preg_quote((string) $phrase).')(.*)$/iu', (string) $text, $matches);
-
-        if (empty($matches)) {
-            return null;
-        }
-
-        $start = ltrim($matches[1]);
-
-        $start = str(mb_substr($start, max(mb_strlen($start, 'UTF-8') - $radius, 0), $radius, 'UTF-8'))->ltrim()->unless(
-            fn ($startWithRadius) => $startWithRadius->exactly($start),
-            fn ($startWithRadius) => $startWithRadius->prepend($omission),
-        );
-
-        $end = rtrim($matches[3]);
-
-        $end = str(mb_substr($end, 0, $radius, 'UTF-8'))->rtrim()->unless(
-            fn ($endWithRadius) => $endWithRadius->exactly($end),
-            fn ($endWithRadius) => $endWithRadius->append($omission),
-        );
-
-        return $start->append($matches[2], $end)->toString();
-    }
-
-    /**
      * Cap a string with a single instance of a given value.
+	 * 用给定值的单个实例给字符串盖上盖子
      *
      * @param  string  $value
      * @param  string  $cap
@@ -342,40 +276,31 @@ class Str
     }
 
     /**
-     * Wrap the string with the given strings.
-     *
-     * @param  string  $value
-     * @param  string  $before
-     * @param  string|null  $after
-     * @return string
-     */
-    public static function wrap($value, $before, $after = null)
-    {
-        return $before.$value.($after ??= $before);
-    }
-
-    /**
      * Determine if a given string matches a given pattern.
+	 * 确定给定字符串是否与给定模式匹配
      *
-     * @param  string|iterable<string>  $pattern
+     * @param  string|array  $pattern
      * @param  string  $value
      * @return bool
      */
     public static function is($pattern, $value)
     {
+        $patterns = Arr::wrap($pattern);
+
         $value = (string) $value;
 
-        if (! is_iterable($pattern)) {
-            $pattern = [$pattern];
+        if (empty($patterns)) {
+            return false;
         }
 
-        foreach ($pattern as $pattern) {
+        foreach ($patterns as $pattern) {
             $pattern = (string) $pattern;
 
             // If the given value is an exact match we can of course return true right
             // from the beginning. Otherwise, we will translate asterisks and do an
             // actual pattern match against the two strings to see if they match.
-            if ($pattern === $value) {
+			// 如果给定的值是精确匹配的，我们当然可以返回true。
+            if ($pattern == $value) {
                 return true;
             }
 
@@ -384,6 +309,7 @@ class Str
             // Asterisks are translated into zero-or-more regular expression wildcards
             // to make it convenient to check if the strings starts with the given
             // pattern such as "library/*", making any string check convenient.
+			// 星号被翻译成零或更多的正则表达式。
             $pattern = str_replace('\*', '.*', $pattern);
 
             if (preg_match('#^'.$pattern.'\z#u', $value) === 1) {
@@ -396,6 +322,7 @@ class Str
 
     /**
      * Determine if a given string is 7 bit ASCII.
+	 * 确定给定字符串是否为7位ASCII
      *
      * @param  string  $value
      * @return bool
@@ -406,28 +333,8 @@ class Str
     }
 
     /**
-     * Determine if a given string is valid JSON.
-     *
-     * @param  string  $value
-     * @return bool
-     */
-    public static function isJson($value)
-    {
-        if (! is_string($value)) {
-            return false;
-        }
-
-        try {
-            json_decode($value, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
      * Determine if a given string is a valid UUID.
+	 * 确定给定字符串是否是有效的UUID
      *
      * @param  string  $value
      * @return bool
@@ -442,22 +349,8 @@ class Str
     }
 
     /**
-     * Determine if a given string is a valid ULID.
-     *
-     * @param  string  $value
-     * @return bool
-     */
-    public static function isUlid($value)
-    {
-        if (! is_string($value)) {
-            return false;
-        }
-
-        return Ulid::isValid($value);
-    }
-
-    /**
      * Convert a string to kebab case.
+	 * 将字符串转换为kebab case
      *
      * @param  string  $value
      * @return string
@@ -469,6 +362,7 @@ class Str
 
     /**
      * Return the length of the given string.
+	 * 返回给定字符串的长度
      *
      * @param  string  $value
      * @param  string|null  $encoding
@@ -485,6 +379,7 @@ class Str
 
     /**
      * Limit the number of characters in a string.
+	 * 限制字符串中的字符数
      *
      * @param  string  $value
      * @param  int  $limit
@@ -502,6 +397,7 @@ class Str
 
     /**
      * Convert the given string to lower-case.
+	 * 将给定的字符串转换为小写
      *
      * @param  string  $value
      * @return string
@@ -513,6 +409,7 @@ class Str
 
     /**
      * Limit the number of words in a string.
+	 * 限制字符串中的单词数
      *
      * @param  string  $value
      * @param  int  $words
@@ -532,6 +429,7 @@ class Str
 
     /**
      * Converts GitHub flavored Markdown into HTML.
+	 * 将GitHub风味的Markdown转换为HTML
      *
      * @param  string  $string
      * @param  array  $options
@@ -541,30 +439,12 @@ class Str
     {
         $converter = new GithubFlavoredMarkdownConverter($options);
 
-        return (string) $converter->convert($string);
-    }
-
-    /**
-     * Converts inline Markdown into HTML.
-     *
-     * @param  string  $string
-     * @param  array  $options
-     * @return string
-     */
-    public static function inlineMarkdown($string, array $options = [])
-    {
-        $environment = new Environment($options);
-
-        $environment->addExtension(new GithubFlavoredMarkdownExtension());
-        $environment->addExtension(new InlinesOnlyExtension());
-
-        $converter = new MarkdownConverter($environment);
-
-        return (string) $converter->convert($string);
+        return (string) $converter->convertToHtml($string);
     }
 
     /**
      * Masks a portion of a string with a repeated character.
+	 * 用重复字符掩码字符串的一部分
      *
      * @param  string  $string
      * @param  string  $character
@@ -577,6 +457,10 @@ class Str
     {
         if ($character === '') {
             return $string;
+        }
+
+        if (is_null($length) && PHP_MAJOR_VERSION < 8) {
+            $length = mb_strlen($string, $encoding);
         }
 
         $segment = mb_substr($string, $index, $length, $encoding);
@@ -601,6 +485,7 @@ class Str
 
     /**
      * Get the string matching the given pattern.
+	 * 获取与给定模式匹配的字符串
      *
      * @param  string  $pattern
      * @param  string  $subject
@@ -619,6 +504,7 @@ class Str
 
     /**
      * Get the string matching the given pattern.
+	 * 获取与给定模式匹配的字符串
      *
      * @param  string  $pattern
      * @param  string  $subject
@@ -637,6 +523,7 @@ class Str
 
     /**
      * Pad both sides of a string with another.
+	 * 在绳子的两边垫上另一根
      *
      * @param  string  $value
      * @param  int  $length
@@ -645,17 +532,12 @@ class Str
      */
     public static function padBoth($value, $length, $pad = ' ')
     {
-        $short = max(0, $length - mb_strlen($value));
-        $shortLeft = floor($short / 2);
-        $shortRight = ceil($short / 2);
-
-        return mb_substr(str_repeat($pad, $shortLeft), 0, $shortLeft).
-               $value.
-               mb_substr(str_repeat($pad, $shortRight), 0, $shortRight);
+        return str_pad($value, strlen($value) - mb_strlen($value) + $length, $pad, STR_PAD_BOTH);
     }
 
     /**
      * Pad the left side of a string with another.
+	 * 用另一根绳子填充绳子的左边
      *
      * @param  string  $value
      * @param  int  $length
@@ -664,13 +546,12 @@ class Str
      */
     public static function padLeft($value, $length, $pad = ' ')
     {
-        $short = max(0, $length - mb_strlen($value));
-
-        return mb_substr(str_repeat($pad, $short), 0, $short).$value;
+        return str_pad($value, strlen($value) - mb_strlen($value) + $length, $pad, STR_PAD_LEFT);
     }
 
     /**
      * Pad the right side of a string with another.
+	 * 用另一根绳子填满绳子的右侧
      *
      * @param  string  $value
      * @param  int  $length
@@ -679,13 +560,12 @@ class Str
      */
     public static function padRight($value, $length, $pad = ' ')
     {
-        $short = max(0, $length - mb_strlen($value));
-
-        return $value.mb_substr(str_repeat($pad, $short), 0, $short);
+        return str_pad($value, strlen($value) - mb_strlen($value) + $length, $pad, STR_PAD_RIGHT);
     }
 
     /**
      * Parse a Class[@]method style callback into class and method.
+	 * 解析类[@]方法风格回调到类和方法
      *
      * @param  string  $callback
      * @param  string|null  $default
@@ -698,6 +578,7 @@ class Str
 
     /**
      * Get the plural form of an English word.
+	 * 了解英语单词的复数形式
      *
      * @param  string  $value
      * @param  int|array|\Countable  $count
@@ -710,6 +591,7 @@ class Str
 
     /**
      * Pluralize the last word of an English, studly caps case string.
+	 * 将英语的最后一个单词复数化，注意大小写字符串的大小写。
      *
      * @param  string  $value
      * @param  int|array|\Countable  $count
@@ -726,86 +608,29 @@ class Str
 
     /**
      * Generate a more truly "random" alpha-numeric string.
+	 * 生成一个更真正“随机”的字母数字字符串
      *
      * @param  int  $length
      * @return string
      */
     public static function random($length = 16)
     {
-        return (static::$randomStringFactory ?? function ($length) {
-            $string = '';
+        $string = '';
 
-            while (($len = strlen($string)) < $length) {
-                $size = $length - $len;
+        while (($len = strlen($string)) < $length) {
+            $size = $length - $len;
 
-                $bytesSize = (int) ceil($size / 3) * 3;
+            $bytes = random_bytes($size);
 
-                $bytes = random_bytes($bytesSize);
+            $string .= substr(str_replace(['/', '+', '='], '', base64_encode($bytes)), 0, $size);
+        }
 
-                $string .= substr(str_replace(['/', '+', '='], '', base64_encode($bytes)), 0, $size);
-            }
-
-            return $string;
-        })($length);
-    }
-
-    /**
-     * Set the callable that will be used to generate random strings.
-     *
-     * @param  callable|null  $factory
-     * @return void
-     */
-    public static function createRandomStringsUsing(callable $factory = null)
-    {
-        static::$randomStringFactory = $factory;
-    }
-
-    /**
-     * Set the sequence that will be used to generate random strings.
-     *
-     * @param  array  $sequence
-     * @param  callable|null  $whenMissing
-     * @return void
-     */
-    public static function createRandomStringsUsingSequence(array $sequence, $whenMissing = null)
-    {
-        $next = 0;
-
-        $whenMissing ??= function ($length) use (&$next) {
-            $factoryCache = static::$randomStringFactory;
-
-            static::$randomStringFactory = null;
-
-            $randomString = static::random($length);
-
-            static::$randomStringFactory = $factoryCache;
-
-            $next++;
-
-            return $randomString;
-        };
-
-        static::createRandomStringsUsing(function ($length) use (&$next, $sequence, $whenMissing) {
-            if (array_key_exists($next, $sequence)) {
-                return $sequence[$next++];
-            }
-
-            return $whenMissing($length);
-        });
-    }
-
-    /**
-     * Indicate that random strings should be created normally and not using a custom factory.
-     *
-     * @return void
-     */
-    public static function createRandomStringsNormally()
-    {
-        static::$randomStringFactory = null;
+        return $string;
     }
 
     /**
      * Repeat the given string.
+	 * 重复给定的字符串
      *
      * @param  string  $string
      * @param  int  $times
@@ -818,18 +643,15 @@ class Str
 
     /**
      * Replace a given value in the string sequentially with an array.
+	 * 将字符串中的给定值依次替换为数组
      *
      * @param  string  $search
-     * @param  iterable<string>  $replace
+     * @param  array<int|string, string>  $replace
      * @param  string  $subject
      * @return string
      */
-    public static function replaceArray($search, $replace, $subject)
+    public static function replaceArray($search, array $replace, $subject)
     {
-        if ($replace instanceof Traversable) {
-            $replace = collect($replace)->all();
-        }
-
         $segments = explode($search, $subject);
 
         $result = array_shift($segments);
@@ -843,31 +665,21 @@ class Str
 
     /**
      * Replace the given value in the given string.
+	 * 替换给定字符串中的给定值
      *
-     * @param  string|iterable<string>  $search
-     * @param  string|iterable<string>  $replace
-     * @param  string|iterable<string>  $subject
+     * @param  string|string[]  $search
+     * @param  string|string[]  $replace
+     * @param  string|string[]  $subject
      * @return string
      */
     public static function replace($search, $replace, $subject)
     {
-        if ($search instanceof Traversable) {
-            $search = collect($search)->all();
-        }
-
-        if ($replace instanceof Traversable) {
-            $replace = collect($replace)->all();
-        }
-
-        if ($subject instanceof Traversable) {
-            $subject = collect($subject)->all();
-        }
-
         return str_replace($search, $replace, $subject);
     }
 
     /**
      * Replace the first occurrence of a given value in the string.
+	 * 替换字符串中第一次出现的给定值
      *
      * @param  string  $search
      * @param  string  $replace
@@ -876,8 +688,6 @@ class Str
      */
     public static function replaceFirst($search, $replace, $subject)
     {
-        $search = (string) $search;
-
         if ($search === '') {
             return $subject;
         }
@@ -893,6 +703,7 @@ class Str
 
     /**
      * Replace the last occurrence of a given value in the string.
+	 * 替换字符串中最后出现的给定值
      *
      * @param  string  $search
      * @param  string  $replace
@@ -916,18 +727,15 @@ class Str
 
     /**
      * Remove any occurrence of the given string in the subject.
+	 * 删除主题中出现的任何给定字符串
      *
-     * @param  string|iterable<string>  $search
+     * @param  string|array<string>  $search
      * @param  string  $subject
      * @param  bool  $caseSensitive
      * @return string
      */
     public static function remove($search, $subject, $caseSensitive = true)
     {
-        if ($search instanceof Traversable) {
-            $search = collect($search)->all();
-        }
-
         $subject = $caseSensitive
                     ? str_replace($search, '', $subject)
                     : str_ireplace($search, '', $subject);
@@ -937,6 +745,7 @@ class Str
 
     /**
      * Reverse the given string.
+	 * 反转给定的字符串
      *
      * @param  string  $value
      * @return string
@@ -948,6 +757,7 @@ class Str
 
     /**
      * Begin a string with a single instance of a given value.
+	 * 以给定值的单个实例开始字符串
      *
      * @param  string  $value
      * @param  string  $prefix
@@ -962,6 +772,7 @@ class Str
 
     /**
      * Convert the given string to upper-case.
+	 * 将给定的字符串转换为大写
      *
      * @param  string  $value
      * @return string
@@ -973,6 +784,7 @@ class Str
 
     /**
      * Convert the given string to title case.
+	 * 将给定的字符串转换为标题大小写
      *
      * @param  string  $value
      * @return string
@@ -984,6 +796,7 @@ class Str
 
     /**
      * Convert the given string to title case for each word.
+	 * 将给定字符串转换为每个单词的标题大小写
      *
      * @param  string  $value
      * @return string
@@ -993,8 +806,8 @@ class Str
         $parts = explode(' ', $value);
 
         $parts = count($parts) > 1
-            ? array_map([static::class, 'title'], $parts)
-            : array_map([static::class, 'title'], static::ucsplit(implode('_', $parts)));
+            ? $parts = array_map([static::class, 'title'], $parts)
+            : $parts = array_map([static::class, 'title'], static::ucsplit(implode('_', $parts)));
 
         $collapsed = static::replace(['-', '_', ' '], '_', implode('_', $parts));
 
@@ -1003,6 +816,7 @@ class Str
 
     /**
      * Get the singular form of an English word.
+	 * 获取英语单词的单数形式
      *
      * @param  string  $value
      * @return string
@@ -1014,33 +828,33 @@ class Str
 
     /**
      * Generate a URL friendly "slug" from a given string.
+	 * 从给定的字符串生成一个URL友好的"slug"
      *
      * @param  string  $title
      * @param  string  $separator
      * @param  string|null  $language
-     * @param  array<string, string>  $dictionary
      * @return string
      */
-    public static function slug($title, $separator = '-', $language = 'en', $dictionary = ['@' => 'at'])
+    public static function slug($title, $separator = '-', $language = 'en')
     {
         $title = $language ? static::ascii($title, $language) : $title;
 
         // Convert all dashes/underscores into separator
+		// 将所有破折号/下划线转换为分隔符
         $flip = $separator === '-' ? '_' : '-';
 
         $title = preg_replace('!['.preg_quote($flip).']+!u', $separator, $title);
 
-        // Replace dictionary words
-        foreach ($dictionary as $key => $value) {
-            $dictionary[$key] = $separator.$value.$separator;
-        }
+        // Replace @ with the word 'at'
+		// 用单词'at'替换@
+        $title = str_replace('@', $separator.'at'.$separator, $title);
 
-        $title = str_replace(array_keys($dictionary), array_values($dictionary), $title);
-
-        // Remove all characters that are not the separator, letters, numbers, or whitespace
+        // Remove all characters that are not the separator, letters, numbers, or whitespace.
+		// 删除除分隔符、字母、数字或空格以外的所有字符。
         $title = preg_replace('![^'.preg_quote($separator).'\pL\pN\s]+!u', '', static::lower($title));
 
         // Replace all separator characters and whitespace by a single separator
+		// 用单个分隔符替换所有分隔符和空格
         $title = preg_replace('!['.preg_quote($separator).'\s]+!u', $separator, $title);
 
         return trim($title, $separator);
@@ -1048,6 +862,7 @@ class Str
 
     /**
      * Convert a string to snake case.
+	 * 将字符串转换为蛇形
      *
      * @param  string  $value
      * @param  string  $delimiter
@@ -1071,31 +886,17 @@ class Str
     }
 
     /**
-     * Remove all "extra" blank space from the given string.
-     *
-     * @param  string  $value
-     * @return string
-     */
-    public static function squish($value)
-    {
-        return preg_replace('~(\s|\x{3164})+~u', ' ', preg_replace('~^[\s\x{FEFF}]+|[\s\x{FEFF}]+$~u', '', $value));
-    }
-
-    /**
      * Determine if a given string starts with a given substring.
+	 * 确定给定字符串是否以给定子字符串开头
      *
      * @param  string  $haystack
-     * @param  string|iterable<string>  $needles
+     * @param  string|string[]  $needles
      * @return bool
      */
     public static function startsWith($haystack, $needles)
     {
-        if (! is_iterable($needles)) {
-            $needles = [$needles];
-        }
-
-        foreach ($needles as $needle) {
-            if ((string) $needle !== '' && str_starts_with($haystack, $needle)) {
+        foreach ((array) $needles as $needle) {
+            if ((string) $needle !== '' && strncmp($haystack, $needle, strlen($needle)) === 0) {
                 return true;
             }
         }
@@ -1105,6 +906,7 @@ class Str
 
     /**
      * Convert a value to studly caps case.
+	 * 将值转换为大写大小写
      *
      * @param  string  $value
      * @return string
@@ -1119,27 +921,30 @@ class Str
 
         $words = explode(' ', static::replace(['-', '_'], ' ', $value));
 
-        $studlyWords = array_map(fn ($word) => static::ucfirst($word), $words);
+        $studlyWords = array_map(function ($word) {
+            return static::ucfirst($word);
+        }, $words);
 
         return static::$studlyCache[$key] = implode($studlyWords);
     }
 
     /**
      * Returns the portion of the string specified by the start and length parameters.
+	 * 返回由start和length参数指定的字符串部分
      *
      * @param  string  $string
      * @param  int  $start
      * @param  int|null  $length
-     * @param  string  $encoding
      * @return string
      */
-    public static function substr($string, $start, $length = null, $encoding = 'UTF-8')
+    public static function substr($string, $start, $length = null)
     {
-        return mb_substr($string, $start, $length, $encoding);
+        return mb_substr($string, $start, $length, 'UTF-8');
     }
 
     /**
      * Returns the number of substring occurrences.
+	 * 返回子字符串出现的次数
      *
      * @param  string  $haystack
      * @param  string  $needle
@@ -1151,19 +956,20 @@ class Str
     {
         if (! is_null($length)) {
             return substr_count($haystack, $needle, $offset, $length);
+        } else {
+            return substr_count($haystack, $needle, $offset);
         }
-
-        return substr_count($haystack, $needle, $offset);
     }
 
     /**
      * Replace text within a portion of a string.
+	 * 替换字符串部分中的文本
      *
-     * @param  string|string[]  $string
-     * @param  string|string[]  $replace
-     * @param  int|int[]  $offset
-     * @param  int|int[]|null  $length
-     * @return string|string[]
+     * @param  string|array  $string
+     * @param  string|array  $replace
+     * @param  array|int  $offset
+     * @param  array|int|null  $length
+     * @return string|array
      */
     public static function substrReplace($string, $replace, $offset = 0, $length = null)
     {
@@ -1176,6 +982,7 @@ class Str
 
     /**
      * Swap multiple keywords in a string with other keywords.
+	 * 将字符串中的多个关键字与其他关键字交换
      *
      * @param  array  $map
      * @param  string  $subject
@@ -1187,18 +994,8 @@ class Str
     }
 
     /**
-     * Make a string's first character lowercase.
-     *
-     * @param  string  $string
-     * @return string
-     */
-    public static function lcfirst($string)
-    {
-        return static::lower(static::substr($string, 0, 1)).static::substr($string, 1);
-    }
-
-    /**
      * Make a string's first character uppercase.
+	 * 使字符串的第一个字符大写
      *
      * @param  string  $string
      * @return string
@@ -1210,9 +1007,10 @@ class Str
 
     /**
      * Split a string into pieces by uppercase characters.
+	 * 用大写字符将字符串分成几个部分
      *
      * @param  string  $string
-     * @return string[]
+     * @return array
      */
     public static function ucsplit($string)
     {
@@ -1221,18 +1019,19 @@ class Str
 
     /**
      * Get the number of words a string contains.
+	 * 获取字符串包含的单词数
      *
      * @param  string  $string
-     * @param  string|null  $characters
      * @return int
      */
-    public static function wordCount($string, $characters = null)
+    public static function wordCount($string)
     {
-        return str_word_count($string, 0, $characters);
+        return str_word_count($string);
     }
 
     /**
      * Generate a UUID (version 4).
+	 * 生成UUID（版本4）
      *
      * @return \Ramsey\Uuid\UuidInterface
      */
@@ -1245,6 +1044,7 @@ class Str
 
     /**
      * Generate a time-ordered UUID (version 4).
+	 * 生成一个按时间排序的UUID（版本4）
      *
      * @return \Ramsey\Uuid\UuidInterface
      */
@@ -1270,6 +1070,7 @@ class Str
 
     /**
      * Set the callable that will be used to generate UUIDs.
+	 * 设置将用于生成uid的可调用对象
      *
      * @param  callable|null  $factory
      * @return void
@@ -1280,64 +1081,8 @@ class Str
     }
 
     /**
-     * Set the sequence that will be used to generate UUIDs.
-     *
-     * @param  array  $sequence
-     * @param  callable|null  $whenMissing
-     * @return void
-     */
-    public static function createUuidsUsingSequence(array $sequence, $whenMissing = null)
-    {
-        $next = 0;
-
-        $whenMissing ??= function () use (&$next) {
-            $factoryCache = static::$uuidFactory;
-
-            static::$uuidFactory = null;
-
-            $uuid = static::uuid();
-
-            static::$uuidFactory = $factoryCache;
-
-            $next++;
-
-            return $uuid;
-        };
-
-        static::createUuidsUsing(function () use (&$next, $sequence, $whenMissing) {
-            if (array_key_exists($next, $sequence)) {
-                return $sequence[$next++];
-            }
-
-            return $whenMissing();
-        });
-    }
-
-    /**
-     * Always return the same UUID when generating new UUIDs.
-     *
-     * @param  \Closure|null  $callback
-     * @return \Ramsey\Uuid\UuidInterface
-     */
-    public static function freezeUuids(Closure $callback = null)
-    {
-        $uuid = Str::uuid();
-
-        Str::createUuidsUsing(fn () => $uuid);
-
-        if ($callback !== null) {
-            try {
-                $callback($uuid);
-            } finally {
-                Str::createUuidsNormally();
-            }
-        }
-
-        return $uuid;
-    }
-
-    /**
      * Indicate that UUIDs should be created normally and not using a custom factory.
+	 * 指示应该正常创建uid，而不是使用自定义工厂。
      *
      * @return void
      */
@@ -1347,17 +1092,8 @@ class Str
     }
 
     /**
-     * Generate a ULID.
-     *
-     * @return \Symfony\Component\Uid\Ulid
-     */
-    public static function ulid()
-    {
-        return new Ulid();
-    }
-
-    /**
      * Remove all strings from the casing caches.
+	 * 从套管缓存中删除所有字符串
      *
      * @return void
      */

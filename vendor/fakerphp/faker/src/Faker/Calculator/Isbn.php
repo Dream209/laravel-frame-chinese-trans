@@ -1,9 +1,13 @@
 <?php
+/**
+ * Faker，计算器，Isbn
+ */
 
 namespace Faker\Calculator;
 
 /**
  * Utility class for validating ISBN-10
+ * 用于验证ISBN-10的实用程序类
  */
 class Isbn
 {
@@ -46,6 +50,7 @@ class Isbn
 
     /**
      * Checks whether the provided number is a valid ISBN-10 number
+	 * 检查所提供的号码是否有效
      *
      * @param string $isbn ISBN to check
      */

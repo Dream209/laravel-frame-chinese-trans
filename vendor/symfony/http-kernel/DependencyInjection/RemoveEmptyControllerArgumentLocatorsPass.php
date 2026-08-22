@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，HttpKernel，依赖注入，移除空控制器参数定位器
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -16,17 +19,26 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * Removes empty service-locators registered for ServiceValueResolver.
+ * 移除为ServiceValueResolver注册的空服务定位器。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  */
 class RemoveEmptyControllerArgumentLocatorsPass implements CompilerPassInterface
 {
-    /**
-     * @return void
-     */
+    private $controllerLocator;
+
+    public function __construct(string $controllerLocator = 'argument_resolver.controller_locator')
+    {
+        if (0 < \func_num_args()) {
+            trigger_deprecation('symfony/http-kernel', '5.3', 'Configuring "%s" is deprecated.', __CLASS__);
+        }
+
+        $this->controllerLocator = $controllerLocator;
+    }
+
     public function process(ContainerBuilder $container)
     {
-        $controllerLocator = $container->findDefinition('argument_resolver.controller_locator');
+        $controllerLocator = $container->findDefinition($this->controllerLocator);
         $controllers = $controllerLocator->getArgument(0);
 
         foreach ($controllers as $controller => $argumentRef) {
@@ -34,7 +46,7 @@ class RemoveEmptyControllerArgumentLocatorsPass implements CompilerPassInterface
 
             if (!$argumentLocator->getArgument(0)) {
                 // remove empty argument locators
-                $reason = \sprintf('Removing service-argument resolver for controller "%s": no corresponding services exist for the referenced types.', $controller);
+                $reason = sprintf('Removing service-argument resolver for controller "%s": no corresponding services exist for the referenced types.', $controller);
             } else {
                 // any methods listed for call-at-instantiation cannot be actions
                 $reason = false;
@@ -47,7 +59,7 @@ class RemoveEmptyControllerArgumentLocatorsPass implements CompilerPassInterface
                 $controllerDef = $container->getDefinition($id);
                 foreach ($controllerDef->getMethodCalls() as [$method]) {
                     if (0 === strcasecmp($action, $method)) {
-                        $reason = \sprintf('Removing method "%s" of service "%s" from controller candidates: the method is called at instantiation, thus cannot be an action.', $action, $id);
+                        $reason = sprintf('Removing method "%s" of service "%s" from controller candidates: the method is called at instantiation, thus cannot be an action.', $action, $id);
                         break;
                     }
                 }

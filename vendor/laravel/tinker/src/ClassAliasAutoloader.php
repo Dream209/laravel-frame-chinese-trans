@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Tinker，类别名自动加载器
+ */
 
 namespace Laravel\Tinker;
 
@@ -9,6 +12,7 @@ class ClassAliasAutoloader
 {
     /**
      * The shell instance.
+	 * shell实例
      *
      * @var \Psy\Shell
      */

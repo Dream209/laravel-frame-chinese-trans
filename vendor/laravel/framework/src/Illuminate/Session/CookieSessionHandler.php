@@ -16,6 +16,7 @@ class CookieSessionHandler implements SessionHandlerInterface
 
     /**
      * The cookie jar instance.
+	 * cookie压缩实例
      *
      * @var \Illuminate\Contracts\Cookie\Factory
      */
@@ -23,6 +24,7 @@ class CookieSessionHandler implements SessionHandlerInterface
 
     /**
      * The request instance.
+	 * 请求实例
      *
      * @var \Symfony\Component\HttpFoundation\Request
      */
@@ -30,6 +32,7 @@ class CookieSessionHandler implements SessionHandlerInterface
 
     /**
      * The number of minutes the session should be valid.
+	 * 会话有效的分钟数
      *
      * @var int
      */
@@ -37,6 +40,7 @@ class CookieSessionHandler implements SessionHandlerInterface
 
     /**
      * Create a new cookie driven handler instance.
+	 * 创建一个新的cookie驱动处理程序实例
      *
      * @param  \Illuminate\Contracts\Cookie\QueueingFactory  $cookie
      * @param  int  $minutes
@@ -53,7 +57,8 @@ class CookieSessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    public function open($savePath, $sessionName): bool
+    #[\ReturnTypeWillChange]
+    public function open($savePath, $sessionName)
     {
         return true;
     }
@@ -63,7 +68,8 @@ class CookieSessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    public function close(): bool
+    #[\ReturnTypeWillChange]
+    public function close()
     {
         return true;
     }
@@ -73,13 +79,15 @@ class CookieSessionHandler implements SessionHandlerInterface
      *
      * @return string|false
      */
-    public function read($sessionId): string|false
+    #[\ReturnTypeWillChange]
+    public function read($sessionId)
     {
         $value = $this->request->cookies->get($sessionId) ?: '';
 
-        if (! is_null($decoded = json_decode($value, true)) && is_array($decoded) &&
-            isset($decoded['expires']) && $this->currentTime() <= $decoded['expires']) {
-            return $decoded['data'];
+        if (! is_null($decoded = json_decode($value, true)) && is_array($decoded)) {
+            if (isset($decoded['expires']) && $this->currentTime() <= $decoded['expires']) {
+                return $decoded['data'];
+            }
         }
 
         return '';
@@ -90,7 +98,8 @@ class CookieSessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    public function write($sessionId, $data): bool
+    #[\ReturnTypeWillChange]
+    public function write($sessionId, $data)
     {
         $this->cookie->queue($sessionId, json_encode([
             'data' => $data,
@@ -105,7 +114,8 @@ class CookieSessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    public function destroy($sessionId): bool
+    #[\ReturnTypeWillChange]
+    public function destroy($sessionId)
     {
         $this->cookie->queue($this->cookie->forget($sessionId));
 
@@ -115,15 +125,17 @@ class CookieSessionHandler implements SessionHandlerInterface
     /**
      * {@inheritdoc}
      *
-     * @return int
+     * @return int|false
      */
-    public function gc($lifetime): int
+    #[\ReturnTypeWillChange]
+    public function gc($lifetime)
     {
-        return 0;
+        return true;
     }
 
     /**
      * Set the request instance.
+	 * 设置请求实例
      *
      * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @return void

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，基础，异常，注册错误视图路径
+ */
 
 namespace Illuminate\Foundation\Exceptions;
 
@@ -8,6 +11,7 @@ class RegisterErrorViewPaths
 {
     /**
      * Register the error view paths.
+	 * 注册错误视图路径
      *
      * @return void
      */

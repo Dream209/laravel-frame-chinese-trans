@@ -1,15 +1,17 @@
 <?php
+/**
+ * Illuminate，Sail，控制台，发布指令
+ */
 
 namespace Laravel\Sail\Console;
 
 use Illuminate\Console\Command;
-use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'sail:publish')]
 class PublishCommand extends Command
 {
     /**
      * The name and signature of the console command.
+	 * console命令的名称和签名
      *
      * @var string
      */
@@ -17,6 +19,7 @@ class PublishCommand extends Command
 
     /**
      * The console command description.
+	 * console命令说明
      *
      * @var string
      */
@@ -24,34 +27,28 @@ class PublishCommand extends Command
 
     /**
      * Execute the console command.
+	 * 执行console命令
      *
      * @return void
      */
     public function handle()
     {
         $this->call('vendor:publish', ['--tag' => 'sail-docker']);
-        $this->call('vendor:publish', ['--tag' => 'sail-database']);
 
         file_put_contents(
             $this->laravel->basePath('docker-compose.yml'),
             str_replace(
                 [
-                    './vendor/laravel/sail/runtimes/8.4',
-                    './vendor/laravel/sail/runtimes/8.3',
                     './vendor/laravel/sail/runtimes/8.2',
                     './vendor/laravel/sail/runtimes/8.1',
                     './vendor/laravel/sail/runtimes/8.0',
-                    './vendor/laravel/sail/database/mysql',
-                    './vendor/laravel/sail/database/pgsql'
+                    './vendor/laravel/sail/runtimes/7.4',
                 ],
                 [
-                    './docker/8.4',
-                    './docker/8.3',
                     './docker/8.2',
                     './docker/8.1',
                     './docker/8.0',
-                    './docker/mysql',
-                    './docker/pgsql'
+                    './docker/7.4',
                 ],
                 file_get_contents($this->laravel->basePath('docker-compose.yml'))
             )

@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，Config，配置接口
+ */
 
 declare(strict_types=1);
 
@@ -18,6 +21,7 @@ use League\Config\Exception\ValidationException;
 
 /**
  * Interface for reading configuration values
+ * 阅读配置值接口
  */
 interface ConfigurationInterface
 {

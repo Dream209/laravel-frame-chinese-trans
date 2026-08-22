@@ -1,13 +1,12 @@
 <?php
 /**
- * Illuminate，数据库，语法，语法抽象类
+ * Illuminate，数据库，架构，语法，语法抽象类
  */
 
 namespace Illuminate\Database\Schema\Grammars;
 
 use Doctrine\DBAL\Schema\AbstractSchemaManager as SchemaManager;
 use Doctrine\DBAL\Schema\TableDiff;
-use Illuminate\Database\Concerns\CompilesJsonPaths;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Grammar as BaseGrammar;
 use Illuminate\Database\Query\Expression;
@@ -18,8 +17,6 @@ use RuntimeException;
 
 abstract class Grammar extends BaseGrammar
 {
-    use CompilesJsonPaths;
-
     /**
      * If this Grammar supports schema changes wrapped in a transaction.
 	 * 如果此语法支持封装在事务中的模式更改
@@ -72,7 +69,7 @@ abstract class Grammar extends BaseGrammar
      * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @param  \Illuminate\Support\Fluent  $command
      * @param  \Illuminate\Database\Connection  $connection
-     * @return array|string
+     * @return array
      */
     public function compileRenameColumn(Blueprint $blueprint, Fluent $command, Connection $connection)
     {
@@ -117,12 +114,10 @@ abstract class Grammar extends BaseGrammar
      * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @param  \Illuminate\Support\Fluent  $command
      * @return string
-     *
-     * @throws \RuntimeException
      */
     public function compileDropFullText(Blueprint $blueprint, Fluent $command)
     {
-        throw new RuntimeException('This database driver does not support fulltext index removal.');
+        throw new RuntimeException('This database driver does not support fulltext index creation.');
     }
 
     /**
@@ -138,6 +133,7 @@ abstract class Grammar extends BaseGrammar
         // We need to prepare several of the elements of the foreign key definition
         // before we can create the SQL, such as wrapping the tables and convert
         // an array of columns to comma-delimited strings for the SQL queries.
+		// 我们需要准备外键定义的几个元素在我们创建SQL前。
         $sql = sprintf('alter table %s add constraint %s ',
             $this->wrapTable($blueprint),
             $this->wrap($command->index)
@@ -146,7 +142,7 @@ abstract class Grammar extends BaseGrammar
         // Once we have the initial portion of the SQL statement we will add on the
         // key name, table name, and referenced columns. These will complete the
         // main portion of the SQL statement and this SQL will almost be done.
-		// 一旦我们有了SQL语句的初始部分
+		// 一旦我们有了SQL语句的初始部分，我们将添加键名、表名和引用列。
         $sql .= sprintf('foreign key (%s) references %s (%s)',
             $this->columnize($command->columns),
             $this->wrapTable($command->on),
@@ -156,6 +152,7 @@ abstract class Grammar extends BaseGrammar
         // Once we have the basic foreign key creation statement constructed we can
         // build out the syntax for what should happen on an update or delete of
         // the affected columns, which will get something like "cascade", etc.
+		// 一旦构造了基本的外键创建语句，就可以的更新或删除时应该发生的情况构建语法。
         if (! is_null($command->onDelete)) {
             $sql .= " on delete {$command->onDelete}";
         }
@@ -179,9 +176,10 @@ abstract class Grammar extends BaseGrammar
         $columns = [];
 
         foreach ($blueprint->getAddedColumns() as $column) {
-            // Each of the column types has their own compiler functions, which are tasked
+            // Each of the column types have their own compiler functions which are tasked
             // with turning the column definition into its SQL format for this platform
             // used by the connection. The column's modifiers are compiled and added.
+			// 每种列类型都有自己的编译器函数。
             $sql = $this->wrap($column).' '.$this->getType($column);
 
             $columns[] = $this->addModifiers($sql, $blueprint, $column);
@@ -204,7 +202,7 @@ abstract class Grammar extends BaseGrammar
 
     /**
      * Create the column definition for a generated, computed column type.
-	 * 为生成的、计算的列类型创建列定义。
+	 * 为生成的、计算的列类型创建列定义
      *
      * @param  \Illuminate\Support\Fluent  $column
      * @return void
@@ -213,7 +211,7 @@ abstract class Grammar extends BaseGrammar
      */
     protected function typeComputed(Fluent $column)
     {
-        throw new RuntimeException('This database driver does not support the computed type.');
+        throw new RuntimeException('This database driver does not support the computed type.');		#此数据库驱动程序不支持计算类型
     }
 
     /**
@@ -256,6 +254,7 @@ abstract class Grammar extends BaseGrammar
     /**
      * Get all of the commands with a given name.
 	 * 获取具有给定名称的所有命令
+	 * 
      *
      * @param  \Illuminate\Database\Schema\Blueprint  $blueprint
      * @param  string  $name
@@ -314,7 +313,7 @@ abstract class Grammar extends BaseGrammar
 
     /**
      * Format a value so that it can be used in "default" clauses.
-	 * 格式化一个值，以便它可以在"default"子句中使用。
+	 * 格式化一个值，以便它可以在“default”子句中使用。
      *
      * @param  mixed  $value
      * @return string

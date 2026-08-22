@@ -12,7 +12,8 @@ interface Castable
 	 * 获取从/到此施法目标施法时使用的施法者类的名称
      *
      * @param  array  $arguments
-     * @return class-string<CastsAttributes|CastsInboundAttributes>|CastsAttributes|CastsInboundAttributes
+     * @return string
+     * @return string|\Illuminate\Contracts\Database\Eloquent\CastsAttributes|\Illuminate\Contracts\Database\Eloquent\CastsInboundAttributes
      */
     public static function castUsing(array $arguments);
 }

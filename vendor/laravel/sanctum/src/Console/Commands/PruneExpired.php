@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，控制台，命令，删除过期
+ */
 
 namespace Laravel\Sanctum\Console\Commands;
 
@@ -9,6 +12,7 @@ class PruneExpired extends Command
 {
     /**
      * The name and signature of the console command.
+	 * console命令的名称和签名
      *
      * @var string
      */
@@ -16,38 +20,34 @@ class PruneExpired extends Command
 
     /**
      * The console command description.
+	 * console命令说明
      *
      * @var string
      */
-    protected $description = 'Prune tokens expired for more than specified number of hours';
+    protected $description = 'Prune tokens expired for more than specified number of hours.';
 
     /**
      * Execute the console command.
+	 * 执行console命令
      *
      * @return int
      */
     public function handle()
     {
-        $model = Sanctum::$personalAccessTokenModel;
-
-        $hours = $this->option('hours');
-
-        $this->components->task(
-            'Pruning tokens with expired expires_at timestamps',
-            fn () => $model::where('expires_at', '<', now()->subHours($hours))->delete()
-        );
-
         if ($expiration = config('sanctum.expiration')) {
-            $this->components->task(
-                'Pruning tokens with expired expiration value based on configuration file',
-                fn () => $model::where('created_at', '<', now()->subMinutes($expiration + ($hours * 60)))->delete()
-            );
-        } else {
-            $this->components->warn('Expiration value not specified in configuration file.');
+            $model = Sanctum::$personalAccessTokenModel;
+
+            $hours = $this->option('hours');
+
+            $model::where('created_at', '<', now()->subMinutes($expiration + ($hours * 60)))->delete();
+
+            $this->info("Tokens expired for more than {$hours} hours pruned successfully.");
+
+            return 0;
         }
 
-        $this->components->info("Tokens expired for more than [$hours hours] pruned successfully.");
+        $this->warn('Expiration value not specified in configuration file.');
 
-        return 0;
+        return 1;
     }
 }

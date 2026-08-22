@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，数据库，PDO，语法，MySql语法
+ * Illuminate，数据库，查询，语法，MySql 语法
  */
 
 namespace Illuminate\Database\Query\Grammars;
@@ -58,7 +58,7 @@ class MySqlGrammar extends Grammar
 
     /**
      * Compile a "where fulltext" clause.
-	 * 编译一个"where fulltext"子句
+	 * 编译一个"where全文”子句
      *
      * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $where
@@ -79,23 +79,6 @@ class MySqlGrammar extends Grammar
             : '';
 
         return "match ({$columns}) against (".$value."{$mode}{$expanded})";
-    }
-
-    /**
-     * Compile the index hints for the query.
-	 * 为查询编译索引提示
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  \Illuminate\Database\Query\IndexHint  $indexHint
-     * @return string
-     */
-    protected function compileIndexHint(Builder $query, $indexHint)
-    {
-        return match ($indexHint->type) {
-            'hint' => "use index ({$indexHint->index})",
-            'force' => "force index ({$indexHint->index})",
-            default => "ignore index ({$indexHint->index})",
-        };
     }
 
     /**
@@ -127,20 +110,6 @@ class MySqlGrammar extends Grammar
     }
 
     /**
-     * Compile a "JSON contains key" statement into SQL.
-	 * 将"JSON contains key"语句编译成SQL
-     *
-     * @param  string  $column
-     * @return string
-     */
-    protected function compileJsonContainsKey($column)
-    {
-        [$field, $path] = $this->wrapJsonFieldAndPath($column);
-
-        return 'ifnull(json_contains_path('.$field.', \'one\''.$path.'), 0)';
-    }
-
-    /**
      * Compile a "JSON length" statement into SQL.
 	 * 将"JSON长度"语句编译成SQL
      *
@@ -157,22 +126,10 @@ class MySqlGrammar extends Grammar
     }
 
     /**
-     * Compile a "JSON value cast" statement into SQL.
-	 * 将"JSON值转换"语句编译成SQL
-     *
-     * @param  string  $value
-     * @return string
-     */
-    public function compileJsonValueCast($value)
-    {
-        return 'cast('.$value.' as json)';
-    }
-
-    /**
      * Compile the random statement into SQL.
 	 * 将随机语句编译成SQL
      *
-     * @param  string|int  $seed
+     * @param  string  $seed
      * @return string
      */
     public function compileRandom($seed)
@@ -245,24 +202,12 @@ class MySqlGrammar extends Grammar
      */
     public function compileUpsert(Builder $query, array $values, array $uniqueBy, array $update)
     {
-        $useUpsertAlias = $query->connection->getConfig('use_upsert_alias');
+        $sql = $this->compileInsert($query, $values).' on duplicate key update ';
 
-        $sql = $this->compileInsert($query, $values);
-
-        if ($useUpsertAlias) {
-            $sql .= ' as laravel_upsert_alias';
-        }
-
-        $sql .= ' on duplicate key update ';
-
-        $columns = collect($update)->map(function ($value, $key) use ($useUpsertAlias) {
-            if (! is_numeric($key)) {
-                return $this->wrap($key).' = '.$this->parameter($value);
-            }
-
-            return $useUpsertAlias
-                ? $this->wrap($value).' = '.$this->wrap('laravel_upsert_alias').'.'.$this->wrap($value)
-                : $this->wrap($value).' = values('.$this->wrap($value).')';
+        $columns = collect($update)->map(function ($value, $key) {
+            return is_numeric($key)
+                ? $this->wrap($value).' = values('.$this->wrap($value).')'
+                : $this->wrap($key).' = '.$this->parameter($value);
         })->implode(', ');
 
         return $sql.$columns;
@@ -321,6 +266,7 @@ class MySqlGrammar extends Grammar
 	 * 为更新语句准备绑定
      *
      * Booleans, integers, and doubles are inserted into JSON updates as raw values.
+	 * 布尔值、整数和双精度值作为原始值插入JSON更新中。
      *
      * @param  array  $bindings
      * @param  array  $values
@@ -353,7 +299,8 @@ class MySqlGrammar extends Grammar
         // When using MySQL, delete statements may contain order by statements and limits
         // so we will compile both of those here. Once we have finished compiling this
         // we will return the completed SQL statement so it will be executed for us.
-		// 使用MySQL时，delete语句可能包含order by语句和limits。
+		// 在使用 MySQL 时，删除语句可能包含排序和限制条件，因此我们将在此编译这两部分。
+		// 完成编译后，我们将返回已生成的SQL语句，以便我们执行。
         if (! empty($query->orders)) {
             $sql .= ' '.$this->compileOrders($query, $query->orders);
         }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Illuminate，视图，编译，问题，编译条件式
+ */
 
 namespace Illuminate\View\Compilers\Concerns;
 
@@ -8,6 +11,7 @@ trait CompilesConditionals
 {
     /**
      * Identifier for the first case in the switch statement.
+	 * switch语句中第一个case的标识符
      *
      * @var bool
      */
@@ -15,6 +19,7 @@ trait CompilesConditionals
 
     /**
      * Compile the if-auth statements into valid PHP.
+	 * 将if-auth语句编译成有效的PHP
      *
      * @param  string|null  $guard
      * @return string
@@ -28,6 +33,7 @@ trait CompilesConditionals
 
     /**
      * Compile the else-auth statements into valid PHP.
+	 * 将else-auth语句编译成有效的PHP
      *
      * @param  string|null  $guard
      * @return string
@@ -41,6 +47,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-auth statements into valid PHP.
+	 * 将end-auth语句编译成有效的PHP
      *
      * @return string
      */
@@ -51,6 +58,7 @@ trait CompilesConditionals
 
     /**
      * Compile the env statements into valid PHP.
+	 * 将env语句编译成有效的PHP
      *
      * @param  string  $environments
      * @return string
@@ -62,6 +70,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-env statements into valid PHP.
+	 * 将end-env语句编译成有效的PHP
      *
      * @return string
      */
@@ -72,6 +81,7 @@ trait CompilesConditionals
 
     /**
      * Compile the production statements into valid PHP.
+	 * 将生成语句编译成有效的PHP
      *
      * @return string
      */
@@ -82,6 +92,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-production statements into valid PHP.
+	 * 将最终生成的语句编译成有效的PHP
      *
      * @return string
      */
@@ -92,6 +103,7 @@ trait CompilesConditionals
 
     /**
      * Compile the if-guest statements into valid PHP.
+	 * 将if-guest语句编译成有效的PHP
      *
      * @param  string|null  $guard
      * @return string
@@ -105,6 +117,7 @@ trait CompilesConditionals
 
     /**
      * Compile the else-guest statements into valid PHP.
+	 * 将else-guest语句编译成有效的PHP
      *
      * @param  string|null  $guard
      * @return string
@@ -118,6 +131,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-guest statements into valid PHP.
+	 * 将end-guest语句编译成有效的PHP
      *
      * @return string
      */
@@ -128,6 +142,7 @@ trait CompilesConditionals
 
     /**
      * Compile the has-section statements into valid PHP.
+	 * 将has-section语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -139,6 +154,7 @@ trait CompilesConditionals
 
     /**
      * Compile the section-missing statements into valid PHP.
+	 * 将缺少节的语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -150,6 +166,7 @@ trait CompilesConditionals
 
     /**
      * Compile the if statements into valid PHP.
+	 * 将if语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -161,6 +178,7 @@ trait CompilesConditionals
 
     /**
      * Compile the unless statements into valid PHP.
+	 * 将unless语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -172,6 +190,7 @@ trait CompilesConditionals
 
     /**
      * Compile the else-if statements into valid PHP.
+	 * 将else-if语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -183,6 +202,7 @@ trait CompilesConditionals
 
     /**
      * Compile the else statements into valid PHP.
+	 * 将else语句编译成有效的PHP
      *
      * @return string
      */
@@ -193,6 +213,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-if statements into valid PHP.
+	 * 将end-if语句编译成有效的PHP
      *
      * @return string
      */
@@ -203,6 +224,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-unless statements into valid PHP.
+	 * 将end-unless语句编译成有效的PHP
      *
      * @return string
      */
@@ -213,6 +235,7 @@ trait CompilesConditionals
 
     /**
      * Compile the if-isset statements into valid PHP.
+	 * 将if-isset语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -224,6 +247,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end-isset statements into valid PHP.
+	 * 将end-isset语句编译成有效的PHP
      *
      * @return string
      */
@@ -234,6 +258,7 @@ trait CompilesConditionals
 
     /**
      * Compile the switch statements into valid PHP.
+	 * 将switch语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -247,6 +272,7 @@ trait CompilesConditionals
 
     /**
      * Compile the case statements into valid PHP.
+	 * 将case语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -264,6 +290,7 @@ trait CompilesConditionals
 
     /**
      * Compile the default statements in switch case into valid PHP.
+	 * 将switch情况下的默认语句编译成有效的PHP
      *
      * @return string
      */
@@ -274,6 +301,7 @@ trait CompilesConditionals
 
     /**
      * Compile the end switch statements into valid PHP.
+	 * 将结束开关语句编译成有效的PHP
      *
      * @return string
      */
@@ -284,6 +312,7 @@ trait CompilesConditionals
 
     /**
      * Compile a once block into valid PHP.
+	 * 将once块编译成有效的PHP
      *
      * @param  string|null  $id
      * @return string
@@ -297,89 +326,12 @@ trait CompilesConditionals
 
     /**
      * Compile an end-once block into valid PHP.
+	 * 将一个end-once块编译成有效的PHP
      *
      * @return string
      */
     public function compileEndOnce()
     {
         return '<?php endif; ?>';
-    }
-
-    /**
-     * Compile a selected block into valid PHP.
-     *
-     * @param  string  $condition
-     * @return string
-     */
-    protected function compileSelected($condition)
-    {
-        return "<?php if{$condition}: echo 'selected'; endif; ?>";
-    }
-
-    /**
-     * Compile a checked block into valid PHP.
-     *
-     * @param  string  $condition
-     * @return string
-     */
-    protected function compileChecked($condition)
-    {
-        return "<?php if{$condition}: echo 'checked'; endif; ?>";
-    }
-
-    /**
-     * Compile a disabled block into valid PHP.
-     *
-     * @param  string  $condition
-     * @return string
-     */
-    protected function compileDisabled($condition)
-    {
-        return "<?php if{$condition}: echo 'disabled'; endif; ?>";
-    }
-
-    /**
-     * Compile a required block into valid PHP.
-     *
-     * @param  string  $condition
-     * @return string
-     */
-    protected function compileRequired($condition)
-    {
-        return "<?php if{$condition}: echo 'required'; endif; ?>";
-    }
-
-    /**
-     * Compile a readonly block into valid PHP.
-     *
-     * @param  string  $condition
-     * @return string
-     */
-    protected function compileReadonly($condition)
-    {
-        return "<?php if{$condition}: echo 'readonly'; endif; ?>";
-    }
-
-    /**
-     * Compile the push statements into valid PHP.
-     *
-     * @param  string  $expression
-     * @return string
-     */
-    protected function compilePushIf($expression)
-    {
-        $parts = explode(',', $this->stripParentheses($expression), 2);
-
-        return "<?php if({$parts[0]}): \$__env->startPush({$parts[1]}); ?>";
-    }
-
-    /**
-     * Compile the end-push statements into valid PHP.
-     *
-     * @return string
-     */
-    protected function compileEndPushIf()
-    {
-        return '<?php $__env->stopPush(); endif; ?>';
     }
 }

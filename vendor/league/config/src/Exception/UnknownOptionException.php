@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，Config，异常，未知选项异常
+ */
 
 declare(strict_types=1);
 

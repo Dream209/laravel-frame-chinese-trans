@@ -1,5 +1,9 @@
 <?php declare(strict_types=1);
 
+/**
+ * Monolog，错误处理程序
+ */
+
 /*
  * This file is part of the Monolog package.
  *
@@ -16,8 +20,10 @@ use Psr\Log\LogLevel;
 
 /**
  * Monolog error handler
+ * Monolog错误处理程序
  *
  * A facility to enable logging of runtime errors, exceptions and fatal errors.
+ * 一个用于记录运行时错误、异常和致命错误的工具。
  *
  * Quick setup: <code>ErrorHandler::register($logger);</code>
  *
@@ -58,6 +64,7 @@ class ErrorHandler
 
     /**
      * Registers a new ErrorHandler for a given Logger
+	 * 为给定的Logger注册一个新的ErrorHandler
      *
      * By default it will handle errors, exceptions and fatal errors
      *

@@ -1,36 +1,28 @@
 <?php
+/**
+ * Illuminate，基础，控制台，make:component 组件制作命令
+ */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Str;
-use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
-#[AsCommand(name: 'make:component')]
 class ComponentMakeCommand extends GeneratorCommand
 {
     /**
      * The console command name.
+	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'make:component';
 
     /**
-     * The name of the console command.
-     *
-     * This name is used to identify the command during lazy loading.
-     *
-     * @var string|null
-     *
-     * @deprecated
-     */
-    protected static $defaultName = 'make:component';
-
-    /**
      * The console command description.
+	 * 控制台命令描述
      *
      * @var string
      */
@@ -38,6 +30,7 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * The type of class being generated.
+	 * 生成的类的类型
      *
      * @var string
      */
@@ -45,19 +38,12 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Execute the console command.
+	 * 执行控制台命令
      *
      * @return void
      */
     public function handle()
     {
-        if ($this->option('view')) {
-            $this->writeView(function () {
-                $this->components->info($this->type.' created successfully.');
-            });
-
-            return;
-        }
-
         if (parent::handle() === false && ! $this->option('force')) {
             return false;
         }
@@ -69,11 +55,11 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Write the view for the component.
+	 * 为组件编写视图
      *
-     * @param  callable|null  $onSuccess
      * @return void
      */
-    protected function writeView($onSuccess = null)
+    protected function writeView()
     {
         $path = $this->viewPath(
             str_replace('.', '/', 'components.'.$this->getView()).'.blade.php'
@@ -84,7 +70,7 @@ class ComponentMakeCommand extends GeneratorCommand
         }
 
         if ($this->files->exists($path) && ! $this->option('force')) {
-            $this->components->error('View already exists.');
+            $this->error('View already exists!');
 
             return;
         }
@@ -92,17 +78,14 @@ class ComponentMakeCommand extends GeneratorCommand
         file_put_contents(
             $path,
             '<div>
-    <!-- '.Inspiring::quotes()->random().' -->
+    <!-- '.Inspiring::quote().' -->
 </div>'
         );
-
-        if ($onSuccess) {
-            $onSuccess();
-        }
     }
 
     /**
      * Build the class with the given name.
+	 * 用给定的名称构建类
      *
      * @param  string  $name
      * @return string
@@ -112,7 +95,7 @@ class ComponentMakeCommand extends GeneratorCommand
         if ($this->option('inline')) {
             return str_replace(
                 ['DummyView', '{{ view }}'],
-                "<<<'blade'\n<div>\n    <!-- ".Inspiring::quotes()->random()." -->\n</div>\nblade",
+                "<<<'blade'\n<div>\n    <!-- ".Inspiring::quote()." -->\n</div>\nblade",
                 parent::buildClass($name)
             );
         }
@@ -126,6 +109,7 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Get the view name relative to the components directory.
+	 * 获取相对于组件目录的视图名称
      *
      * @return string view
      */
@@ -142,6 +126,7 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Get the stub file for the generator.
+	 * 获取生成器的存根文件
      *
      * @return string
      */
@@ -152,6 +137,7 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Resolve the fully-qualified path to the stub.
+	 * 解析到存根的全限定路径
      *
      * @param  string  $stub
      * @return string
@@ -165,6 +151,7 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Get the default namespace for the class.
+	 * 获取类的默认命名空间
      *
      * @param  string  $rootNamespace
      * @return string
@@ -176,15 +163,15 @@ class ComponentMakeCommand extends GeneratorCommand
 
     /**
      * Get the console command options.
+	 * 获取控制台命令选项
      *
      * @return array
      */
     protected function getOptions()
     {
         return [
-            ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the component already exists'],
+            ['force', null, InputOption::VALUE_NONE, 'Create the class even if the component already exists'],
             ['inline', null, InputOption::VALUE_NONE, 'Create a component that renders an inline view'],
-            ['view', null, InputOption::VALUE_NONE, 'Create an anonymous component with only a view'],
         ];
     }
 }

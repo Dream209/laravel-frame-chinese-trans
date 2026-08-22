@@ -1,4 +1,7 @@
 <?php
+/**
+ * League，CommonMark，异常，已初始化异常
+ */
 
 declare(strict_types=1);
 

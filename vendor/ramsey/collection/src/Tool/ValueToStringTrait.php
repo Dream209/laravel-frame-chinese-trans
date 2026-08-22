@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Collection，工具，值到字符串特征
+ */
 
 /**
  * This file is part of the ramsey/collection library
@@ -16,7 +19,7 @@ namespace Ramsey\Collection\Tool;
 
 use DateTimeInterface;
 
-use function assert;
+use function get_class;
 use function get_resource_type;
 use function is_array;
 use function is_bool;
@@ -24,14 +27,17 @@ use function is_callable;
 use function is_object;
 use function is_resource;
 use function is_scalar;
+use function var_export;
 
 /**
  * Provides functionality to express a value as string
+ * 提供将值表示为字符串的功能
  */
 trait ValueToStringTrait
 {
     /**
      * Returns a string representation of the value.
+	 * 返回值的字符串表示形式。
      *
      * - null value: `'NULL'`
      * - boolean: `'TRUE'`, `'FALSE'`
@@ -45,7 +51,8 @@ trait ValueToStringTrait
      *
      * @param mixed $value the value to return as a string.
      */
-    protected function toolValueToString(mixed $value): string
+    // phpcs:ignore SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
+    protected function toolValueToString($value): string
     {
         // null
         if ($value === null) {
@@ -72,13 +79,16 @@ trait ValueToStringTrait
             return '(' . get_resource_type($value) . ' resource #' . (int) $value . ')';
         }
 
+        // If we don't know what it is, use var_export().
+        if (!is_object($value)) {
+            return '(' . var_export($value, true) . ')';
+        }
+
         // From here, $value should be an object.
-        assert(is_object($value));
 
         // __toString() is implemented
         if (is_callable([$value, '__toString'])) {
-            /** @var string */
-            return $value->__toString();
+            return (string) $value->__toString();
         }
 
         // object of type \DateTime
@@ -87,6 +97,7 @@ trait ValueToStringTrait
         }
 
         // unknown type
-        return '(' . $value::class . ' Object)';
+        // phpcs:ignore SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaFunctionCall
+        return '(' . get_class($value) . ' Object)';
     }
 }

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Laravel，Sanctum，异常，缺失能力异常
+ */
 
 namespace Laravel\Sanctum\Exceptions;
 
@@ -9,6 +12,7 @@ class MissingAbilityException extends AuthorizationException
 {
     /**
      * The abilities that the user did not have.
+	 * 用户不具备的能力
      *
      * @var array
      */
@@ -16,6 +20,7 @@ class MissingAbilityException extends AuthorizationException
 
     /**
      * Create a new missing scope exception.
+	 * 创建一个新的缺失作用域异常
      *
      * @param  array|string  $abilities
      * @param  string  $message
@@ -30,6 +35,7 @@ class MissingAbilityException extends AuthorizationException
 
     /**
      * Get the abilities that the user did not have.
+	 * 获得用户不具备的能力
      *
      * @return array
      */

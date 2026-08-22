@@ -1,4 +1,7 @@
 <?php
+/**
+ * Dotenv，工具，字符串
+ */
 
 declare(strict_types=1);
 
@@ -15,6 +18,7 @@ final class Str
 {
     /**
      * This class is a singleton.
+	 * 这个类是单例
      *
      * @codeCoverageIgnore
      *
@@ -27,32 +31,24 @@ final class Str
 
     /**
      * Convert a string to UTF-8 from the given encoding.
+	 * 将字符串从给定的编码转换为UTF-8
      *
      * @param string      $input
      * @param string|null $encoding
      *
-     * @return \GrahamCampbell\ResultType\Result<string, string>
+     * @return \GrahamCampbell\ResultType\Result<string,string>
      */
     public static function utf8(string $input, ?string $encoding = null)
     {
         if ($encoding !== null && !\in_array($encoding, \mb_list_encodings(), true)) {
-            /** @var \GrahamCampbell\ResultType\Result<string, string> */
+            /** @var \GrahamCampbell\ResultType\Result<string,string> */
             return Error::create(
                 \sprintf('Illegal character encoding [%s] specified.', $encoding)
             );
         }
-
         $converted = $encoding === null ?
             @\mb_convert_encoding($input, 'UTF-8') :
             @\mb_convert_encoding($input, 'UTF-8', $encoding);
-
-        if (!is_string($converted)) {
-            /** @var \GrahamCampbell\ResultType\Result<string, string> */
-            return Error::create(
-                \sprintf('Conversion from encoding [%s] failed.', $encoding ?? 'NULL')
-            );
-        }
-
         /**
          * this is for support UTF-8 with BOM encoding
          * @see https://en.wikipedia.org/wiki/Byte_order_mark
@@ -61,13 +57,13 @@ final class Str
         if (\substr($converted, 0, 3) == "\xEF\xBB\xBF") {
             $converted = \substr($converted, 3);
         }
-
-        /** @var \GrahamCampbell\ResultType\Result<string, string> */
+        /** @var \GrahamCampbell\ResultType\Result<string,string> */
         return Success::create($converted);
     }
 
     /**
      * Search for a given substring of the input.
+	 * 搜索给定的输入的子字符串
      *
      * @param string $haystack
      * @param string $needle
@@ -82,6 +78,7 @@ final class Str
 
     /**
      * Grab the specified substring of the input.
+	 * 获取输入的指定子字符串
      *
      * @param string   $input
      * @param int      $start
@@ -96,6 +93,7 @@ final class Str
 
     /**
      * Compute the length of the given string.
+	 * 计算给定字符串的长度
      *
      * @param string $input
      *

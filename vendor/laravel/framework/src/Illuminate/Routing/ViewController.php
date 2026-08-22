@@ -33,35 +33,13 @@ class ViewController extends Controller
      * Invoke the controller method.
 	 * 调用控制器方法
      *
-     * @param  mixed  ...$args
+     * @param  array  $args
      * @return \Illuminate\Http\Response
      */
     public function __invoke(...$args)
     {
-        $routeParameters = array_filter($args, function ($key) {
-            return ! in_array($key, ['view', 'data', 'status', 'headers']);
-        }, ARRAY_FILTER_USE_KEY);
+        [$view, $data, $status, $headers] = array_slice($args, -4);
 
-        $args['data'] = array_merge($args['data'], $routeParameters);
-
-        return $this->response->view(
-            $args['view'],
-            $args['data'],
-            $args['status'],
-            $args['headers']
-        );
-    }
-
-    /**
-     * Execute an action on the controller.
-	 * 在控制器上执行一个操作
-     *
-     * @param  string  $method
-     * @param  array  $parameters
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    public function callAction($method, $parameters)
-    {
-        return $this->{$method}(...$parameters);
+        return $this->response->view($view, $data, $status, $headers);
     }
 }

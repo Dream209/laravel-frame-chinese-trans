@@ -1,4 +1,7 @@
 <?php
+/**
+ * Symfony，Component，Console，输出，控制台输出
+ */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +18,7 @@ use Symfony\Component\Console\Formatter\OutputFormatterInterface;
 
 /**
  * ConsoleOutput is the default class for all CLI output. It uses STDOUT and STDERR.
+ * ConsoleOutput是所有CLI输出的默认类。它使用STDOUT和STDERR。
  *
  * This class is a convenient wrapper around `StreamOutput` for both STDOUT and STDERR.
  *
@@ -29,8 +33,8 @@ use Symfony\Component\Console\Formatter\OutputFormatterInterface;
  */
 class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
 {
-    private OutputInterface $stderr;
-    private array $consoleSectionOutputs = [];
+    private $stderr;
+    private $consoleSectionOutputs = [];
 
     /**
      * @param int                           $verbosity The verbosity level (one of the VERBOSITY constants in OutputInterface)
@@ -58,6 +62,7 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
 
     /**
      * Creates a new output section.
+	 * 创建一个新的输出部分
      */
     public function section(): ConsoleSectionOutput
     {
@@ -65,7 +70,7 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setDecorated(bool $decorated)
     {
@@ -74,7 +79,7 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setFormatter(OutputFormatterInterface $formatter)
     {
@@ -83,7 +88,7 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setVerbosity(int $level)
     {
@@ -91,13 +96,16 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
         $this->stderr->setVerbosity($level);
     }
 
-    public function getErrorOutput(): OutputInterface
+    /**
+     * {@inheritdoc}
+     */
+    public function getErrorOutput()
     {
         return $this->stderr;
     }
 
     /**
-     * @return void
+     * {@inheritdoc}
      */
     public function setErrorOutput(OutputInterface $error)
     {
@@ -107,8 +115,11 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
     /**
      * Returns true if current environment supports writing console output to
      * STDOUT.
+	 * 如果当前环境支持将控制台输出写入标准输出
+     *
+     * @return bool
      */
-    protected function hasStdoutSupport(): bool
+    protected function hasStdoutSupport()
     {
         return false === $this->isRunningOS400();
     }
@@ -116,8 +127,11 @@ class ConsoleOutput extends StreamOutput implements ConsoleOutputInterface
     /**
      * Returns true if current environment supports writing console output to
      * STDERR.
+	 * 如果当前环境支持将控制台输出写入标准错误
+     *
+     * @return bool
      */
-    protected function hasStderrSupport(): bool
+    protected function hasStderrSupport()
     {
         return false === $this->isRunningOS400();
     }
