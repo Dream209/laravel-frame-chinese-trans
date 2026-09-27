@@ -1,25 +1,33 @@
 <?php
-/**
- * Illuminate，基础，控制台，optimize 优化命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'optimize')]
 class OptimizeCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'optimize';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'optimize';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -27,15 +35,18 @@ class OptimizeCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行console命令
      *
      * @return void
      */
     public function handle()
     {
-        $this->call('config:cache');
-        $this->call('route:cache');
+        $this->components->info('Caching the framework bootstrap files');
 
-        $this->info('Files cached successfully!');
+        collect([
+            'config' => fn () => $this->callSilent('config:cache') == 0,
+            'routes' => fn () => $this->callSilent('route:cache') == 0,
+        ])->each(fn ($task, $description) => $this->components->task($description, $task));
+
+        $this->newLine();
     }
 }

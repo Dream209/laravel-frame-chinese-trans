@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，异常，不良响应异常
- */
 
 namespace GuzzleHttp\Exception;
 
@@ -10,7 +7,6 @@ use Psr\Http\Message\ResponseInterface;
 
 /**
  * Exception when an HTTP error occurs (4xx or 5xx error)
- * 当HTTP错误发生时异常(4xx或5xx错误)
  */
 class BadResponseException extends RequestException
 {
@@ -26,7 +22,6 @@ class BadResponseException extends RequestException
 
     /**
      * Current exception and the ones that extend it will always have a response.
-	 * 当前异常和扩展它将总是有响应
      */
     public function hasResponse(): bool
     {
@@ -35,7 +30,6 @@ class BadResponseException extends RequestException
 
     /**
      * This function narrows the return type from the parent class and does not allow it to be nullable.
-	 * 这个函数将返回类型从父类缩小,不允许它无效。
      */
     public function getResponse(): ResponseInterface
     {

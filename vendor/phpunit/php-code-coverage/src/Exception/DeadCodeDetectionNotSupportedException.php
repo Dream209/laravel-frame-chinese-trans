@@ -1,9 +1,4 @@
 <?php declare(strict_types=1);
-
-/**
- * SebastianBergmann，CodeCoverage，死码检测不支持异常
- */
-
 /*
  * This file is part of phpunit/php-code-coverage.
  *

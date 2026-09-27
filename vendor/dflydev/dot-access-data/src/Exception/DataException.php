@@ -1,7 +1,4 @@
 <?php
-/**
- * Dflydev，DotAccessData，异常，数据异常
- */
 
 declare(strict_types=1);
 
@@ -18,7 +15,6 @@ namespace Dflydev\DotAccessData\Exception;
 
 /**
  * Base runtime exception type thrown by this library
- * 此库抛出的基本运行时异常类型
  */
 class DataException extends \RuntimeException
 {

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，路由，异常，无效签名异常
- */
 
 namespace Illuminate\Routing\Exceptions;
 
@@ -11,7 +8,6 @@ class InvalidSignatureException extends HttpException
 {
     /**
      * Create a new exception instance.
-	 * 创建一个新的异常实例
      *
      * @return void
      */

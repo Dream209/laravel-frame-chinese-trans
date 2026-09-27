@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，资源集合
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }} extends ResourceCollection
 {
     /**
      * Transform the resource collection into an array.
-	 * 转换资源集合为数组
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable

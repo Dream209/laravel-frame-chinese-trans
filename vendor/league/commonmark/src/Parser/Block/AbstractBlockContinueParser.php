@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，块，抽象块继续解析器
- */
 
 declare(strict_types=1);
 
@@ -20,7 +17,6 @@ use League\CommonMark\Node\Block\AbstractBlock;
 
 /**
  * Base class for a block parser
- * 块解析器的基类
  *
  * Slightly more convenient to extend from vs. implementing the interface
  */

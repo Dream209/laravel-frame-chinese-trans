@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，描述表，解析器，描述开始解析器
- */
 
 /*
  * This file is part of the league/commonmark package.

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，Config，配置生成器接口
- */
 
 declare(strict_types=1);
 
@@ -18,7 +15,6 @@ namespace League\Config;
 
 /**
  * An interface that provides the ability to set both the schema and configuration values
- * 一个提供了设置模式和配置值的接口
  */
 interface ConfigurationBuilderInterface extends MutableConfigurationInterface, SchemaBuilderInterface
 {

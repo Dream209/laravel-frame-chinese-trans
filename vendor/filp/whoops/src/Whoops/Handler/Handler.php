@@ -1,9 +1,5 @@
 <?php
 /**
- * Whoops，处理器，处理器
- */
-
-/**
  * Whoops - php errors for cool kids
  * @author Filipe Dobreira <http://github.com/filp>
  */
@@ -15,7 +11,6 @@ use Whoops\RunInterface;
 
 /**
  * Abstract implementation of a Handler.
- * 一个处理程序的抽象实现。
  */
 abstract class Handler implements HandlerInterface
 {

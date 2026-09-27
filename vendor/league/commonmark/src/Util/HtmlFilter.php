@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，工具，Html 过滤器
- */
 
 declare(strict_types=1);
 
@@ -32,7 +29,6 @@ final class HtmlFilter
 
     /**
      * Runs the given HTML through the given filter
-	 * 通过给定的过滤器运行给定的HTML
      *
      * @param string $html   HTML input to be filtered
      * @param string $filter One of the HtmlFilter constants

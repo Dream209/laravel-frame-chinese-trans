@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，处理器，Psr Log Message 处理程序
- *
-
 /*
  * This file is part of the Monolog package.
  *
@@ -19,7 +15,6 @@ use Monolog\Utils;
 
 /**
  * Processes a record's message according to PSR-3 rules
- * 根据PSR-3规则处理记录的信息
  *
  * It replaces {foo} with the value from $context['foo']
  *

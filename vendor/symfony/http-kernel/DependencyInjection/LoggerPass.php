@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，依赖注入，记录器通过
- */
 
 /*
  * This file is part of the Symfony package.
@@ -17,29 +14,37 @@ namespace Symfony\Component\HttpKernel\DependencyInjection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Log\Logger;
 
 /**
  * Registers the default logger if necessary.
- * 必要时注册默认日志记录器。
  *
  * @author Kévin Dunglas <dunglas@gmail.com>
  */
 class LoggerPass implements CompilerPassInterface
 {
     /**
-     * {@inheritdoc}
+     * @return void
      */
     public function process(ContainerBuilder $container)
     {
-        $container->setAlias(LoggerInterface::class, 'logger')
-            ->setPublic(false);
+        if (!$container->has(LoggerInterface::class)) {
+            $container->setAlias(LoggerInterface::class, 'logger');
+        }
 
         if ($container->has('logger')) {
             return;
         }
 
+        if ($debug = $container->getParameter('kernel.debug')) {
+            $debug = $container->hasParameter('kernel.runtime_mode.web')
+                ? $container->getParameter('kernel.runtime_mode.web')
+                : !\in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true);
+        }
+
         $container->register('logger', Logger::class)
-            ->setPublic(false);
+            ->setArguments([null, null, null, new Reference(RequestStack::class), $debug]);
     }
 }

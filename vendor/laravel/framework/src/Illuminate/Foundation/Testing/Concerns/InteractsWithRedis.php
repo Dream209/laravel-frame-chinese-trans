@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，测试，问题，与 Redis交互
- */
 
 namespace Illuminate\Foundation\Testing\Concerns;
 
@@ -14,7 +11,6 @@ trait InteractsWithRedis
 {
     /**
      * Indicate connection failed if redis is not available.
-	 * 如果redis不可用，则表明连接失败。
      *
      * @var bool
      */
@@ -22,7 +18,6 @@ trait InteractsWithRedis
 
     /**
      * Redis manager instance.
-	 * Redis管理器实例
      *
      * @var \Illuminate\Redis\RedisManager[]
      */
@@ -30,7 +25,6 @@ trait InteractsWithRedis
 
     /**
      * Setup redis connection.
-	 * 建立redis连接
      *
      * @return void
      */
@@ -77,22 +71,24 @@ trait InteractsWithRedis
 
     /**
      * Teardown redis connection.
-	 * 拆除redis连接
      *
      * @return void
      */
     public function tearDownRedis()
     {
-        $this->redis['phpredis']->connection()->flushdb();
+        if (isset($this->redis['phpredis'])) {
+            $this->redis['phpredis']->connection()->flushdb();
+        }
 
         foreach ($this->redisDriverProvider() as $driver) {
-            $this->redis[$driver[0]]->connection()->disconnect();
+            if (isset($this->redis[$driver[0]])) {
+                $this->redis[$driver[0]]->connection()->disconnect();
+            }
         }
     }
 
     /**
      * Get redis driver provider.
-	 * 获取redis驱动程序提供程序
      *
      * @return array
      */
@@ -106,7 +102,6 @@ trait InteractsWithRedis
 
     /**
      * Run test if redis is available.
-	 * 如果redis可用，运行测试。
      *
      * @param  callable  $callback
      * @return void

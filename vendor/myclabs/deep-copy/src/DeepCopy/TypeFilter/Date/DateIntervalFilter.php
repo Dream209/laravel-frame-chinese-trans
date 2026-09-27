@@ -1,7 +1,4 @@
 <?php
-/**
- * DeepCopy，类型过滤器，日期，日期区间过滤器
- */
 
 namespace DeepCopy\TypeFilter\Date;
 

@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Mime，Body 渲染器接口
- */
 
 /*
  * This file is part of the Symfony package.

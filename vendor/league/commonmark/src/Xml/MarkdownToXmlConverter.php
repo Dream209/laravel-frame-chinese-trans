@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，Xml，Markdown Xml转换器
- */
 
 declare(strict_types=1);
 
@@ -40,7 +37,6 @@ final class MarkdownToXmlConverter implements ConverterInterface
 
     /**
      * Converts Markdown to XML
-	 * 将Markdown转换为XML
      *
      * @throws CommonMarkException
      */
@@ -51,7 +47,6 @@ final class MarkdownToXmlConverter implements ConverterInterface
 
     /**
      * Converts CommonMark to HTML.
-	 * 将CommonMark转换为HTML
      *
      * @see MarkdownToXmlConverter::convert()
      *

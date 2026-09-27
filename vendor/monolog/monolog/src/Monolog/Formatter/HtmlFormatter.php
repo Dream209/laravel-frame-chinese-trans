@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，Formatter，Html 格式化
- */
-
 /*
  * This file is part of the Monolog package.
  *
@@ -20,7 +16,6 @@ use Monolog\Utils;
 
 /**
  * Formats incoming records into an HTML table
- * 将传入的记录格式化为 HTML表
  *
  * This is especially useful for html email logging
  *
@@ -54,7 +49,6 @@ class HtmlFormatter extends NormalizerFormatter
 
     /**
      * Creates an HTML table row
-	 * 创建一个HTML表行
      *
      * @param string $th       Row header content
      * @param string $td       Row standard cell content
@@ -72,7 +66,6 @@ class HtmlFormatter extends NormalizerFormatter
 
     /**
      * Create a HTML h1 tag
-	 * 创建HTML h1标记
      *
      * @param  string $title Text to be in the h1
      * @param  int    $level Error level
@@ -87,7 +80,6 @@ class HtmlFormatter extends NormalizerFormatter
 
     /**
      * Formats a log record.
-	 * 格式化日志记录
      *
      * @return string The formatted record
      */
@@ -121,7 +113,6 @@ class HtmlFormatter extends NormalizerFormatter
 
     /**
      * Formats a set of log records.
-	 * 格式化一组日志记录
      *
      * @return string The formatted set of records
      */

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，频道
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }}
 {
     /**
      * Create a new channel instance.
-	 * 创建新的频道实例
      *
      * @return void
      */
@@ -22,7 +18,6 @@ class {{ class }}
 
     /**
      * Authenticate the user's access to the channel.
-	 * 验证用户对通道的访问
      *
      * @param  \{{ namespacedUserModel }}  $user
      * @return array|bool

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，Config，可变配置接口
- */
 
 declare(strict_types=1);
 
@@ -20,7 +17,6 @@ use League\Config\Exception\UnknownOptionException;
 
 /**
  * Interface for setting/merging user-defined configuration values into the configuration object
- * 在配置对象中设置/合并用户定义的配置值的接口
  */
 interface MutableConfigurationInterface
 {

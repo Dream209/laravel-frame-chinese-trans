@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，脚注，节点，匿名脚注听众
- */
 
 /*
  * This file is part of the league/commonmark package.
@@ -40,7 +37,6 @@ final class AnonymousFootnotesListener implements ConfigurationAwareInterface
             }
 
             // Anonymous footnote needs to create a footnote from its content
-			// 匿名脚注需要从其内容创建一个脚注
             $existingReference = $node->getReference();
             $newReference      = new Reference(
                 $existingReference->getLabel(),

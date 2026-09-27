@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，约束，数据库软删除
- */
 
 namespace Illuminate\Testing\Constraints;
 
@@ -12,7 +9,6 @@ class SoftDeletedInDatabase extends Constraint
 {
     /**
      * Number of records that will be shown in the console in case of failure.
-	 * 在发生故障时将在控制台中显示的记录数
      *
      * @var int
      */
@@ -20,7 +16,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * The database connection.
-	 * 数据库连接
      *
      * @var \Illuminate\Database\Connection
      */
@@ -28,7 +23,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * The data that will be used to narrow the search in the database table.
-	 * 将用于缩小数据库表中搜索范围的数据
      *
      * @var array
      */
@@ -36,7 +30,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * The name of the column that indicates soft deletion has occurred.
-	 * 表示已发生软删除的列的名称
      *
      * @var string
      */
@@ -44,7 +37,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Create a new constraint instance.
-	 * 创建新的约束实例
      *
      * @param  \Illuminate\Database\Connection  $database
      * @param  array  $data
@@ -62,7 +54,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Check if the data is found in the given table.
-	 * 检查是否在给定的表中找到数据
      *
      * @param  string  $table
      * @return bool
@@ -77,7 +68,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Get the description of the failure.
-	 * 获取故障的描述
      *
      * @param  string  $table
      * @return string
@@ -92,7 +82,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Get additional info about the records found in the database table.
-	 * 获取关于在数据库表中找到的记录的其他信息
      *
      * @param  string  $table
      * @return string
@@ -118,7 +107,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Get a string representation of the object.
-	 * 获取对象的字符串表示形式
      *
      * @return string
      */

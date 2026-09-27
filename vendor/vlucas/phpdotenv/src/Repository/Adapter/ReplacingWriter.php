@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，Repository，适配器，替换的写入者
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ final class ReplacingWriter implements WriterInterface
 {
     /**
      * The inner writer to use.
-	 * 要使用的内写器
      *
      * @var \Dotenv\Repository\Adapter\WriterInterface
      */
@@ -19,7 +15,6 @@ final class ReplacingWriter implements WriterInterface
 
     /**
      * The inner reader to use.
-	 * 要使用的内部阅读器
      *
      * @var \Dotenv\Repository\Adapter\ReaderInterface
      */
@@ -27,15 +22,13 @@ final class ReplacingWriter implements WriterInterface
 
     /**
      * The record of seen variables.
-	 * 已见变量的记录
      *
-     * @var array<string,string>
+     * @var array<string, string>
      */
     private $seen;
 
     /**
      * Create a new replacement writer instance.
-	 * 创建一个新的替代写入器实例
      *
      * @param \Dotenv\Repository\Adapter\WriterInterface $writer
      * @param \Dotenv\Repository\Adapter\ReaderInterface $reader
@@ -51,7 +44,6 @@ final class ReplacingWriter implements WriterInterface
 
     /**
      * Write to an environment variable, if possible.
-	 * 如果可能的话，写入环境变量。
      *
      * @param non-empty-string $name
      * @param string           $value
@@ -70,7 +62,6 @@ final class ReplacingWriter implements WriterInterface
 
     /**
      * Delete an environment variable, if possible.
-	 * 如果可能，请删除环境变量。
      *
      * @param non-empty-string $name
      *
@@ -88,7 +79,6 @@ final class ReplacingWriter implements WriterInterface
 
     /**
      * Does the given environment variable exist.
-	 * 给定的环境变量是否存在。
      *
      * Returns true if it currently exists, or existed at any point in the past
      * that we are aware of.

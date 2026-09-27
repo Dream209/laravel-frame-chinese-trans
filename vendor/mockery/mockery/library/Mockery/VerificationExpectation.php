@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，验证异常
- */
 
 /**
  * Mockery (https://docs.mockery.io/)

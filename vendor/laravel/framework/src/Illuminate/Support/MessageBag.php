@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，支持，消息包
+ * Illuminate, 支持, 信使包
  */
 
 namespace Illuminate\Support;
@@ -15,7 +15,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 {
     /**
      * All of the registered messages.
-	 * 所有已注册的消息
      *
      * @var array
      */
@@ -23,7 +22,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Default format for message output.
-	 * 消息输出的默认格式
      *
      * @var string
      */
@@ -31,7 +29,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Create a new message bag instance.
-	 * 创建一个新的消息包实例
      *
      * @param  array  $messages
      * @return void
@@ -47,7 +44,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the keys present in the message bag.
-	 * 把密钥放在留言袋里
      *
      * @return array
      */
@@ -58,7 +54,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Add a message to the message bag.
-	 * 添加消息到消息袋
      *
      * @param  string  $key
      * @param  string  $message
@@ -75,7 +70,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Add a message to the message bag if the given conditional is "true".
-	 * 如果给定的条件为"true"，则向消息包中添加一条消息。
      *
      * @param  bool  $boolean
      * @param  string  $key
@@ -89,7 +83,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if a key and message combination already exists.
-	 * 确定键和消息组合是否已经存在
      *
      * @param  string  $key
      * @param  string  $message
@@ -104,7 +97,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Merge a new array of messages into the message bag.
-	 * 将一个新的消息数组合并到消息包中
      *
      * @param  \Illuminate\Contracts\Support\MessageProvider|array  $messages
      * @return $this
@@ -122,7 +114,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if messages exist for all of the given keys.
-	 * 确定是否存在所有给定键的消息
      *
      * @param  array|string|null  $key
      * @return bool
@@ -150,9 +141,8 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if messages exist for any of the given keys.
-	 * 确定是否存在任何给定键的消息
      *
-     * @param  array|string  $keys
+     * @param  array|string|null  $keys
      * @return bool
      */
     public function hasAny($keys = [])
@@ -174,7 +164,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the first message from the message bag for a given key.
-	 * 从消息包中获取给定键的第一条消息
      *
      * @param  string|null  $key
      * @param  string|null  $format
@@ -191,7 +180,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get all of the messages from the message bag for a given key.
-	 * 从消息包中获取给定键的所有消息
      *
      * @param  string  $key
      * @param  string|null  $format
@@ -202,14 +190,13 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
         // If the message exists in the message bag, we will transform it and return
         // the message. Otherwise, we will check if the key is implicit & collect
         // all the messages that match the given key and output it as an array.
-		// 如果邮件存在于邮件包中，我们将改造它，然后返回消息。
         if (array_key_exists($key, $this->messages)) {
             return $this->transform(
                 $this->messages[$key], $this->checkFormat($format), $key
             );
         }
 
-        if (Str::contains($key, '*')) {
+        if (str_contains($key, '*')) {
             return $this->getMessagesForWildcardKey($key, $format);
         }
 
@@ -218,7 +205,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the messages for a wildcard key.
-	 * 获取通配符键的消息
      *
      * @param  string  $key
      * @param  string|null  $format
@@ -239,7 +225,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get all of the messages for every key in the message bag.
-	 * 获取消息包中每个键的所有消息
      *
      * @param  string|null  $format
      * @return array
@@ -259,7 +244,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get all of the unique messages for every key in the message bag.
-	 * 获取消息包中每个键的所有唯一消息
      *
      * @param  string|null  $format
      * @return array
@@ -271,7 +255,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Format an array of messages.
-	 * 格式化消息数组
      *
      * @param  array  $messages
      * @param  string  $format
@@ -280,19 +263,21 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
      */
     protected function transform($messages, $format, $messageKey)
     {
+        if ($format == ':message') {
+            return (array) $messages;
+        }
+
         return collect((array) $messages)
             ->map(function ($message) use ($format, $messageKey) {
                 // We will simply spin through the given messages and transform each one
                 // replacing the :message place holder with the real message allowing
                 // the messages to be easily formatted to each developer's desires.
-				// 我们将简单地浏览给定的消息。
                 return str_replace([':message', ':key'], [$message, $messageKey], $format);
             })->all();
     }
 
     /**
      * Get the appropriate format based on the given format.
-	 * 根据给定的格式获取适当的格式
      *
      * @param  string  $format
      * @return string
@@ -304,7 +289,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the raw messages in the message bag.
-	 * 在消息包中获取原始消息
      *
      * @return array
      */
@@ -315,7 +299,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the raw messages in the message bag.
-	 * 在消息包中获取原始消息
      *
      * @return array
      */
@@ -326,7 +309,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the messages for the instance.
-	 * 获取实例的消息
      *
      * @return \Illuminate\Support\MessageBag
      */
@@ -337,7 +319,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the default message format.
-	 * 获取默认消息格式
      *
      * @return string
      */
@@ -348,7 +329,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Set the default message format.
-	 * 设置默认消息格式
      *
      * @param  string  $format
      * @return \Illuminate\Support\MessageBag
@@ -362,7 +342,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if the message bag has any messages.
-	 * 确定消息包中是否有任何消息
      *
      * @return bool
      */
@@ -373,7 +352,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if the message bag has any messages.
-	 * 确定消息包中是否有任何消息
      *
      * @return bool
      */
@@ -384,7 +362,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Determine if the message bag has any messages.
-	 * 确定消息包中是否有任何消息
      *
      * @return bool
      */
@@ -395,19 +372,16 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Get the number of messages in the message bag.
-	 * 获取消息包中的消息数
      *
      * @return int
      */
-    #[\ReturnTypeWillChange]
-    public function count()
+    public function count(): int
     {
         return count($this->messages, COUNT_RECURSIVE) - count($this->messages);
     }
 
     /**
      * Get the instance as an array.
-	 * 以数组的形式获取实例
      *
      * @return array
      */
@@ -418,19 +392,16 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Convert the object into something JSON serializable.
-	 * 将对象转换为JSON可序列化的对象
      *
      * @return array
      */
-    #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         return $this->toArray();
     }
 
     /**
      * Convert the object to its JSON representation.
-	 * 将对象转换为其JSON表示形式
      *
      * @param  int  $options
      * @return string
@@ -442,7 +413,6 @@ class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, Mess
 
     /**
      * Convert the message bag to its string representation.
-	 * 将消息包转换为其字符串表示形式
      *
      * @return string
      */

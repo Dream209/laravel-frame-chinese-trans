@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，测试，问题，与控制台交互
- */
 
 namespace Illuminate\Foundation\Testing\Concerns;
 
@@ -13,7 +10,6 @@ trait InteractsWithConsole
 {
     /**
      * Indicates if the console output should be mocked.
-	 * 指明是否应该模拟控制台输出
      *
      * @var bool
      */
@@ -21,23 +17,34 @@ trait InteractsWithConsole
 
     /**
      * All of the expected output lines.
-	 * 所有期望的输出行
      *
      * @var array
      */
     public $expectedOutput = [];
 
     /**
+     * All of the expected text to be present in the output.
+     *
+     * @var array
+     */
+    public $expectedOutputSubstrings = [];
+
+    /**
      * All of the output lines that aren't expected to be displayed.
-	 * 所有不希望显示的输出行
      *
      * @var array
      */
     public $unexpectedOutput = [];
 
     /**
+     * All of the text that is not expected to be present in the output.
+     *
+     * @var array
+     */
+    public $unexpectedOutputSubstrings = [];
+
+    /**
      * All of the expected output tables.
-	 * 所有预期的输出表
      *
      * @var array
      */
@@ -45,7 +52,6 @@ trait InteractsWithConsole
 
     /**
      * All of the expected questions.
-	 * 所有预期的问题
      *
      * @var array
      */
@@ -53,7 +59,6 @@ trait InteractsWithConsole
 
     /**
      * All of the expected choice questions.
-	 * 所有的选择题
      *
      * @var array
      */
@@ -61,7 +66,6 @@ trait InteractsWithConsole
 
     /**
      * Call artisan command and return code.
-	 * 调用artisan命令并返回代码
      *
      * @param  string  $command
      * @param  array  $parameters
@@ -78,7 +82,6 @@ trait InteractsWithConsole
 
     /**
      * Disable mocking the console output.
-	 * 禁用模拟控制台输出
      *
      * @return $this
      */

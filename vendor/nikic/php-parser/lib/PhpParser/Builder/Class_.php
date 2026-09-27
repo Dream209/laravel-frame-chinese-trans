@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * PhpParser，建立者，类
- */
-
 namespace PhpParser\Builder;
 
 use PhpParser;
@@ -32,7 +28,6 @@ class Class_ extends Declaration {
 
     /**
      * Creates a class builder.
-	 * 创建一个类构建器
      *
      * @param string $name Name of the class
      */
@@ -42,7 +37,6 @@ class Class_ extends Declaration {
 
     /**
      * Extends a class.
-	 * 扩展一个类
      *
      * @param Name|string $class Name of class to extend
      *

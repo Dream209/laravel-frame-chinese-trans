@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，缓存，锁抽象类
+ * Illuminate，缓存，锁
  */
 
 namespace Illuminate\Cache;
@@ -40,7 +40,6 @@ abstract class Lock implements LockContract
 
     /**
      * The number of milliseconds to wait before re-attempting to acquire a lock while blocking.
-	 * 在阻塞时重新尝试获取锁之前等待的毫秒数
      *
      * @var int
      */
@@ -48,7 +47,7 @@ abstract class Lock implements LockContract
 
     /**
      * Create a new lock instance.
-	 * 创建新的锁实例
+	 * 创建一个新的锁实例
      *
      * @param  string  $name
      * @param  int  $seconds

@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，Formatter，Gelf 消息格式化
- */
-
 /*
  * This file is part of the Monolog package.
  *
@@ -21,7 +17,6 @@ use Monolog\Utils;
 
 /**
  * Serializes a log message to GELF
- * 将日志消息序列化为GELF
  * @see http://docs.graylog.org/en/latest/pages/gelf.html
  *
  * @author Matt Lehner <mlehner@gmail.com>
@@ -59,7 +54,6 @@ class GelfMessageFormatter extends NormalizerFormatter
 
     /**
      * Translates Monolog log levels to Graylog2 log priorities.
-	 * 将Monolog日志级别转换为灰度日志优先级
      *
      * @var array<int, int>
      *

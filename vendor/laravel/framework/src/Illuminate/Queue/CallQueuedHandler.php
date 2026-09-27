@@ -1,12 +1,10 @@
 <?php
-/**
- * Illuminate，队列，调用队列处理程序
- */
 
 namespace Illuminate\Queue;
 
 use Exception;
 use Illuminate\Bus\Batchable;
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Container\Container;
@@ -16,7 +14,6 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
-use Illuminate\Support\Str;
 use ReflectionClass;
 use RuntimeException;
 
@@ -24,7 +21,6 @@ class CallQueuedHandler
 {
     /**
      * The bus dispatcher implementation.
-	 * 总线调度程序实现
      *
      * @var \Illuminate\Contracts\Bus\Dispatcher
      */
@@ -32,7 +28,6 @@ class CallQueuedHandler
 
     /**
      * The container instance.
-	 * 容器实例
      *
      * @var \Illuminate\Contracts\Container\Container
      */
@@ -40,7 +35,6 @@ class CallQueuedHandler
 
     /**
      * Create a new handler instance.
-	 * 创建新的处理程序实例
      *
      * @param  \Illuminate\Contracts\Bus\Dispatcher  $dispatcher
      * @param  \Illuminate\Contracts\Container\Container  $container
@@ -54,7 +48,6 @@ class CallQueuedHandler
 
     /**
      * Handle the queued job.
-	 * 处理队列作业
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  array  $data
@@ -92,7 +85,6 @@ class CallQueuedHandler
 
     /**
      * Get the command from the given payload.
-	 * 从给定的有效负载获取命令
      *
      * @param  array  $data
      * @return mixed
@@ -101,7 +93,7 @@ class CallQueuedHandler
      */
     protected function getCommand(array $data)
     {
-        if (Str::startsWith($data['command'], 'O:')) {
+        if (str_starts_with($data['command'], 'O:')) {
             return unserialize($data['command']);
         }
 
@@ -114,7 +106,6 @@ class CallQueuedHandler
 
     /**
      * Dispatch the given job / command through its specified middleware.
-	 * 通过指定的中间件调度给定的作业/命令
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  mixed  $command
@@ -122,6 +113,10 @@ class CallQueuedHandler
      */
     protected function dispatchThroughMiddleware(Job $job, $command)
     {
+        if ($command instanceof \__PHP_Incomplete_Class) {
+            throw new Exception('Job is incomplete class: '.json_encode($command));
+        }
+
         return (new Pipeline($this->container))->send($command)
                 ->through(array_merge(method_exists($command, 'middleware') ? $command->middleware() : [], $command->middleware ?? []))
                 ->then(function ($command) use ($job) {
@@ -133,7 +128,6 @@ class CallQueuedHandler
 
     /**
      * Resolve the handler for the given command.
-	 * 解析给定命令的处理程序
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  mixed  $command
@@ -152,7 +146,6 @@ class CallQueuedHandler
 
     /**
      * Set the job instance of the given class if necessary.
-	 * 如果需要，设置给定类的作业实例。
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  mixed  $instance
@@ -169,7 +162,6 @@ class CallQueuedHandler
 
     /**
      * Ensure the next job in the chain is dispatched if applicable.
-	 * 确保链中的下一个作业被调度（如果适用）
      *
      * @param  mixed  $command
      * @return void
@@ -183,7 +175,6 @@ class CallQueuedHandler
 
     /**
      * Ensure the batch is notified of the successful job completion.
-	 * 确保将作业成功完成通知批处理
      *
      * @param  mixed  $command
      * @return void
@@ -193,43 +184,30 @@ class CallQueuedHandler
         $uses = class_uses_recursive($command);
 
         if (! in_array(Batchable::class, $uses) ||
-            ! in_array(InteractsWithQueue::class, $uses) ||
-            is_null($command->batch())) {
+            ! in_array(InteractsWithQueue::class, $uses)) {
             return;
         }
 
-        $command->batch()->recordSuccessfulJob($command->job->uuid());
+        if ($batch = $command->batch()) {
+            $batch->recordSuccessfulJob($command->job->uuid());
+        }
     }
 
     /**
      * Ensure the lock for a unique job is released.
-	 * 确保唯一作业的锁被释放
      *
      * @param  mixed  $command
      * @return void
      */
     protected function ensureUniqueJobLockIsReleased($command)
     {
-        if (! $command instanceof ShouldBeUnique) {
-            return;
+        if ($command instanceof ShouldBeUnique) {
+            (new UniqueLock($this->container->make(Cache::class)))->release($command);
         }
-
-        $uniqueId = method_exists($command, 'uniqueId')
-                    ? $command->uniqueId()
-                    : ($command->uniqueId ?? '');
-
-        $cache = method_exists($command, 'uniqueVia')
-                    ? $command->uniqueVia()
-                    : $this->container->make(Cache::class);
-
-        $cache->lock(
-            'laravel_unique_job:'.get_class($command).$uniqueId
-        )->forceRelease();
     }
 
     /**
      * Handle a model not found exception.
-	 * 处理未找到模型的异常
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  \Throwable  $e
@@ -255,7 +233,6 @@ class CallQueuedHandler
 
     /**
      * Call the failed method on the job instance.
-	 * 在作业实例上调用失败的方法
      *
      * The exception that caused the failure will be passed.
      *
@@ -272,6 +249,10 @@ class CallQueuedHandler
             $this->ensureUniqueJobLockIsReleased($command);
         }
 
+        if ($command instanceof \__PHP_Incomplete_Class) {
+            return;
+        }
+
         $this->ensureFailedBatchJobIsRecorded($uuid, $command, $e);
         $this->ensureChainCatchCallbacksAreInvoked($uuid, $command, $e);
 
@@ -282,7 +263,6 @@ class CallQueuedHandler
 
     /**
      * Ensure the batch is notified of the failed job.
-	 * 确保将失败的作业通知批处理
      *
      * @param  string  $uuid
      * @param  mixed  $command
@@ -291,17 +271,17 @@ class CallQueuedHandler
      */
     protected function ensureFailedBatchJobIsRecorded(string $uuid, $command, $e)
     {
-        if (! in_array(Batchable::class, class_uses_recursive($command)) ||
-            is_null($command->batch())) {
+        if (! in_array(Batchable::class, class_uses_recursive($command))) {
             return;
         }
 
-        $command->batch()->recordFailedJob($uuid, $e);
+        if ($batch = $command->batch()) {
+            $batch->recordFailedJob($uuid, $e);
+        }
     }
 
     /**
      * Ensure the chained job catch callbacks are invoked.
-	 * 确保调用了链接的作业捕获回调
      *
      * @param  string  $uuid
      * @param  mixed  $command

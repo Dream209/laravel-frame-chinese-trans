@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpFoundation，异常，会话未找到异常
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,7 +15,6 @@ namespace Symfony\Component\HttpFoundation\Exception;
  * Raised when a session does not exist. This happens in the following cases:
  * - the session is not enabled
  * - attempt to read a session outside a request context (ie. cli script).
- * 当会话不存在时引发。这发生在以下情况：
  *
  * @author Jérémy Derussé <jeremy@derusse.com>
  */

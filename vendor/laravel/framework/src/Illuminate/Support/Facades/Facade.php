@@ -1,11 +1,12 @@
 <?php
-/**
- * Illuminate，支持，门面，门面抽象类
- */
 
 namespace Illuminate\Support\Facades;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 use Mockery;
 use Mockery\LegacyMockInterface;
 use RuntimeException;
@@ -14,7 +15,6 @@ abstract class Facade
 {
     /**
      * The application instance being facaded.
-	 * 正在facade的应用程序实例
      *
      * @var \Illuminate\Contracts\Foundation\Application
      */
@@ -22,15 +22,20 @@ abstract class Facade
 
     /**
      * The resolved object instances.
-	 * 已解析的对象实例
      *
      * @var array
      */
     protected static $resolvedInstance;
 
     /**
+     * Indicates if the resolved instance should be cached.
+     *
+     * @var bool
+     */
+    protected static $cached = true;
+
+    /**
      * Run a Closure when the facade has been resolved.
-	 * 在解决facade时运行闭包
      *
      * @param  \Closure  $callback
      * @return void
@@ -50,7 +55,6 @@ abstract class Facade
 
     /**
      * Convert the facade into a Mockery spy.
-	 * 把门面变成一个嘲弄间谍
      *
      * @return \Mockery\MockInterface
      */
@@ -67,7 +71,6 @@ abstract class Facade
 
     /**
      * Initiate a partial mock on the facade.
-	 * 在facade上初始化部分模拟
      *
      * @return \Mockery\MockInterface
      */
@@ -84,7 +87,6 @@ abstract class Facade
 
     /**
      * Initiate a mock expectation on the facade.
-	 * 在facade上初始化一个模拟期望
      *
      * @return \Mockery\Expectation
      */
@@ -93,15 +95,30 @@ abstract class Facade
         $name = static::getFacadeAccessor();
 
         $mock = static::isMock()
-                    ? static::$resolvedInstance[$name]
-                    : static::createFreshMockInstance();
+            ? static::$resolvedInstance[$name]
+            : static::createFreshMockInstance();
 
         return $mock->shouldReceive(...func_get_args());
     }
 
     /**
+     * Initiate a mock expectation on the facade.
+     *
+     * @return \Mockery\Expectation
+     */
+    public static function expects()
+    {
+        $name = static::getFacadeAccessor();
+
+        $mock = static::isMock()
+            ? static::$resolvedInstance[$name]
+            : static::createFreshMockInstance();
+
+        return $mock->expects(...func_get_args());
+    }
+
+    /**
      * Create a fresh mock instance for the given class.
-	 * 为给定的类创建一个新的模拟实例
      *
      * @return \Mockery\MockInterface
      */
@@ -116,7 +133,6 @@ abstract class Facade
 
     /**
      * Create a fresh mock instance for the given class.
-	 * 为给定的类创建一个新的模拟实例
      *
      * @return \Mockery\MockInterface
      */
@@ -129,7 +145,6 @@ abstract class Facade
 
     /**
      * Determines whether a mock is set as the instance of the facade.
-	 * 确定是否将模拟设置为facade的实例
      *
      * @return bool
      */
@@ -143,7 +158,6 @@ abstract class Facade
 
     /**
      * Get the mockable class for the bound instance.
-	 * 得到绑定实例的可模拟类
      *
      * @return string|null
      */
@@ -156,7 +170,6 @@ abstract class Facade
 
     /**
      * Hotswap the underlying instance behind the facade.
-	 * 热换facade后面的底层实例
      *
      * @param  mixed  $instance
      * @return void
@@ -172,7 +185,6 @@ abstract class Facade
 
     /**
      * Get the root object behind the facade.
-	 * 获取facade后面的根对象
      *
      * @return mixed
      */
@@ -183,7 +195,6 @@ abstract class Facade
 
     /**
      * Get the registered name of the component.
-	 * 获取组件的注册名称
      *
      * @return string
      *
@@ -196,29 +207,27 @@ abstract class Facade
 
     /**
      * Resolve the facade root instance from the container.
-	 * 从容器中解析facade根实例
      *
-     * @param  object|string  $name
+     * @param  string  $name
      * @return mixed
      */
     protected static function resolveFacadeInstance($name)
     {
-        if (is_object($name)) {
-            return $name;
-        }
-
         if (isset(static::$resolvedInstance[$name])) {
             return static::$resolvedInstance[$name];
         }
 
         if (static::$app) {
-            return static::$resolvedInstance[$name] = static::$app[$name];
+            if (static::$cached) {
+                return static::$resolvedInstance[$name] = static::$app[$name];
+            }
+
+            return static::$app[$name];
         }
     }
 
     /**
      * Clear a resolved facade instance.
-	 * 清除已解析的facade实例
      *
      * @param  string  $name
      * @return void
@@ -230,7 +239,6 @@ abstract class Facade
 
     /**
      * Clear all of the resolved instances.
-	 * 清除所有已解析的实例
      *
      * @return void
      */
@@ -240,8 +248,57 @@ abstract class Facade
     }
 
     /**
+     * Get the application default aliases.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public static function defaultAliases()
+    {
+        return collect([
+            'App' => App::class,
+            'Arr' => Arr::class,
+            'Artisan' => Artisan::class,
+            'Auth' => Auth::class,
+            'Blade' => Blade::class,
+            'Broadcast' => Broadcast::class,
+            'Bus' => Bus::class,
+            'Cache' => Cache::class,
+            'Config' => Config::class,
+            'Cookie' => Cookie::class,
+            'Crypt' => Crypt::class,
+            'Date' => Date::class,
+            'DB' => DB::class,
+            'Eloquent' => Model::class,
+            'Event' => Event::class,
+            'File' => File::class,
+            'Gate' => Gate::class,
+            'Hash' => Hash::class,
+            'Http' => Http::class,
+            'Js' => Js::class,
+            'Lang' => Lang::class,
+            'Log' => Log::class,
+            'Mail' => Mail::class,
+            'Notification' => Notification::class,
+            'Password' => Password::class,
+            'Queue' => Queue::class,
+            'RateLimiter' => RateLimiter::class,
+            'Redirect' => Redirect::class,
+            'Request' => Request::class,
+            'Response' => Response::class,
+            'Route' => Route::class,
+            'Schema' => Schema::class,
+            'Session' => Session::class,
+            'Storage' => Storage::class,
+            'Str' => Str::class,
+            'URL' => URL::class,
+            'Validator' => Validator::class,
+            'View' => View::class,
+            'Vite' => Vite::class,
+        ]);
+    }
+
+    /**
      * Get the application instance behind the facade.
-	 * 获取facade后面的应用程序实例
      *
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -252,7 +309,6 @@ abstract class Facade
 
     /**
      * Set the application instance.
-	 * 设置应用实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return void
@@ -264,7 +320,6 @@ abstract class Facade
 
     /**
      * Handle dynamic, static calls to the object.
-	 * 处理对对象的动态、静态调用
      *
      * @param  string  $method
      * @param  array  $args

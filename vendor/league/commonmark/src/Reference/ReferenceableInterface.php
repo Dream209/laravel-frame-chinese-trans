@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，引用，可引用的接口
- */
 
 /*
  * This file is part of the league/commonmark package.

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，路由，存根，控制器普通，需要根据实际修改
- */
 
 namespace {{ namespace }};
 

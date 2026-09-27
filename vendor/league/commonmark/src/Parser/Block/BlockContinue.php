@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，块，块继续
- */
 
 declare(strict_types=1);
 
@@ -21,7 +18,6 @@ use League\CommonMark\Parser\CursorState;
 
 /**
  * Result object for continuing parsing of a block; see static methods for constructors.
- * 用于继续解析块的Result对象；参见构造函数的静态方法。
  *
  * @psalm-immutable
  */
@@ -51,7 +47,6 @@ final class BlockContinue
 
     /**
      * Signal that we cannot continue here
-	 * 表明我们不能再继续下去了
      *
      * @return null
      */
@@ -62,7 +57,6 @@ final class BlockContinue
 
     /**
      * Signal that we're continuing at the given position
-	 * 我们继续在给定位置的信号
      */
     public static function at(Cursor $cursor): self
     {
@@ -71,7 +65,6 @@ final class BlockContinue
 
     /**
      * Signal that we want to finalize and close the block
-	 * 表示我们想要完成并关闭块
      */
     public static function finished(): self
     {

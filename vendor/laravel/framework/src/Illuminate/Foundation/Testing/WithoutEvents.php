@@ -11,7 +11,6 @@ trait WithoutEvents
 {
     /**
      * Prevent all event handles from being executed.
-	 * 防止执行所有事件句柄
      *
      * @throws \Exception
      */

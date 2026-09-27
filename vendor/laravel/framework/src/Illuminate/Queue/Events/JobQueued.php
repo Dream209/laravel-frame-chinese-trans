@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，事件，已排队作业
- */
 
 namespace Illuminate\Queue\Events;
 
@@ -9,7 +6,6 @@ class JobQueued
 {
     /**
      * The connection name.
-	 * 连接名称
      *
      * @var string
      */
@@ -17,7 +13,6 @@ class JobQueued
 
     /**
      * The job ID.
-	 * 作业ID
      *
      * @var string|int|null
      */
@@ -25,7 +20,6 @@ class JobQueued
 
     /**
      * The job instance.
-	 * 作业实例
      *
      * @var \Closure|string|object
      */
@@ -33,7 +27,6 @@ class JobQueued
 
     /**
      * Create a new event instance.
-	 * 创建新的事件实例
      *
      * @param  string  $connectionName
      * @param  string|int|null  $id

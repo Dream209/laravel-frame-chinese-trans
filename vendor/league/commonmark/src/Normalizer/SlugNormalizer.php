@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，标准化器，Slug 标准化器
- */
 
 declare(strict_types=1);
 
@@ -21,7 +18,6 @@ use League\Config\ConfigurationInterface;
 
 /**
  * Creates URL-friendly strings based on the given string input
- * 基于给定的字符串输入创建url友好的字符串
  */
 final class SlugNormalizer implements TextNormalizerInterface, ConfigurationAwareInterface
 {

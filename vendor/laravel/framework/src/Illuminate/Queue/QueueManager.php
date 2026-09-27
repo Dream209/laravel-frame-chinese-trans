@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，队列管理器
- */
 
 namespace Illuminate\Queue;
 
@@ -17,7 +14,6 @@ class QueueManager implements FactoryContract, MonitorContract
 {
     /**
      * The application instance.
-	 * 应用实例
      *
      * @var \Illuminate\Contracts\Foundation\Application
      */
@@ -25,7 +21,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * The array of resolved queue connections.
-	 * 已解析队列连接的数组
      *
      * @var array
      */
@@ -33,7 +28,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * The array of resolved queue connectors.
-	 * 已解析队列连接器的数组
      *
      * @var array
      */
@@ -41,7 +35,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Create a new queue manager instance.
-	 * 创建新的队列管理器实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return void
@@ -53,7 +46,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the before job event.
-	 * 为before作业事件注册一个事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -65,7 +57,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the after job event.
-	 * 为after job事件注册一个事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -77,7 +68,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the exception occurred job event.
-	 * 为异常发生的作业事件注册事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -89,7 +79,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the daemon queue loop.
-	 * 为守护进程队列循环注册一个事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -101,7 +90,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the failed job event.
-	 * 为失败的作业事件注册一个事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -113,7 +101,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Register an event listener for the daemon queue stopping.
-	 * 为守护进程队列停止注册一个事件监听器
      *
      * @param  mixed  $callback
      * @return void
@@ -125,7 +112,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Determine if the driver is connected.
-	 * 确定驱动程序是否已连接
      *
      * @param  string|null  $name
      * @return bool
@@ -137,7 +123,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Resolve a queue connection instance.
-	 * 解析队列连接实例
      *
      * @param  string|null  $name
      * @return \Illuminate\Contracts\Queue\Queue
@@ -149,7 +134,6 @@ class QueueManager implements FactoryContract, MonitorContract
         // If the connection has not been resolved yet we will resolve it now as all
         // of the connections are resolved when they are actually needed so we do
         // not make any unnecessary connection to the various queue end-points.
-		// 如果连接尚未解析，我们将解决连接被解析的这个问题。
         if (! isset($this->connections[$name])) {
             $this->connections[$name] = $this->resolve($name);
 
@@ -161,7 +145,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Resolve a queue connection.
-	 * 解析队列连接
      *
      * @param  string  $name
      * @return \Illuminate\Contracts\Queue\Queue
@@ -183,7 +166,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Get the connector for a given driver.
-	 * 得到给定驱动程序的连接器
      *
      * @param  string  $driver
      * @return \Illuminate\Queue\Connectors\ConnectorInterface
@@ -201,7 +183,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Add a queue connection resolver.
-	 * 添加队列连接解析器
      *
      * @param  string  $driver
      * @param  \Closure  $resolver
@@ -214,7 +195,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Add a queue connection resolver.
-	 * 添加队列连接解析器
      *
      * @param  string  $driver
      * @param  \Closure  $resolver
@@ -227,7 +207,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Get the queue connection configuration.
-	 * 得到队列连接配置
      *
      * @param  string  $name
      * @return array|null
@@ -243,7 +222,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Get the name of the default queue connection.
-	 * 得到默认队列连接的名称
      *
      * @return string
      */
@@ -254,7 +232,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Set the name of the default queue connection.
-	 * 设置默认队列连接的名称
      *
      * @param  string  $name
      * @return void
@@ -266,7 +243,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Get the full name for the given connection.
-	 * 得到给定连接的全名
      *
      * @param  string|null  $connection
      * @return string
@@ -278,7 +254,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Get the application instance used by the manager.
-	 * 得到管理器使用的应用程序实例
      *
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -289,7 +264,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Set the application instance used by the manager.
-	 * 设置管理员使用的应用实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return $this
@@ -307,7 +281,6 @@ class QueueManager implements FactoryContract, MonitorContract
 
     /**
      * Dynamically pass calls to the default connection.
-	 * 动态地将调用传递给默认连接
      *
      * @param  string  $method
      * @param  array  $parameters

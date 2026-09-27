@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，外部链接，外部链接扩展
- */
 
 declare(strict_types=1);
 

@@ -19,7 +19,6 @@ abstract class Controller
 
     /**
      * Register middleware on the controller.
-	 * 在控制器上注册中间件
      *
      * @param  \Closure|array|string  $middleware
      * @param  array  $options
@@ -39,7 +38,6 @@ abstract class Controller
 
     /**
      * Get the middleware assigned to the controller.
-	 * 得到分配给控制器的中间件
      *
      * @return array
      */
@@ -50,7 +48,6 @@ abstract class Controller
 
     /**
      * Execute an action on the controller.
-	 * 执行控制器上的一个操作
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -63,7 +60,6 @@ abstract class Controller
 
     /**
      * Handle calls to missing methods on the controller.
-	 * 处理对控制器上缺失方法的调用
      *
      * @param  string  $method
      * @param  array  $parameters

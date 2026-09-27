@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，查询，和表达式
- */
 
 declare(strict_types=1);
 

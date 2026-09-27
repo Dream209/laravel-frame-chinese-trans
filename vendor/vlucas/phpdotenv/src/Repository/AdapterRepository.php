@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，Repository，适配器资源库
- */
 
 declare(strict_types=1);
 
@@ -15,7 +12,6 @@ final class AdapterRepository implements RepositoryInterface
 {
     /**
      * The reader to use.
-	 * 读者要使用
      *
      * @var \Dotenv\Repository\Adapter\ReaderInterface
      */
@@ -23,7 +19,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * The writer to use.
-	 * 作者要使用
      *
      * @var \Dotenv\Repository\Adapter\WriterInterface
      */
@@ -31,7 +26,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * Create a new adapter repository instance.
-	 * 创建一个新的适配器存储库实例
      *
      * @param \Dotenv\Repository\Adapter\ReaderInterface $reader
      * @param \Dotenv\Repository\Adapter\WriterInterface $writer
@@ -46,7 +40,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * Determine if the given environment variable is defined.
-	 * 确定给定的环境变量是否被定义
      *
      * @param string $name
      *
@@ -59,7 +52,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * Get an environment variable.
-	 * 获取环境变量
      *
      * @param string $name
      *
@@ -78,7 +70,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * Set an environment variable.
-	 * 设置环境变量
      *
      * @param string $name
      * @param string $value
@@ -98,7 +89,6 @@ final class AdapterRepository implements RepositoryInterface
 
     /**
      * Clear an environment variable.
-	 * 清除环境变量
      *
      * @param string $name
      *

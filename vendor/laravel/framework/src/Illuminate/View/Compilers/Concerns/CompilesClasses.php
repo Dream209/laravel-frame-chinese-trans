@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，视图，编译，问题，编译类
- */
 
 namespace Illuminate\View\Compilers\Concerns;
 
@@ -9,7 +6,6 @@ trait CompilesClasses
 {
     /**
      * Compile the conditional class statement into valid PHP.
-	 * 将条件类语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string

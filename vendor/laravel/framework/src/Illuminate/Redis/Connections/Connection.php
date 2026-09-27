@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，Redis，连接，连接抽象类
- */
 
 namespace Illuminate\Redis\Connections;
 
@@ -20,7 +17,6 @@ abstract class Connection
 
     /**
      * The Redis client.
-	 * Redis客户端
      *
      * @var \Redis
      */
@@ -28,7 +24,6 @@ abstract class Connection
 
     /**
      * The Redis connection name.
-	 * Redis连接名
      *
      * @var string|null
      */
@@ -36,7 +31,6 @@ abstract class Connection
 
     /**
      * The event dispatcher instance.
-	 * 事件调度程序实例
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -44,7 +38,6 @@ abstract class Connection
 
     /**
      * Subscribe to a set of given channels for messages.
-	 * 为消息订阅一组给定的通道
      *
      * @param  array|string  $channels
      * @param  \Closure  $callback
@@ -55,7 +48,6 @@ abstract class Connection
 
     /**
      * Funnel a callback for a maximum number of simultaneous executions.
-	 * 为同时执行的最大数量设置一个漏斗回调
      *
      * @param  string  $name
      * @return \Illuminate\Redis\Limiters\ConcurrencyLimiterBuilder
@@ -67,7 +59,6 @@ abstract class Connection
 
     /**
      * Throttle a callback for a maximum number of executions over a given duration.
-	 * 在给定的持续时间内限制回调的最大执行次数
      *
      * @param  string  $name
      * @return \Illuminate\Redis\Limiters\DurationLimiterBuilder
@@ -79,7 +70,6 @@ abstract class Connection
 
     /**
      * Get the underlying Redis client.
-	 * 得到底层Redis客户端
      *
      * @return mixed
      */
@@ -90,7 +80,6 @@ abstract class Connection
 
     /**
      * Subscribe to a set of given channels for messages.
-	 * 为消息订阅一组给定的通道
      *
      * @param  array|string  $channels
      * @param  \Closure  $callback
@@ -103,7 +92,6 @@ abstract class Connection
 
     /**
      * Subscribe to a set of given channels with wildcards.
-	 * 使用通配符订阅一组给定的通道
      *
      * @param  array|string  $channels
      * @param  \Closure  $callback
@@ -116,7 +104,6 @@ abstract class Connection
 
     /**
      * Run a command against the Redis database.
-	 * 对Redis数据库运行命令
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -131,43 +118,49 @@ abstract class Connection
         $time = round((microtime(true) - $start) * 1000, 2);
 
         if (isset($this->events)) {
-            $this->event(new CommandExecuted($method, $parameters, $time, $this));
+            $this->event(new CommandExecuted(
+                $method, $this->parseParametersForEvent($parameters), $time, $this
+            ));
         }
 
         return $result;
     }
 
     /**
+     * Parse the command's parameters for event dispatching.
+     *
+     * @param  array  $parameters
+     * @return array
+     */
+    protected function parseParametersForEvent(array $parameters)
+    {
+        return $parameters;
+    }
+
+    /**
      * Fire the given event if possible.
-	 * 如果可能，触发给定的事件。
      *
      * @param  mixed  $event
      * @return void
      */
     protected function event($event)
     {
-        if (isset($this->events)) {
-            $this->events->dispatch($event);
-        }
+        $this->events?->dispatch($event);
     }
 
     /**
      * Register a Redis command listener with the connection.
-	 * 在连接中注册一个Redis命令监听器
      *
      * @param  \Closure  $callback
      * @return void
      */
     public function listen(Closure $callback)
     {
-        if (isset($this->events)) {
-            $this->events->listen(CommandExecuted::class, $callback);
-        }
+        $this->events?->listen(CommandExecuted::class, $callback);
     }
 
     /**
      * Get the connection name.
-	 * 得到连接名称
      *
      * @return string|null
      */
@@ -178,7 +171,6 @@ abstract class Connection
 
     /**
      * Set the connections name.
-	 * 设置连接名称
      *
      * @param  string  $name
      * @return $this
@@ -192,7 +184,6 @@ abstract class Connection
 
     /**
      * Get the event dispatcher used by the connection.
-	 * 获取连接使用的事件调度程序
      *
      * @return \Illuminate\Contracts\Events\Dispatcher
      */
@@ -203,7 +194,6 @@ abstract class Connection
 
     /**
      * Set the event dispatcher instance on the connection.
-	 * 在连接上设置事件调度程序实例
      *
      * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      * @return void
@@ -215,7 +205,6 @@ abstract class Connection
 
     /**
      * Unset the event dispatcher instance on the connection.
-	 * 取消连接上的事件调度程序实例的设置
      *
      * @return void
      */
@@ -226,7 +215,6 @@ abstract class Connection
 
     /**
      * Pass other method calls down to the underlying client.
-	 * 将其他方法调用传递给底层客户端
      *
      * @param  string  $method
      * @param  array  $parameters

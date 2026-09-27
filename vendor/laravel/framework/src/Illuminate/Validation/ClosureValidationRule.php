@@ -27,7 +27,6 @@ class ClosureValidationRule implements RuleContract
 
     /**
      * The validation error message.
-	 * 验证错误消息
      *
      * @var string|null
      */
@@ -35,7 +34,6 @@ class ClosureValidationRule implements RuleContract
 
     /**
      * Create a new Closure based validation rule.
-	 * 创建一个新的基于闭包的验证规则
      *
      * @param  \Closure  $callback
      * @return void
@@ -47,7 +45,6 @@ class ClosureValidationRule implements RuleContract
 
     /**
      * Determine if the validation rule passes.
-	 * 确定验证规则是否通过
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -68,7 +65,6 @@ class ClosureValidationRule implements RuleContract
 
     /**
      * Get the validation error message.
-	 * 获取验证错误消息
      *
      * @return string
      */

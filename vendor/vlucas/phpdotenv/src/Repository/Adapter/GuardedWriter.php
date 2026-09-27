@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，Repository，适配器，谨慎的作家
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ final class GuardedWriter implements WriterInterface
 {
     /**
      * The inner writer to use.
-	 * 作者的使用
      *
      * @var \Dotenv\Repository\Adapter\WriterInterface
      */
@@ -19,7 +15,6 @@ final class GuardedWriter implements WriterInterface
 
     /**
      * The variable name allow list.
-	 * 变量名允许列表
      *
      * @var string[]
      */
@@ -27,7 +22,6 @@ final class GuardedWriter implements WriterInterface
 
     /**
      * Create a new guarded writer instance.
-	 * 创建一个新的守卫者实例
      *
      * @param \Dotenv\Repository\Adapter\WriterInterface $writer
      * @param string[]                                   $allowList
@@ -42,7 +36,6 @@ final class GuardedWriter implements WriterInterface
 
     /**
      * Write to an environment variable, if possible.
-	 * 如果可能的话,写入环境变量
      *
      * @param non-empty-string $name
      * @param string           $value
@@ -62,7 +55,6 @@ final class GuardedWriter implements WriterInterface
 
     /**
      * Delete an environment variable, if possible.
-	 * 如果可能的话,删除一个环境变量
      *
      * @param non-empty-string $name
      *
@@ -81,7 +73,6 @@ final class GuardedWriter implements WriterInterface
 
     /**
      * Determine if the given variable is allowed.
-	 * 确定给定变量是否被允许
      *
      * @param non-empty-string $name
      *

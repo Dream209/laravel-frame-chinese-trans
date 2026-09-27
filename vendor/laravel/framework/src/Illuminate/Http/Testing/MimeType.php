@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，Http，测试，MIME 类型
+ * Illuminate，Http，测试，MIME类型
  */
 
 namespace Illuminate\Http\Testing;
@@ -12,7 +12,6 @@ class MimeType
 {
     /**
      * The mime types instance.
-	 * mime类型实例
      *
      * @var \Symfony\Component\Mime\MimeTypes|null
      */
@@ -20,7 +19,6 @@ class MimeType
 
     /**
      * Get the mime types instance.
-	 * 得到mime类型实例
      *
      * @return \Symfony\Component\Mime\MimeTypesInterface
      */
@@ -35,7 +33,6 @@ class MimeType
 
     /**
      * Get the MIME type for a file based on the file's extension.
-	 * 根据文件的扩展名获取文件的MIME类型
      *
      * @param  string  $filename
      * @return string
@@ -49,7 +46,6 @@ class MimeType
 
     /**
      * Get the MIME type for a given extension or return all mimes.
-	 * 获取给定扩展的MIME类型或返回所有MIME
      *
      * @param  string  $extension
      * @return string
@@ -61,7 +57,6 @@ class MimeType
 
     /**
      * Search for the extension of a given MIME type.
-	 * 搜索给定MIME类型的扩展名
      *
      * @param  string  $mimeType
      * @return string|null

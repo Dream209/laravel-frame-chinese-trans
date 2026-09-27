@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，内联，内联
- */
 
 declare(strict_types=1);
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，路由，路由 URI
+ * Illuminate，路由，路线URI
  */
 
 namespace Illuminate\Routing;
@@ -9,7 +9,7 @@ class RouteUri
 {
     /**
      * The route URI.
-	 * 路由URI
+	 * 路线URI
      *
      * @var string
      */
@@ -17,7 +17,6 @@ class RouteUri
 
     /**
      * The fields that should be used when resolving bindings.
-	 * 解析绑定时应该使用的字段
      *
      * @var array
      */
@@ -25,7 +24,6 @@ class RouteUri
 
     /**
      * Create a new route URI instance.
-	 * 创建一个新的路由URI实例
      *
      * @param  string  $uri
      * @param  array  $bindingFields
@@ -39,7 +37,6 @@ class RouteUri
 
     /**
      * Parse the given URI.
-	 * 解析给定的URI
      *
      * @param  string  $uri
      * @return static
@@ -51,7 +48,7 @@ class RouteUri
         $bindingFields = [];
 
         foreach ($matches[0] as $match) {
-            if (strpos($match, ':') === false) {
+            if (! str_contains($match, ':')) {
                 continue;
             }
 
@@ -59,9 +56,9 @@ class RouteUri
 
             $bindingFields[$segments[0]] = $segments[1];
 
-            $uri = strpos($match, '?') !== false
-                    ? str_replace($match, '{'.$segments[0].'?}', $uri)
-                    : str_replace($match, '{'.$segments[0].'}', $uri);
+            $uri = str_contains($match, '?')
+                ? str_replace($match, '{'.$segments[0].'?}', $uri)
+                : str_replace($match, '{'.$segments[0].'}', $uri);
         }
 
         return new static($uri, $bindingFields);

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，Session，中间件，开始会话
- */
 
 namespace Illuminate\Session\Middleware;
 
@@ -19,7 +16,6 @@ class StartSession
 {
     /**
      * The session manager.
-	 * 会话管理器
      *
      * @var \Illuminate\Session\SessionManager
      */
@@ -27,7 +23,6 @@ class StartSession
 
     /**
      * The callback that can resolve an instance of the cache factory.
-	 * 可以解析缓存工厂实例的回调
      *
      * @var callable|null
      */
@@ -35,7 +30,6 @@ class StartSession
 
     /**
      * Create a new session middleware.
-	 * 创建新的会话中间件
      *
      * @param  \Illuminate\Session\SessionManager  $manager
      * @param  callable|null  $cacheFactoryResolver
@@ -49,7 +43,6 @@ class StartSession
 
     /**
      * Handle an incoming request.
-	 * 处理传拉请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -73,7 +66,6 @@ class StartSession
 
     /**
      * Handle the given request within session state.
-	 * 在会话状态中处理给定的请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -103,13 +95,12 @@ class StartSession
 
             return $this->handleStatefulRequest($request, $session, $next);
         } finally {
-            optional($lock)->release();
+            $lock?->release();
         }
     }
 
     /**
      * Handle the given request within session state.
-	 * 在会话状态中处理给定的请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -121,7 +112,6 @@ class StartSession
         // If a session driver has been configured, we will need to start the session here
         // so that the data is ready for an application. Note that the Laravel sessions
         // do not make use of PHP "native" sessions in any way since they are crappy.
-		// 如果已经配置了会话驱动程序，我们将需要在这里启动会话。
         $request->setLaravelSession(
             $this->startSession($request, $session)
         );
@@ -137,7 +127,6 @@ class StartSession
         // Again, if the session has been configured we will need to close out the session
         // so that the attributes may be persisted to some storage medium. We will also
         // add the session identifier cookie to the application response headers now.
-		// 同样，如果已经配置了会话，我们将需要关闭会话。
         $this->saveSession($request);
 
         return $response;
@@ -145,7 +134,6 @@ class StartSession
 
     /**
      * Start the session for the given request.
-	 * 为给定请求启动会话
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -162,7 +150,6 @@ class StartSession
 
     /**
      * Get the session implementation from the manager.
-	 * 从管理器获取会话实现
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Session\Session
@@ -176,7 +163,6 @@ class StartSession
 
     /**
      * Remove the garbage from the session if necessary.
-	 * 如果需要，从会话中删除垃圾。
      *
      * @param  \Illuminate\Contracts\Session\Session  $session
      * @return void
@@ -188,7 +174,6 @@ class StartSession
         // Here we will see if this request hits the garbage collection lottery by hitting
         // the odds needed to perform garbage collection on any given request. If we do
         // hit it, we'll call this handler to let it delete all the expired sessions.
-		// 在这里，我们将通过点击来查看此请求是否命中垃圾收集彩票。
         if ($this->configHitsLottery($config)) {
             $session->getHandler()->gc($this->getSessionLifetimeInSeconds());
         }
@@ -196,7 +181,6 @@ class StartSession
 
     /**
      * Determine if the configuration odds hit the lottery.
-	 * 确定配置的概率是否命中开奖
      *
      * @param  array  $config
      * @return bool
@@ -208,7 +192,6 @@ class StartSession
 
     /**
      * Store the current URL for the request if necessary.
-	 * 如果需要，存储请求的当前URL。
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -216,17 +199,17 @@ class StartSession
      */
     protected function storeCurrentUrl(Request $request, $session)
     {
-        if ($request->method() === 'GET' &&
+        if ($request->isMethod('GET') &&
             $request->route() instanceof Route &&
             ! $request->ajax() &&
-            ! $request->prefetch()) {
+            ! $request->prefetch() &&
+            ! $request->isPrecognitive()) {
             $session->setPreviousUrl($request->fullUrl());
         }
     }
 
     /**
      * Add the session cookie to the application response.
-	 * 将会话cookie添加到应用程序响应中
      *
      * @param  \Symfony\Component\HttpFoundation\Response  $response
      * @param  \Illuminate\Contracts\Session\Session  $session
@@ -245,19 +228,19 @@ class StartSession
 
     /**
      * Save the session data to storage.
-	 * 将会话数据保存到存储中
      *
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function saveSession($request)
     {
-        $this->manager->driver()->save();
+        if (! $request->isPrecognitive()) {
+            $this->manager->driver()->save();
+        }
     }
 
     /**
      * Get the session lifetime in seconds.
-	 * 获取会话生存期（以秒为单位）
      *
      * @return int
      */
@@ -268,7 +251,6 @@ class StartSession
 
     /**
      * Get the cookie lifetime in seconds.
-	 * 获取以秒为单位的cookie生命周期
      *
      * @return \DateTimeInterface|int
      */
@@ -283,7 +265,6 @@ class StartSession
 
     /**
      * Determine if a session driver has been configured.
-	 * 确定是否已配置会话驱动程序
      *
      * @return bool
      */
@@ -294,7 +275,6 @@ class StartSession
 
     /**
      * Determine if the configured session driver is persistent.
-	 * 确定配置的会话驱动程序是否持久
      *
      * @param  array|null  $config
      * @return bool
@@ -308,7 +288,6 @@ class StartSession
 
     /**
      * Resolve the given cache driver.
-	 * 解析给定的缓存驱动程序
      *
      * @param  string  $driver
      * @return \Illuminate\Cache\Store

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，视图，引擎，PHP 引擎
- */
 
 namespace Illuminate\View\Engines;
 
@@ -13,7 +10,6 @@ class PhpEngine implements Engine
 {
     /**
      * The filesystem instance.
-	 * 文件系统实例
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
@@ -21,7 +17,6 @@ class PhpEngine implements Engine
 
     /**
      * Create a new file engine instance.
-	 * 创建新的文件引擎实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @return void
@@ -33,7 +28,6 @@ class PhpEngine implements Engine
 
     /**
      * Get the evaluated contents of the view.
-	 * 获取视图的求值内容
      *
      * @param  string  $path
      * @param  array  $data
@@ -46,7 +40,6 @@ class PhpEngine implements Engine
 
     /**
      * Get the evaluated contents of the view at the given path.
-	 * 获取给定路径上的视图的求值内容
      *
      * @param  string  $path
      * @param  array  $data
@@ -61,7 +54,6 @@ class PhpEngine implements Engine
         // We'll evaluate the contents of the view inside a try/catch block so we can
         // flush out any stray output that might get out before an error occurs or
         // an exception is thrown. This prevents any partial views from leaking.
-		// 我们将在try/catch块中计算视图的内容，以便我们可以清除任何杂散输出。
         try {
             $this->files->getRequire($path, $data);
         } catch (Throwable $e) {
@@ -73,7 +65,6 @@ class PhpEngine implements Engine
 
     /**
      * Handle a view exception.
-	 * 处理视图异常
      *
      * @param  \Throwable  $e
      * @param  int  $obLevel

@@ -1,7 +1,4 @@
 <?php
-/**
- * Faker，工厂
- */
 
 namespace Faker;
 
@@ -13,7 +10,6 @@ class Factory
 
     /**
      * Create a new generator
-	 * 创建一个新的生成器
      *
      * @param string $locale
      *
@@ -44,7 +40,6 @@ class Factory
         }
 
         // fallback to default locale
-		// 回退到默认区域设置
         if ($providerClass = self::findProviderClassname($provider, static::DEFAULT_LOCALE)) {
             return $providerClass;
         }

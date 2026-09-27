@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，闭包包装器
- */
 
 /**
  * Mockery (https://docs.mockery.io/)

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，节点迭代器
- */
 
 declare(strict_types=1);
 

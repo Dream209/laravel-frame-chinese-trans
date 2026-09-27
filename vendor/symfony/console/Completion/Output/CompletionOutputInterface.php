@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，完成，输出，完成输出接口
- */
 
 /*
  * This file is part of the Symfony package.
@@ -19,7 +16,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Transforms the {@see CompletionSuggestions} object into output readable by the shell completion.
- * 将{ @see completionunk }对象转换为通过shell完成可读的输出。
  *
  * @author Wouter de Jong <wouter@wouterj.nl>
  */

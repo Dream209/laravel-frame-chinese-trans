@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，节点步行者
- */
 
 declare(strict_types=1);
 
@@ -43,7 +40,6 @@ final class NodeWalker
      * Returns an event which contains node and entering flag
      * (entering is true when we enter a Node from a parent or sibling,
      * and false when we reenter it from child)
-	 * 返回一个包含节点和进入标志的事件
      */
     public function next(): ?NodeWalkerEvent
     {
@@ -75,7 +71,6 @@ final class NodeWalker
 
     /**
      * Resets the iterator to resume at the specified node
-	 * 将迭代器重置为在指定节点恢复
      */
     public function resumeAt(Node $node, bool $entering = true): void
     {

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，流畅的，问题，匹配
- */
 
 namespace Illuminate\Testing\Fluent\Concerns;
 
@@ -14,7 +11,6 @@ trait Matching
 {
     /**
      * Asserts that the property matches the expected value.
-	 * 断言属性是否与期望值匹配
      *
      * @param  string  $key
      * @param  mixed|\Closure  $expected
@@ -52,8 +48,50 @@ trait Matching
     }
 
     /**
+     * Asserts that the property does not match the expected value.
+     *
+     * @param  string  $key
+     * @param  mixed|\Closure  $expected
+     * @return $this
+     */
+    public function whereNot(string $key, $expected): self
+    {
+        $this->has($key);
+
+        $actual = $this->prop($key);
+
+        if ($expected instanceof Closure) {
+            PHPUnit::assertFalse(
+                $expected(is_array($actual) ? Collection::make($actual) : $actual),
+                sprintf('Property [%s] was marked as invalid using a closure.', $this->dotPath($key))
+            );
+
+            return $this;
+        }
+
+        if ($expected instanceof Arrayable) {
+            $expected = $expected->toArray();
+        }
+
+        $this->ensureSorted($expected);
+        $this->ensureSorted($actual);
+
+        PHPUnit::assertNotSame(
+            $expected,
+            $actual,
+            sprintf(
+                'Property [%s] contains a value that should be missing: [%s, %s]',
+                $this->dotPath($key),
+                $key,
+                $expected
+            )
+        );
+
+        return $this;
+    }
+
+    /**
      * Asserts that all properties match their expected values.
-	 * 断言所有属性是否匹配它们的期望值
      *
      * @param  array  $bindings
      * @return $this
@@ -69,7 +107,6 @@ trait Matching
 
     /**
      * Asserts that the property is of the expected type.
-	 * 断言属性是否为预期类型
      *
      * @param  string  $key
      * @param  string|array  $expected
@@ -96,7 +133,6 @@ trait Matching
 
     /**
      * Asserts that all properties are of their expected types.
-	 * 断言所有属性都是它们预期的类型
      *
      * @param  array  $bindings
      * @return $this
@@ -112,7 +148,6 @@ trait Matching
 
     /**
      * Asserts that the property contains the expected values.
-	 * 断言属性是否包含期望值
      *
      * @param  string  $key
      * @param  mixed  $expected
@@ -156,7 +191,6 @@ trait Matching
 
     /**
      * Ensures that all properties are sorted the same way, recursively.
-	 * 确保所有属性以相同的方式递归排序
      *
      * @param  mixed  $value
      * @return void
@@ -176,7 +210,6 @@ trait Matching
 
     /**
      * Compose the absolute "dot" path to the given key.
-	 * 组成给定键的绝对"点"路径
      *
      * @param  string  $key
      * @return string
@@ -185,7 +218,6 @@ trait Matching
 
     /**
      * Ensure that the given prop exists.
-	 * 确保给定的道具存在
      *
      * @param  string  $key
      * @param  null  $value
@@ -196,7 +228,6 @@ trait Matching
 
     /**
      * Retrieve a prop within the current scope using "dot" notation.
-	 * 使用"点"表示法检索当前作用域中的道具
      *
      * @param  string|null  $key
      * @return mixed

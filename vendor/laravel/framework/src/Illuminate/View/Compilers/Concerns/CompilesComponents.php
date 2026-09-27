@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，视图，编译，问题，编译组件
- */
 
 namespace Illuminate\View\Compilers\Concerns;
 
@@ -13,7 +10,6 @@ trait CompilesComponents
 {
     /**
      * The component name hash stack.
-	 * 组件名称哈希堆栈
      *
      * @var array
      */
@@ -21,14 +17,13 @@ trait CompilesComponents
 
     /**
      * Compile the component statements into valid PHP.
-	 * 将组件语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
      */
     protected function compileComponent($expression)
     {
-        [$component, $alias, $data] = strpos($expression, ',') !== false
+        [$component, $alias, $data] = str_contains($expression, ',')
                     ? array_map('trim', explode(',', trim($expression, '()'), 3)) + ['', '', '']
                     : [trim($expression, '()'), '', ''];
 
@@ -45,7 +40,6 @@ trait CompilesComponents
 
     /**
      * Get a new component hash for a component name.
-	 * 获取组件名称的新组件哈希值
      *
      * @param  string  $component
      * @return string
@@ -59,7 +53,6 @@ trait CompilesComponents
 
     /**
      * Compile a class component opening.
-	 * 编译一个类组件
      *
      * @param  string  $component
      * @param  string  $alias
@@ -71,7 +64,7 @@ trait CompilesComponents
     {
         return implode("\n", [
             '<?php if (isset($component)) { $__componentOriginal'.$hash.' = $component; } ?>',
-            '<?php $component = $__env->getContainer()->make('.Str::finish($component, '::class').', '.($data ?: '[]').'); ?>',
+            '<?php $component = '.$component.'::resolve('.($data ?: '[]').' + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? (array) $attributes->getIterator() : [])); ?>',
             '<?php $component->withName('.$alias.'); ?>',
             '<?php if ($component->shouldRender()): ?>',
             '<?php $__env->startComponent($component->resolveView(), $component->data()); ?>',
@@ -80,7 +73,6 @@ trait CompilesComponents
 
     /**
      * Compile the end-component statements into valid PHP.
-	 * 将最终组件语句编译成有效的PHP
      *
      * @return string
      */
@@ -91,7 +83,6 @@ trait CompilesComponents
 
     /**
      * Compile the end-component statements into valid PHP.
-	 * 将最终组件语句编译成有效的PHP
      *
      * @return string
      */
@@ -110,7 +101,6 @@ trait CompilesComponents
 
     /**
      * Compile the slot statements into valid PHP.
-	 * 将slot语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -122,7 +112,6 @@ trait CompilesComponents
 
     /**
      * Compile the end-slot statements into valid PHP.
-	 * 将结束槽语句编译成有效的PHP
      *
      * @return string
      */
@@ -133,7 +122,6 @@ trait CompilesComponents
 
     /**
      * Compile the component-first statements into valid PHP.
-	 * 将组件优先语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -145,7 +133,6 @@ trait CompilesComponents
 
     /**
      * Compile the end-component-first statements into valid PHP.
-	 * 将end-component-first语句编译成有效的PHP
      *
      * @return string
      */
@@ -156,14 +143,17 @@ trait CompilesComponents
 
     /**
      * Compile the prop statement into valid PHP.
-	 * 将prop语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
      */
     protected function compileProps($expression)
     {
-        return "<?php \$attributes = \$attributes->exceptProps{$expression}; ?>
+        return "<?php \$attributes ??= new \\Illuminate\\View\\ComponentAttributeBag; ?>
+<?php foreach(\$attributes->onlyProps{$expression} as \$__key => \$__value) {
+    \$\$__key = \$\$__key ?? \$__value;
+} ?>
+<?php \$attributes = \$attributes->exceptProps{$expression}; ?>
 <?php foreach (array_filter({$expression}, 'is_string', ARRAY_FILTER_USE_KEY) as \$__key => \$__value) {
     \$\$__key = \$\$__key ?? \$__value;
 } ?>
@@ -176,7 +166,6 @@ trait CompilesComponents
 
     /**
      * Compile the aware statement into valid PHP.
-	 * 将aware语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -191,14 +180,13 @@ trait CompilesComponents
 
     /**
      * Sanitize the given component attribute value.
-	 * 清理给定的组件属性值
      *
      * @param  mixed  $value
      * @return mixed
      */
     public static function sanitizeComponentAttribute($value)
     {
-        if (is_object($value) && $value instanceof CanBeEscapedWhenCastToString) {
+        if ($value instanceof CanBeEscapedWhenCastToString) {
             return $value->escapeWhenCastingToString();
         }
 

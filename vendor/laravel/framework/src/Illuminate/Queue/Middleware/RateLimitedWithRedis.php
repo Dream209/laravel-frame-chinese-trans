@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，中间件，Redis的速率限制
- */
 
 namespace Illuminate\Queue\Middleware;
 
@@ -16,7 +13,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * The Redis factory implementation.
-	 * Redis工厂实现
      *
      * @var \Illuminate\Contracts\Redis\Factory
      */
@@ -24,7 +20,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * The timestamp of the end of the current duration by key.
-	 * 按键表示当前持续时间结束的时间戳
      *
      * @var array
      */
@@ -32,7 +27,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * Create a new middleware instance.
-	 * 创建新的中间件实例
      *
      * @param  string  $limiterName
      * @return void
@@ -46,7 +40,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * Handle a rate limited job.
-	 * 处理速率受限的作业
      *
      * @param  mixed  $job
      * @param  callable  $next
@@ -68,7 +61,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * Determine if the given key has been "accessed" too many times.
-	 * 确定给定的键是否被"访问"了太多次
      *
      * @param  string  $key
      * @param  int  $maxAttempts
@@ -88,7 +80,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * Get the number of seconds that should elapse before the job is retried.
-	 * 得到在重试作业之前应该经过的秒数
      *
      * @param  string  $key
      * @return int
@@ -100,7 +91,6 @@ class RateLimitedWithRedis extends RateLimited
 
     /**
      * Prepare the object after unserialization.
-	 * 反序列化后准备对象
      *
      * @return void
      */

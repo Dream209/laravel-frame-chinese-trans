@@ -1,21 +1,19 @@
 <?php
-/**
- * Illuminate，基础，控制台，key:generate 密钥生成命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
 use Illuminate\Encryption\Encrypter;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'key:generate')]
 class KeyGenerateCommand extends Command
 {
     use ConfirmableTrait;
 
     /**
      * The name and signature of the console command.
-	 * console命令的名称和签名
      *
      * @var string
      */
@@ -24,8 +22,18 @@ class KeyGenerateCommand extends Command
                     {--force : Force the operation to run when in production}';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'key:generate';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -33,7 +41,6 @@ class KeyGenerateCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
@@ -48,19 +55,17 @@ class KeyGenerateCommand extends Command
         // Next, we will replace the application key in the environment file so it is
         // automatically setup for this developer. This key gets generated using a
         // secure random byte generator and is later base64 encoded for storage.
-		// 接下来，我们将替换环境文件中的应用程序密钥，因此为该开发人员自动设置。
         if (! $this->setKeyInEnvironmentFile($key)) {
             return;
         }
 
         $this->laravel['config']['app.key'] = $key;
 
-        $this->info('Application key set successfully.');
+        $this->components->info('Application key set successfully.');
     }
 
     /**
      * Generate a random key for the application.
-	 * 为应用程序生成一个随机密钥
      *
      * @return string
      */
@@ -73,7 +78,6 @@ class KeyGenerateCommand extends Command
 
     /**
      * Set the application key in the environment file.
-	 * 在环境文件中设置应用程序密钥
      *
      * @param  string  $key
      * @return bool
@@ -86,30 +90,40 @@ class KeyGenerateCommand extends Command
             return false;
         }
 
-        $this->writeNewEnvironmentFileWith($key);
+        if (! $this->writeNewEnvironmentFileWith($key)) {
+            return false;
+        }
 
         return true;
     }
 
     /**
      * Write a new environment file with the given key.
-	 * 用给定的键写一个新的环境文件
      *
      * @param  string  $key
-     * @return void
+     * @return bool
      */
     protected function writeNewEnvironmentFileWith($key)
     {
-        file_put_contents($this->laravel->environmentFilePath(), preg_replace(
+        $replaced = preg_replace(
             $this->keyReplacementPattern(),
             'APP_KEY='.$key,
-            file_get_contents($this->laravel->environmentFilePath())
-        ));
+            $input = file_get_contents($this->laravel->environmentFilePath())
+        );
+
+        if ($replaced === $input || $replaced === null) {
+            $this->error('Unable to set application key. No APP_KEY variable was found in the .env file.');
+
+            return false;
+        }
+
+        file_put_contents($this->laravel->environmentFilePath(), $replaced);
+
+        return true;
     }
 
     /**
      * Get a regex pattern that will match env APP_KEY with any random key.
-	 * 获取一个将env APP_KEY与任意随机键匹配的正则表达式模式
      *
      * @return string
      */

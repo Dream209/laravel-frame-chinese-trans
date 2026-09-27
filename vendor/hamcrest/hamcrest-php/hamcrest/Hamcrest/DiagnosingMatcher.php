@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，诊断匹配器
- */
-
 namespace Hamcrest;
 
 /*
@@ -11,7 +7,6 @@ namespace Hamcrest;
 
 /**
  * Official documentation for this class is missing.
- * 缺少这个类的官方文档。
  */
 abstract class DiagnosingMatcher extends BaseMatcher
 {

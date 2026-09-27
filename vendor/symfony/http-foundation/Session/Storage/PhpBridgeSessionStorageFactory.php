@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpFoundation，Session，储存，PHP桥会话存储工厂
- */
 
 /*
  * This file is part of the Symfony package.
@@ -15,6 +12,7 @@
 namespace Symfony\Component\HttpFoundation\Session\Storage;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
 
 // Help opcache.preload discover always-needed symbols
 class_exists(PhpBridgeSessionStorage::class);
@@ -24,14 +22,11 @@ class_exists(PhpBridgeSessionStorage::class);
  */
 class PhpBridgeSessionStorageFactory implements SessionStorageFactoryInterface
 {
-    private $handler;
-    private $metaBag;
-    private $secure;
+    private AbstractProxy|\SessionHandlerInterface|null $handler;
+    private ?MetadataBag $metaBag;
+    private bool $secure;
 
-    /**
-     * @see PhpBridgeSessionStorage constructor.
-     */
-    public function __construct($handler = null, ?MetadataBag $metaBag = null, bool $secure = false)
+    public function __construct(AbstractProxy|\SessionHandlerInterface|null $handler = null, ?MetadataBag $metaBag = null, bool $secure = false)
     {
         $this->handler = $handler;
         $this->metaBag = $metaBag;
@@ -41,7 +36,7 @@ class PhpBridgeSessionStorageFactory implements SessionStorageFactoryInterface
     public function createStorage(?Request $request): SessionStorageInterface
     {
         $storage = new PhpBridgeSessionStorage($this->handler, $this->metaBag);
-        if ($this->secure && $request && $request->isSecure()) {
+        if ($this->secure && $request?->isSecure()) {
             $storage->setOptions(['cookie_secure' => true]);
         }
 

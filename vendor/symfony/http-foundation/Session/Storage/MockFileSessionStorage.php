@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpFoundation，Session，储存，模拟文件会话存储
- */
 
 /*
  * This file is part of the Symfony package.
@@ -28,19 +25,17 @@ namespace Symfony\Component\HttpFoundation\Session\Storage;
  */
 class MockFileSessionStorage extends MockArraySessionStorage
 {
-    private $savePath;
+    private string $savePath;
 
     /**
      * @param string|null $savePath Path of directory to save session files
      */
     public function __construct(?string $savePath = null, string $name = 'MOCKSESSID', ?MetadataBag $metaBag = null)
     {
-        if (null === $savePath) {
-            $savePath = sys_get_temp_dir();
-        }
+        $savePath ??= sys_get_temp_dir();
 
         if (!is_dir($savePath) && !@mkdir($savePath, 0777, true) && !is_dir($savePath)) {
-            throw new \RuntimeException(sprintf('Session Storage was not able to create directory "%s".', $savePath));
+            throw new \RuntimeException(\sprintf('Session Storage was not able to create directory "%s".', $savePath));
         }
 
         $this->savePath = $savePath;
@@ -48,10 +43,7 @@ class MockFileSessionStorage extends MockArraySessionStorage
         parent::__construct($name, $metaBag);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function start()
+    public function start(): bool
     {
         if ($this->started) {
             return true;
@@ -68,10 +60,7 @@ class MockFileSessionStorage extends MockArraySessionStorage
         return true;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function regenerate(bool $destroy = false, ?int $lifetime = null)
+    public function regenerate(bool $destroy = false, ?int $lifetime = null): bool
     {
         if (!$this->started) {
             $this->start();
@@ -85,7 +74,7 @@ class MockFileSessionStorage extends MockArraySessionStorage
     }
 
     /**
-     * {@inheritdoc}
+     * @return void
      */
     public function save()
     {
@@ -119,14 +108,12 @@ class MockFileSessionStorage extends MockArraySessionStorage
 
         // this is needed when the session object is re-used across multiple requests
         // in functional tests.
-		// 当跨多个请求重用会话对象时，需要这样做。
         $this->started = false;
     }
 
     /**
      * Deletes a session from persistent storage.
      * Deliberately leaves session data in memory intact.
-	 * 从持久存储中删除会话。
      */
     private function destroy(): void
     {
@@ -140,7 +127,6 @@ class MockFileSessionStorage extends MockArraySessionStorage
 
     /**
      * Calculate path to file.
-	 * 计算文件的路径
      */
     private function getFilePath(): string
     {
@@ -149,7 +135,6 @@ class MockFileSessionStorage extends MockArraySessionStorage
 
     /**
      * Reads session from storage and loads session.
-	 * 从存储器中读取会话并加载会话
      */
     private function read(): void
     {

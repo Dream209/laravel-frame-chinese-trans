@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，测试
- */
 
 namespace {{ namespace }};
 
@@ -13,7 +10,6 @@ class {{ class }} extends TestCase
 {
     /**
      * A basic feature test example.
-	 * 一个基本的特性测试示例
      *
      * @return void
      */

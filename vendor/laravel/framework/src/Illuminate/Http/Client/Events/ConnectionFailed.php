@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，Http，客户端，事件，连接失败
- */
 
 namespace Illuminate\Http\Client\Events;
 
@@ -11,7 +8,6 @@ class ConnectionFailed
 {
     /**
      * The request instance.
-	 * 请求实例
      *
      * @var \Illuminate\Http\Client\Request
      */
@@ -19,7 +15,6 @@ class ConnectionFailed
 
     /**
      * Create a new event instance.
-	 * 创建新的事件实例
      *
      * @param  \Illuminate\Http\Client\Request  $request
      * @return void

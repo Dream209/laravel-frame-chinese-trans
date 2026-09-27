@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，分隔符，处理器，交错分隔符处理器
- */
 
 declare(strict_types=1);
 
@@ -69,7 +66,6 @@ final class StaggeredDelimiterProcessor implements DelimiterProcessorInterface
 
     /**
      * Adds the given processor to this staggered delimiter processor
-	 * 将给定的处理器添加到这个交错分隔符处理器
      *
      * @throws InvalidArgumentException if attempting to add another processors for the same character and minimum length
      */

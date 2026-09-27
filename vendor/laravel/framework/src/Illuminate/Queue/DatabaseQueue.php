@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，数据库队列
- */
 
 namespace Illuminate\Queue;
 
@@ -18,7 +15,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 {
     /**
      * The database connection instance.
-	 * 数据库连接实例
      *
      * @var \Illuminate\Database\Connection
      */
@@ -26,7 +22,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The database table that holds the jobs.
-	 * 保存作业的数据库表
      *
      * @var string
      */
@@ -34,7 +29,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The name of the default queue.
-	 * 默认队列的名称
      *
      * @var string
      */
@@ -42,7 +36,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The expiration time of a job.
-	 * 作业的过期时间
      *
      * @var int|null
      */
@@ -50,7 +43,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Create a new database queue instance.
-	 * 创建一个新的数据库队列实例
      *
      * @param  \Illuminate\Database\Connection  $database
      * @param  string  $table
@@ -74,7 +66,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the size of the queue.
-	 * 得到队列大小
      *
      * @param  string|null  $queue
      * @return int
@@ -88,7 +79,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a new job onto the queue.
-	 * 将新作业推送到队列中
      *
      * @param  string  $job
      * @param  mixed  $data
@@ -110,7 +100,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a raw payload onto the queue.
-	 * 将原始有效负载推入队列
      *
      * @param  string  $payload
      * @param  string|null  $queue
@@ -123,8 +112,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
     }
 
     /**
-     * Push a new job onto the queue after a delay.
-	 * 在延迟后将新作业推入队列
+     * Push a new job onto the queue after (n) seconds.
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  string  $job
@@ -147,7 +135,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push an array of jobs onto the queue.
-	 * 将一组作业推入队列
      *
      * @param  array  $jobs
      * @param  mixed  $data
@@ -158,18 +145,21 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
     {
         $queue = $this->getQueue($queue);
 
-        $availableAt = $this->availableAt();
+        $now = $this->availableAt();
 
         return $this->database->table($this->table)->insert(collect((array) $jobs)->map(
-            function ($job) use ($queue, $data, $availableAt) {
-                return $this->buildDatabaseRecord($queue, $this->createPayload($job, $this->getQueue($queue), $data), $availableAt);
+            function ($job) use ($queue, $data, $now) {
+                return $this->buildDatabaseRecord(
+                    $queue,
+                    $this->createPayload($job, $this->getQueue($queue), $data),
+                    isset($job->delay) ? $this->availableAt($job->delay) : $now,
+                );
             }
         )->all());
     }
 
     /**
-     * Release a reserved job back onto the queue.
-	 * 将预留的作业释放回队列
+     * Release a reserved job back onto the queue after (n) seconds.
      *
      * @param  string  $queue
      * @param  \Illuminate\Queue\Jobs\DatabaseJobRecord  $job
@@ -182,8 +172,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
     }
 
     /**
-     * Push a raw payload to the database with a given delay.
-	 * 以给定的延迟将原始有效负载推送到数据库
+     * Push a raw payload to the database with a given delay of (n) seconds.
      *
      * @param  string|null  $queue
      * @param  string  $payload
@@ -200,7 +189,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Create an array to insert for the given job.
-	 * 创建一个数组来插入给定的作业
      *
      * @param  string|null  $queue
      * @param  string  $payload
@@ -222,7 +210,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Pop the next job off of the queue.
-	 * 将下一个作业从队列中弹出将下一个作业从队列中弹出
      *
      * @param  string|null  $queue
      * @return \Illuminate\Contracts\Queue\Job|null
@@ -242,7 +229,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the next available job for the queue.
-	 * 得到该队列的下一个可用作业
      *
      * @param  string|null  $queue
      * @return \Illuminate\Queue\Jobs\DatabaseJobRecord|null
@@ -264,7 +250,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the lock required for popping the next job.
-	 * 得到弹出下一个任务所需的锁
      *
      * @return string|bool
      */
@@ -276,6 +261,9 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
         if (Str::of($databaseVersion)->contains('MariaDB')) {
             $databaseEngine = 'mariadb';
             $databaseVersion = Str::before(Str::after($databaseVersion, '5.5.5-'), '-');
+        } elseif (Str::of($databaseVersion)->contains(['vitess', 'PlanetScale'])) {
+            $databaseEngine = 'vitess';
+            $databaseVersion = Str::before($databaseVersion, '-');
         }
 
         if (($databaseEngine === 'mysql' && version_compare($databaseVersion, '8.0.1', '>=')) ||
@@ -284,12 +272,15 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
             return 'FOR UPDATE SKIP LOCKED';
         }
 
+        if ($databaseEngine === 'sqlsrv') {
+            return 'with(rowlock,updlock,readpast)';
+        }
+
         return true;
     }
 
     /**
      * Modify the query to check for available jobs.
-	 * 修改查询以检查可用的作业
      *
      * @param  \Illuminate\Database\Query\Builder  $query
      * @return void
@@ -304,7 +295,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Modify the query to check for jobs that are reserved but have expired.
-	 * 修改查询以检查保留但已过期的作业
      *
      * @param  \Illuminate\Database\Query\Builder  $query
      * @return void
@@ -320,7 +310,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Marshal the reserved job into a DatabaseJob instance.
-	 * 将保留的作业封送到DatabaseJob实例中
      *
      * @param  string  $queue
      * @param  \Illuminate\Queue\Jobs\DatabaseJobRecord  $job
@@ -337,7 +326,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Mark the given job ID as reserved.
-	 * 将给定的作业ID标记为保留
      *
      * @param  \Illuminate\Queue\Jobs\DatabaseJobRecord  $job
      * @return \Illuminate\Queue\Jobs\DatabaseJobRecord
@@ -354,7 +342,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete a reserved job from the queue.
-	 * 从队列中删除保留的作业
      *
      * @param  string  $queue
      * @param  string  $id
@@ -373,7 +360,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete a reserved job from the reserved queue and release it.
-	 * 从预留队列中删除预留作业并释放
      *
      * @param  string  $queue
      * @param  \Illuminate\Queue\Jobs\DatabaseJob  $job
@@ -393,7 +379,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete all of the jobs from the queue.
-	 * 从队列中删除所有作业
      *
      * @param  string  $queue
      * @return int
@@ -407,7 +392,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the queue or return the default.
-	 * 得到队列或返回默认值
      *
      * @param  string|null  $queue
      * @return string
@@ -419,7 +403,6 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the underlying database instance.
-	 * 得到底层数据库实例
      *
      * @return \Illuminate\Database\Connection
      */

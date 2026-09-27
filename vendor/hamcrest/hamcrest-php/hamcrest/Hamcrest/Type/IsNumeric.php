@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，类型，是否数字
- */
-
 namespace Hamcrest\Type;
 
 /*
@@ -12,7 +8,6 @@ use Hamcrest\Core\IsTypeOf;
 
 /**
  * Tests whether the value is numeric.
- * 测试值是否为数字。
  */
 class IsNumeric extends IsTypeOf
 {
@@ -34,8 +29,6 @@ class IsNumeric extends IsTypeOf
     /**
      * Return if the string passed is a valid hexadecimal number.
      * This check is necessary because PHP 7 doesn't recognize hexadecimal string as numeric anymore.
-	 * 如果传递的字符串是有效的十六进制数，则返回。
-	 * 这个检查是必要的，因为PHP 7不再将十六进制字符串识别为数字。
      *
      * @param mixed $item
      * @return boolean
@@ -51,7 +44,6 @@ class IsNumeric extends IsTypeOf
 
     /**
      * Is the value a numeric?
-	 * 值是数字吗？
      *
      * @factory
      */

@@ -1,7 +1,4 @@
 <?php
-/**
- * Brick，Math，大的有理数
- */
 
 declare(strict_types=1);
 
@@ -14,10 +11,8 @@ use Brick\Math\Exception\RoundingNecessaryException;
 
 /**
  * An arbitrarily large rational number.
- * 任意大的有理数
  *
  * This class is immutable.
- * 这个类是不可变的。
  *
  * @psalm-immutable
  */
@@ -25,23 +20,16 @@ final class BigRational extends BigNumber
 {
     /**
      * The numerator.
-	 * 分子
-     *
-     * @var BigInteger
      */
-    private $numerator;
+    private BigInteger $numerator;
 
     /**
      * The denominator. Always strictly positive.
-	 * 分母。绝对是正的。
-     *
-     * @var BigInteger
      */
-    private $denominator;
+    private BigInteger $denominator;
 
     /**
      * Protected constructor. Use a factory method to obtain an instance.
-	 * 受保护的构造函数。使用工厂方法获取实例。
      *
      * @param BigInteger $numerator        The numerator.
      * @param BigInteger $denominator      The denominator.
@@ -68,24 +56,18 @@ final class BigRational extends BigNumber
 
     /**
      * Creates a BigRational of the given value.
-	 * 创建给定值的二粒度
-     *
-     * @param BigNumber|int|float|string $value
-     *
-     * @return BigRational
      *
      * @throws MathException If the value cannot be converted to a BigRational.
      *
      * @psalm-pure
      */
-    public static function of($value) : BigNumber
+    public static function of(BigNumber|int|float|string $value) : BigRational
     {
         return parent::of($value)->toBigRational();
     }
 
     /**
      * Creates a BigRational out of a numerator and a denominator.
-	 * 从分子和分母中创建一个BigRational。
      *
      * If the denominator is negative, the signs of both the numerator and the denominator
      * will be inverted to ensure that the denominator is always positive.
@@ -93,16 +75,16 @@ final class BigRational extends BigNumber
      * @param BigNumber|int|float|string $numerator   The numerator. Must be convertible to a BigInteger.
      * @param BigNumber|int|float|string $denominator The denominator. Must be convertible to a BigInteger.
      *
-     * @return BigRational
-     *
      * @throws NumberFormatException      If an argument does not represent a valid number.
      * @throws RoundingNecessaryException If an argument represents a non-integer number.
      * @throws DivisionByZeroException    If the denominator is zero.
      *
      * @psalm-pure
      */
-    public static function nd($numerator, $denominator) : BigRational
-    {
+    public static function nd(
+        BigNumber|int|float|string $numerator,
+        BigNumber|int|float|string $denominator,
+    ) : BigRational {
         $numerator   = BigInteger::of($numerator);
         $denominator = BigInteger::of($denominator);
 
@@ -111,9 +93,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns a BigRational representing zero.
-	 * 返回代表零的二化
-     *
-     * @return BigRational
      *
      * @psalm-pure
      */
@@ -134,9 +113,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns a BigRational representing one.
-	 * 返回代表1的双粒度
-     *
-     * @return BigRational
      *
      * @psalm-pure
      */
@@ -157,9 +133,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns a BigRational representing ten.
-	 * 返回代表10的二度
-     *
-     * @return BigRational
      *
      * @psalm-pure
      */
@@ -178,17 +151,11 @@ final class BigRational extends BigNumber
         return $ten;
     }
 
-    /**
-     * @return BigInteger
-     */
     public function getNumerator() : BigInteger
     {
         return $this->numerator;
     }
 
-    /**
-     * @return BigInteger
-     */
     public function getDenominator() : BigInteger
     {
         return $this->denominator;
@@ -196,9 +163,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the quotient of the division of the numerator by the denominator.
-	 * 以分母的形式返回分子的除法
-     *
-     * @return BigInteger
      */
     public function quotient() : BigInteger
     {
@@ -207,9 +171,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the remainder of the division of the numerator by the denominator.
-	 * 将分子的其余部分通过分母返回
-     *
-     * @return BigInteger
      */
     public function remainder() : BigInteger
     {
@@ -218,7 +179,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the quotient and remainder of the division of the numerator by the denominator.
-	 * 从分母中返回分子的除法和余数
      *
      * @return BigInteger[]
      */
@@ -229,15 +189,12 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the sum of this number and the given one.
-	 * 返回这个数字和给定的和
      *
      * @param BigNumber|int|float|string $that The number to add.
      *
-     * @return BigRational The result.
-     *
      * @throws MathException If the number is not valid.
      */
-    public function plus($that) : BigRational
+    public function plus(BigNumber|int|float|string $that) : BigRational
     {
         $that = BigRational::of($that);
 
@@ -250,15 +207,12 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the difference of this number and the given one.
-	 * 返回此数与给定数之差。
      *
      * @param BigNumber|int|float|string $that The number to subtract.
      *
-     * @return BigRational The result.
-     *
      * @throws MathException If the number is not valid.
      */
-    public function minus($that) : BigRational
+    public function minus(BigNumber|int|float|string $that) : BigRational
     {
         $that = BigRational::of($that);
 
@@ -271,15 +225,12 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the product of this number and the given one.
-	 * 返回这个数字和给定的乘积
      *
      * @param BigNumber|int|float|string $that The multiplier.
      *
-     * @return BigRational The result.
-     *
      * @throws MathException If the multiplier is not a valid number.
      */
-    public function multipliedBy($that) : BigRational
+    public function multipliedBy(BigNumber|int|float|string $that) : BigRational
     {
         $that = BigRational::of($that);
 
@@ -291,15 +242,12 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the result of the division of this number by the given one.
-	 * 返回该数除以给定数的结果
      *
      * @param BigNumber|int|float|string $that The divisor.
      *
-     * @return BigRational The result.
-     *
      * @throws MathException If the divisor is not a valid number, or is zero.
      */
-    public function dividedBy($that) : BigRational
+    public function dividedBy(BigNumber|int|float|string $that) : BigRational
     {
         $that = BigRational::of($that);
 
@@ -311,11 +259,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns this number exponentiated to the given value.
-	 * 返回该数字的指数为给定值
-     *
-     * @param int $exponent The exponent.
-     *
-     * @return BigRational The result.
      *
      * @throws \InvalidArgumentException If the exponent is not in the range 0 to 1,000,000.
      */
@@ -340,12 +283,8 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the reciprocal of this BigRational.
-	 * 回报这二化的倒数
      *
      * The reciprocal has the numerator and denominator swapped.
-	 * 倒数的分子和分母互换了。
-     *
-     * @return BigRational
      *
      * @throws DivisionByZeroException If the numerator is zero.
      */
@@ -356,9 +295,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the absolute value of this BigRational.
-	 * 返回这个BigRational的绝对值
-     *
-     * @return BigRational
      */
     public function abs() : BigRational
     {
@@ -367,9 +303,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the negated value of this BigRational.
-	 * 返回此BigRational的负值
-     *
-     * @return BigRational
      */
     public function negated() : BigRational
     {
@@ -378,9 +311,6 @@ final class BigRational extends BigNumber
 
     /**
      * Returns the simplified value of this BigRational.
-	 * 返回此BigRational的简化值
-     *
-     * @return BigRational
      */
     public function simplified() : BigRational
     {
@@ -392,25 +322,16 @@ final class BigRational extends BigNumber
         return new BigRational($numerator, $denominator, false);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function compareTo($that) : int
+    public function compareTo(BigNumber|int|float|string $that) : int
     {
         return $this->minus($that)->getSign();
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getSign() : int
     {
         return $this->numerator->getSign();
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toBigInteger() : BigInteger
     {
         $simplified = $this->simplified();
@@ -422,49 +343,32 @@ final class BigRational extends BigNumber
         return $simplified->numerator;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toBigDecimal() : BigDecimal
     {
         return $this->numerator->toBigDecimal()->exactlyDividedBy($this->denominator);
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toBigRational() : BigRational
     {
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toScale(int $scale, int $roundingMode = RoundingMode::UNNECESSARY) : BigDecimal
     {
         return $this->numerator->toBigDecimal()->dividedBy($this->denominator, $scale, $roundingMode);
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toInt() : int
     {
         return $this->toBigInteger()->toInt();
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function toFloat() : float
     {
-        return $this->numerator->toFloat() / $this->denominator->toFloat();
+        $simplified = $this->simplified();
+        return $simplified->numerator->toFloat() / $simplified->denominator->toFloat();
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function __toString() : string
     {
         $numerator   = (string) $this->numerator;
@@ -479,7 +383,6 @@ final class BigRational extends BigNumber
 
     /**
      * This method is required for serializing the object and SHOULD NOT be accessed directly.
-	 * 该方法需要序列化对象,不应该直接访问
      *
      * @internal
      *
@@ -492,14 +395,11 @@ final class BigRational extends BigNumber
 
     /**
      * This method is only here to allow unserializing the object and cannot be accessed directly.
-	 * 这个方法只是在这里允许不序列化对象,不能直接访问。
      *
      * @internal
      * @psalm-suppress RedundantPropertyInitializationCheck
      *
      * @param array{numerator: BigInteger, denominator: BigInteger} $data
-     *
-     * @return void
      *
      * @throws \LogicException
      */
@@ -515,11 +415,8 @@ final class BigRational extends BigNumber
 
     /**
      * This method is required by interface Serializable and SHOULD NOT be accessed directly.
-	 * 该方法需要接口序列化,不应该直接访问。
      *
      * @internal
-     *
-     * @return string
      */
     public function serialize() : string
     {
@@ -528,14 +425,9 @@ final class BigRational extends BigNumber
 
     /**
      * This method is only here to implement interface Serializable and cannot be accessed directly.
-	 * 此方法仅在这里实现接口序列化,不能直接访问。
      *
      * @internal
      * @psalm-suppress RedundantPropertyInitializationCheck
-     *
-     * @param string $value
-     *
-     * @return void
      *
      * @throws \LogicException
      */

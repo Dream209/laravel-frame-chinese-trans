@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，视图组件
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }} extends Component
 {
     /**
      * Create a new component instance.
-	 * 创建新的组件实例
      *
      * @return void
      */
@@ -22,7 +18,6 @@ class {{ class }} extends Component
 
     /**
      * Get the view / contents that represent the component.
-	 * 获取表示组件的视图/内容
      *
      * @return \Illuminate\Contracts\View\View|\Closure|string
      */

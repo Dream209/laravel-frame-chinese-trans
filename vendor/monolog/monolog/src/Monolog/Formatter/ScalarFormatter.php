@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，Formatter，Scalar 格式化
- */
-
 /*
  * This file is part of the Monolog package.
  *
@@ -18,7 +14,6 @@ namespace Monolog\Formatter;
 /**
  * Formats data into an associative array of scalar values.
  * Objects and arrays will be JSON encoded.
- * 将数据格式化为标量值的关联数组
  *
  * @author Andrew Lawson <adlawson@gmail.com>
  */

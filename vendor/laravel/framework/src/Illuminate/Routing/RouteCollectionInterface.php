@@ -23,7 +23,6 @@ interface RouteCollectionInterface
 	 * 刷新名称查找表
      *
      * This is done in case any names are fluently defined or if routes are overwritten.
-	 * 这样做是为了防止任何名称被流利地定义或路由被覆盖
      *
      * @return void
      */
@@ -31,10 +30,8 @@ interface RouteCollectionInterface
 
     /**
      * Refresh the action look-up table.
-	 * 刷新操作查找表
      *
      * This is done in case any actions are overwritten with new controllers.
-	 * 这样做是为了防止任何操作被新控制器覆盖
      *
      * @return void
      */
@@ -42,7 +39,6 @@ interface RouteCollectionInterface
 
     /**
      * Find the first route matching a given request.
-	 * 找到与给定请求匹配的第一条路由
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Routing\Route
@@ -54,7 +50,6 @@ interface RouteCollectionInterface
 
     /**
      * Get routes from the collection by method.
-	 * 通过方法从集合中获取路由
      *
      * @param  string|null  $method
      * @return \Illuminate\Routing\Route[]
@@ -63,7 +58,6 @@ interface RouteCollectionInterface
 
     /**
      * Determine if the route collection contains a given named route.
-	 * 确定路由集合是否包含给定的命名路由
      *
      * @param  string  $name
      * @return bool
@@ -72,7 +66,6 @@ interface RouteCollectionInterface
 
     /**
      * Get a route instance by its name.
-	 * 通过名称获取路由实例
      *
      * @param  string  $name
      * @return \Illuminate\Routing\Route|null
@@ -81,7 +74,6 @@ interface RouteCollectionInterface
 
     /**
      * Get a route instance by its controller action.
-	 * 通过它的控制器动作获取一个路由实例
      *
      * @param  string  $action
      * @return \Illuminate\Routing\Route|null
@@ -90,7 +82,6 @@ interface RouteCollectionInterface
 
     /**
      * Get all of the routes in the collection.
-	 * 获取集合中的所有路由
      *
      * @return \Illuminate\Routing\Route[]
      */
@@ -98,7 +89,6 @@ interface RouteCollectionInterface
 
     /**
      * Get all of the routes keyed by their HTTP verb / method.
-	 * 得到所有由HTTP动词/方法指定的路由
      *
      * @return array
      */

@@ -1,13 +1,9 @@
 <?php
-/**
- * Psr，Http，消息，上传文件接口
- */
 
 namespace Psr\Http\Message;
 
 /**
  * Value object representing a file uploaded through an HTTP request.
- * 表示通过HTTP请求上传的文件的值对象。
  *
  * Instances of this interface are considered immutable; all methods that
  * might change state MUST be implemented such that they retain the internal
@@ -18,7 +14,6 @@ interface UploadedFileInterface
 {
     /**
      * Retrieve a stream representing the uploaded file.
-	 * 检索显示上传文件的流。
      *
      * This method MUST return a StreamInterface instance, representing the
      * uploaded file. The purpose of this method is to allow utilizing native PHP
@@ -37,7 +32,6 @@ interface UploadedFileInterface
 
     /**
      * Move the uploaded file to a new location.
-	 * 将上传的文件移动到一个新的位置。
      *
      * Use this method as an alternative to move_uploaded_file(). This method is
      * guaranteed to work in both SAPI and non-SAPI environments.
@@ -72,7 +66,6 @@ interface UploadedFileInterface
     
     /**
      * Retrieve the file size.
-	 * 检索文件大小。
      *
      * Implementations SHOULD return the value stored in the "size" key of
      * the file in the $_FILES array if available, as PHP calculates this based
@@ -84,7 +77,6 @@ interface UploadedFileInterface
     
     /**
      * Retrieve the error associated with the uploaded file.
-	 * 检索与上传文件相关的错误。
      *
      * The return value MUST be one of PHP's UPLOAD_ERR_XXX constants.
      *
@@ -101,7 +93,6 @@ interface UploadedFileInterface
     
     /**
      * Retrieve the filename sent by the client.
-	 * 检索客户端发送的文件名。
      *
      * Do not trust the value returned by this method. A client could send
      * a malicious filename with the intention to corrupt or hack your
@@ -117,7 +108,6 @@ interface UploadedFileInterface
     
     /**
      * Retrieve the media type sent by the client.
-	 * 检索客户端发送的媒体类型。
      *
      * Do not trust the value returned by this method. A client could send
      * a malicious media type with the intention to corrupt or hack your

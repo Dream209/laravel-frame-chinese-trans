@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，验证，规则，枚举
- */
 
 namespace Illuminate\Validation\Rules;
 
@@ -12,7 +9,6 @@ class Enum implements Rule
 {
     /**
      * The type of the enum.
-	 * 枚举的类型
      *
      * @var string
      */
@@ -20,7 +16,6 @@ class Enum implements Rule
 
     /**
      * Create a new rule instance.
-	 * 创建一个新的规则实例
      *
      * @param  string  $type
      * @return void
@@ -32,7 +27,6 @@ class Enum implements Rule
 
     /**
      * Determine if the validation rule passes.
-	 * 确定验证规则是否通过
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -40,6 +34,10 @@ class Enum implements Rule
      */
     public function passes($attribute, $value)
     {
+        if ($value instanceof $this->type) {
+            return true;
+        }
+
         if (is_null($value) || ! function_exists('enum_exists') || ! enum_exists($this->type) || ! method_exists($this->type, 'tryFrom')) {
             return false;
         }
@@ -53,7 +51,6 @@ class Enum implements Rule
 
     /**
      * Get the validation error message.
-	 * 获取验证错误消息
      *
      * @return array
      */

@@ -1,13 +1,10 @@
 <?php
-/**
- * Egulias，EmailValidator，警告，评论
- */
 
 namespace Egulias\EmailValidator\Warning;
 
 class Comment extends Warning
 {
-    const CODE = 17;
+    public const CODE = 17;
 
     public function __construct()
     {

@@ -8,15 +8,16 @@ namespace Illuminate\Mail;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
-use League\CommonMark\CommonMarkConverter;
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\MarkdownConverter;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
 class Markdown
 {
     /**
      * The view factory implementation.
-	 * 视图工厂实现
      *
      * @var \Illuminate\Contracts\View\Factory
      */
@@ -24,7 +25,6 @@ class Markdown
 
     /**
      * The current theme being used when generating emails.
-	 * 生成电子邮件时使用的当前主题
      *
      * @var string
      */
@@ -32,7 +32,6 @@ class Markdown
 
     /**
      * The registered component paths.
-	 * 已注册的组件路径
      *
      * @var array
      */
@@ -40,7 +39,6 @@ class Markdown
 
     /**
      * Create a new Markdown renderer instance.
-	 * 创建一个新的Markdown渲染器实例
      *
      * @param  \Illuminate\Contracts\View\Factory  $view
      * @param  array  $options
@@ -55,7 +53,6 @@ class Markdown
 
     /**
      * Render the Markdown template into HTML.
-	 * 将Markdown模板呈现为HTML
      *
      * @param  string  $view
      * @param  array  $data
@@ -73,7 +70,7 @@ class Markdown
         if ($this->view->exists($customTheme = Str::start($this->theme, 'mail.'))) {
             $theme = $customTheme;
         } else {
-            $theme = Str::contains($this->theme, '::')
+            $theme = str_contains($this->theme, '::')
                 ? $this->theme
                 : 'mail::themes.'.$this->theme;
         }
@@ -85,7 +82,6 @@ class Markdown
 
     /**
      * Render the Markdown template into text.
-	 * 将Markdown模板呈现为文本
      *
      * @param  string  $view
      * @param  array  $data
@@ -106,25 +102,26 @@ class Markdown
 
     /**
      * Parse the given Markdown text into HTML.
-	 * 将给定的Markdown文本解析为HTML
      *
      * @param  string  $text
      * @return \Illuminate\Support\HtmlString
      */
     public static function parse($text)
     {
-        $converter = new CommonMarkConverter([
+        $environment = new Environment([
             'allow_unsafe_links' => false,
         ]);
 
-        $converter->getEnvironment()->addExtension(new TableExtension());
+        $environment->addExtension(new CommonMarkCoreExtension);
+        $environment->addExtension(new TableExtension);
 
-        return new HtmlString((string) $converter->convertToHtml($text));
+        $converter = new MarkdownConverter($environment);
+
+        return new HtmlString($converter->convert($text)->getContent());
     }
 
     /**
      * Get the HTML component paths.
-	 * 获取HTML组件路径
      *
      * @return array
      */
@@ -137,7 +134,6 @@ class Markdown
 
     /**
      * Get the text component paths.
-	 * 获取文本组件路径
      *
      * @return array
      */
@@ -150,7 +146,6 @@ class Markdown
 
     /**
      * Get the component paths.
-	 * 获取组件路径
      *
      * @return array
      */
@@ -163,7 +158,6 @@ class Markdown
 
     /**
      * Register new mail component paths.
-	 * 注册新的邮件组件路径
      *
      * @param  array  $paths
      * @return void
@@ -175,7 +169,6 @@ class Markdown
 
     /**
      * Set the default theme to be used.
-	 * 设置要使用的默认主题
      *
      * @param  string  $theme
      * @return $this
@@ -189,7 +182,6 @@ class Markdown
 
     /**
      * Get the theme currently being used by the renderer.
-	 * 获取渲染器当前使用的主题
      *
      * @return string
      */

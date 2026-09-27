@@ -15,7 +15,6 @@ class BroadcastChannel
 {
     /**
      * The event dispatcher.
-	 * 事件调度程序
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -23,7 +22,6 @@ class BroadcastChannel
 
     /**
      * Create a new broadcast channel.
-	 * 创建一个新的广播通道
      *
      * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      * @return void
@@ -35,7 +33,6 @@ class BroadcastChannel
 
     /**
      * Send the given notification.
-	 * 发送给定通知
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -59,7 +56,6 @@ class BroadcastChannel
 
     /**
      * Get the data for the notification.
-	 * 获取通知的数据
      *
      * @param  mixed  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
@@ -77,6 +73,6 @@ class BroadcastChannel
             return $notification->toArray($notifiable);
         }
 
-        throw new RuntimeException('Notification is missing toArray method.');		#通知缺少toArray方法
+        throw new RuntimeException('Notification is missing toArray method.');
     }
 }

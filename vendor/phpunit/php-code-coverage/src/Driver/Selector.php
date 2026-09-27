@@ -1,9 +1,4 @@
 <?php declare(strict_types=1);
-
-/**
- * SebastianBergmann，CodeCoverage，驱动，选择器
- */
-
 /*
  * This file is part of phpunit/php-code-coverage.
  *

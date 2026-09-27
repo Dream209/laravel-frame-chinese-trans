@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，Formatter，Elastica 格式化
- */
-
 /*
  * This file is part of the Monolog package.
  *
@@ -19,7 +15,6 @@ use Elastica\Document;
 
 /**
  * Format a log message into an Elastica Document
- * 将日志信息格式化为Elastica文档
  *
  * @author Jelle Vink <jelle.vink@gmail.com>
  *
@@ -76,7 +71,6 @@ class ElasticaFormatter extends NormalizerFormatter
 
     /**
      * Convert a log message into an Elastica Document
-	 * 将日志消息转换为弹性文档
      *
      * @phpstan-param Record $record
      */

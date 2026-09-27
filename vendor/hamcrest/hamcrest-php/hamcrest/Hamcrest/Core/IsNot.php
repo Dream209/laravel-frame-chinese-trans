@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，核心，Is Not
- */
-
 namespace Hamcrest\Core;
 
 /*
@@ -15,7 +11,6 @@ use Hamcrest\Util;
 
 /**
  * Calculates the logical negation of a matcher.
- * 计算匹配器的逻辑否定。
  */
 class IsNot extends BaseMatcher
 {
@@ -39,7 +34,6 @@ class IsNot extends BaseMatcher
 
     /**
      * Matches if value does not match $value.
-	 * 如果value不匹配$value，则匹配。
      *
      * @factory
      */

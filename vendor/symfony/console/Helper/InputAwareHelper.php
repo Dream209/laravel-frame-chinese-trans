@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，助手，输入意识助手
- */
 
 /*
  * This file is part of the Symfony package.
@@ -19,7 +16,6 @@ use Symfony\Component\Console\Input\InputInterface;
 
 /**
  * An implementation of InputAwareInterface for Helpers.
- * 为助手实现InputAwareInterface。
  *
  * @author Wouter J <waldio.webdesign@gmail.com>
  */
@@ -28,7 +24,7 @@ abstract class InputAwareHelper extends Helper implements InputAwareInterface
     protected $input;
 
     /**
-     * {@inheritdoc}
+     * @return void
      */
     public function setInput(InputInterface $input)
     {

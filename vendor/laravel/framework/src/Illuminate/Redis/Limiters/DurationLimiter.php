@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，Redis，限值器，负载限制器
- */
 
 namespace Illuminate\Redis\Limiters;
 
@@ -11,7 +8,6 @@ class DurationLimiter
 {
     /**
      * The Redis factory implementation.
-	 * Redis工厂实现
      *
      * @var \Illuminate\Redis\Connections\Connection
      */
@@ -19,7 +15,6 @@ class DurationLimiter
 
     /**
      * The unique name of the lock.
-	 * 锁的唯一名称
      *
      * @var string
      */
@@ -27,7 +22,6 @@ class DurationLimiter
 
     /**
      * The allowed number of concurrent tasks.
-	 * 允许的并发任务数
      *
      * @var int
      */
@@ -35,7 +29,6 @@ class DurationLimiter
 
     /**
      * The number of seconds a slot should be maintained.
-	 * 应该维护一个槽位的秒数
      *
      * @var int
      */
@@ -43,7 +36,6 @@ class DurationLimiter
 
     /**
      * The timestamp of the end of the current duration.
-	 * 当前持续时间结束的时间戳
      *
      * @var int
      */
@@ -51,7 +43,6 @@ class DurationLimiter
 
     /**
      * The number of remaining slots.
-	 * 剩余槽位的数量
      *
      * @var int
      */
@@ -59,7 +50,6 @@ class DurationLimiter
 
     /**
      * Create a new duration limiter instance.
-	 * 创建新的持续时间限制器实例
      *
      * @param  \Illuminate\Redis\Connections\Connection  $redis
      * @param  string  $name
@@ -77,15 +67,15 @@ class DurationLimiter
 
     /**
      * Attempt to acquire the lock for the given number of seconds.
-	 * 尝试在给定的秒数内获取锁
      *
      * @param  int  $timeout
      * @param  callable|null  $callback
+     * @param  int  $sleep
      * @return mixed
      *
      * @throws \Illuminate\Contracts\Redis\LimiterTimeoutException
      */
-    public function block($timeout, $callback = null)
+    public function block($timeout, $callback = null, $sleep = 750)
     {
         $starting = time();
 
@@ -94,7 +84,7 @@ class DurationLimiter
                 throw new LimiterTimeoutException;
             }
 
-            usleep(750 * 1000);
+            usleep($sleep * 1000);
         }
 
         if (is_callable($callback)) {
@@ -106,7 +96,6 @@ class DurationLimiter
 
     /**
      * Attempt to acquire the lock.
-	 * 尝试获取锁
      *
      * @return bool
      */
@@ -125,7 +114,6 @@ class DurationLimiter
 
     /**
      * Determine if the key has been "accessed" too many times.
-	 * 确定密钥是否被"访问"过多次
      *
      * @return bool
      */
@@ -140,7 +128,6 @@ class DurationLimiter
 
     /**
      * Clear the limiter.
-	 * 清除限位器
      *
      * @return void
      */
@@ -151,7 +138,6 @@ class DurationLimiter
 
     /**
      * Get the Lua script for acquiring a lock.
-	 * 获取用于获取锁的Lua脚本
      *
      * KEYS[1] - The limiter name
      * ARGV[1] - Current time in microseconds
@@ -187,7 +173,6 @@ LUA;
 
     /**
      * Get the Lua script to determine if the key has been "accessed" too many times.
-	 * 让Lua脚本确定键是否被"访问"了太多次
      *
      * KEYS[1] - The limiter name
      * ARGV[1] - Current time in microseconds

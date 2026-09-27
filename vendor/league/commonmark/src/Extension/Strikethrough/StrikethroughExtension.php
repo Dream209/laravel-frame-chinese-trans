@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，删除线，删除线扩展
- */
 
 declare(strict_types=1);
 

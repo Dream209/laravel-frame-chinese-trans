@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，ErrorHandler，异常，分隔错误上下文
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,7 +13,6 @@ namespace Symfony\Component\ErrorHandler\Exception;
 
 /**
  * Data Object that represents a Silenced Error.
- * 数据对象,表示一个沉默的错误。
  *
  * @author Grégoire Pineau <lyrixx@lyrixx.info>
  */
@@ -24,10 +20,10 @@ class SilencedErrorContext implements \JsonSerializable
 {
     public $count = 1;
 
-    private $severity;
-    private $file;
-    private $line;
-    private $trace;
+    private int $severity;
+    private string $file;
+    private int $line;
+    private array $trace;
 
     public function __construct(int $severity, string $file, int $line, array $trace = [], int $count = 1)
     {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，路由，路由核心类，还有一个Router核心类
+ * Illuminate，路由，路由
  */
 
 namespace Illuminate\Routing;
@@ -9,7 +9,9 @@ use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Contracts\CallableDispatcher;
 use Illuminate\Routing\Contracts\ControllerDispatcher as ControllerDispatcherContract;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Matching\HostValidator;
 use Illuminate\Routing\Matching\MethodValidator;
 use Illuminate\Routing\Matching\SchemeValidator;
@@ -19,8 +21,6 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use Laravel\SerializableClosure\SerializableClosure;
 use LogicException;
-use Opis\Closure\SerializableClosure as OpisSerializableClosure;
-use ReflectionFunction;
 use Symfony\Component\Routing\Route as SymfonyRoute;
 
 class Route
@@ -37,7 +37,6 @@ class Route
 
     /**
      * The HTTP methods the route responds to.
-	 * 路由响应的HTTP方法
      *
      * @var array
      */
@@ -45,7 +44,6 @@ class Route
 
     /**
      * The route action array.
-	 * 路由动作数组
      *
      * @var array
      */
@@ -53,7 +51,6 @@ class Route
 
     /**
      * Indicates whether the route is a fallback route.
-	 * 指明是否为回退路由
      *
      * @var bool
      */
@@ -61,7 +58,6 @@ class Route
 
     /**
      * The controller instance.
-	 * 控制器实例
      *
      * @var mixed
      */
@@ -69,7 +65,6 @@ class Route
 
     /**
      * The default values for the route.
-	 * 路由的默认值
      *
      * @var array
      */
@@ -77,7 +72,6 @@ class Route
 
     /**
      * The regular expression requirements.
-	 * 正则表达式要求
      *
      * @var array
      */
@@ -85,7 +79,6 @@ class Route
 
     /**
      * The array of matched parameters.
-	 * 匹配参数的数组
      *
      * @var array|null
      */
@@ -93,7 +86,6 @@ class Route
 
     /**
      * The parameter names for the route.
-	 * 路由的参数名
      *
      * @var array|null
      */
@@ -101,7 +93,6 @@ class Route
 
     /**
      * The array of the matched parameters' original values.
-	 * 匹配参数的原始值的数组
      *
      * @var array
      */
@@ -109,7 +100,6 @@ class Route
 
     /**
      * Indicates "trashed" models can be retrieved when resolving implicit model bindings for this route.
-	 * 表示在解析此路由的隐式模型绑定时可以检索"被丢弃"的模型
      *
      * @var bool
      */
@@ -117,7 +107,6 @@ class Route
 
     /**
      * Indicates the maximum number of seconds the route should acquire a session lock for.
-	 * 路由获得会话锁定的最大秒数
      *
      * @var int|null
      */
@@ -125,7 +114,6 @@ class Route
 
     /**
      * Indicates the maximum number of seconds the route should wait while attempting to acquire a session lock.
-	 * 指示路由在尝试获取会话锁时应等待的最大秒数
      *
      * @var int|null
      */
@@ -133,7 +121,6 @@ class Route
 
     /**
      * The computed gathered middleware.
-	 * 计算集合中间件
      *
      * @var array|null
      */
@@ -141,7 +128,6 @@ class Route
 
     /**
      * The compiled version of the route.
-	 * 路由的编译版本
      *
      * @var \Symfony\Component\Routing\CompiledRoute
      */
@@ -149,7 +135,6 @@ class Route
 
     /**
      * The router instance used by the route.
-	 * 路由使用的路由器实例
      *
      * @var \Illuminate\Routing\Router
      */
@@ -157,7 +142,6 @@ class Route
 
     /**
      * The container instance used by the route.
-	 * 路由使用的容器实例
      *
      * @var \Illuminate\Container\Container
      */
@@ -165,7 +149,6 @@ class Route
 
     /**
      * The fields that implicit binding should use for a given parameter.
-	 * 隐式绑定应该为给定参数使用的字段
      *
      * @var array
      */
@@ -173,7 +156,6 @@ class Route
 
     /**
      * The validators used by the routes.
-	 * 路由使用的验证器
      *
      * @var array
      */
@@ -181,7 +163,6 @@ class Route
 
     /**
      * Create a new Route instance.
-	 * 创建一个新的Route实例
      *
      * @param  array|string  $methods
      * @param  string  $uri
@@ -203,7 +184,6 @@ class Route
 
     /**
      * Parse the route action into a standard array.
-	 * 将路由操作解析成一个标准数组
      *
      * @param  callable|array|null  $action
      * @return array
@@ -217,7 +197,6 @@ class Route
 
     /**
      * Run the route action and return the response.
-	 * 运行路由操作并返回响应
      *
      * @return mixed
      */
@@ -238,7 +217,6 @@ class Route
 
     /**
      * Checks whether the route's action is a controller.
-	 * 检查路由的动作是否为控制器
      *
      * @return bool
      */
@@ -249,7 +227,6 @@ class Route
 
     /**
      * Run the route action and return the response.
-	 * 运行路由操作并返回响应
      *
      * @return mixed
      */
@@ -261,14 +238,11 @@ class Route
             $callable = unserialize($this->action['uses'])->getClosure();
         }
 
-        return $callable(...array_values($this->resolveMethodDependencies(
-            $this->parametersWithoutNulls(), new ReflectionFunction($callable)
-        )));
+        return $this->container[CallableDispatcher::class]->dispatch($this, $callable);
     }
 
     /**
      * Determine if the route action is a serialized Closure.
-	 * 确定路由操作是否是一个序列化的闭包
      *
      * @return bool
      */
@@ -279,7 +253,6 @@ class Route
 
     /**
      * Run the route action and return the response.
-	 * 运行路由操作并返回响应
      *
      * @return mixed
      *
@@ -294,14 +267,13 @@ class Route
 
     /**
      * Get the controller instance for the route.
-	 * 得到路由的控制器实例
      *
      * @return mixed
      */
     public function getController()
     {
         if (! $this->controller) {
-            $class = $this->parseControllerCallback()[0];
+            $class = $this->getControllerClass();
 
             $this->controller = $this->container->make(ltrim($class, '\\'));
         }
@@ -310,8 +282,17 @@ class Route
     }
 
     /**
+     * Get the controller class used for the route.
+     *
+     * @return string
+     */
+    public function getControllerClass()
+    {
+        return $this->parseControllerCallback()[0];
+    }
+
+    /**
      * Get the controller method used for the route.
-	 * 获取用于路由的控制器方法
      *
      * @return string
      */
@@ -322,7 +303,6 @@ class Route
 
     /**
      * Parse the controller.
-	 * 解析控制器
      *
      * @return array
      */
@@ -333,7 +313,6 @@ class Route
 
     /**
      * Flush the cached container instance on the route.
-	 * 刷新路由上缓存的容器实例
      *
      * @return void
      */
@@ -345,7 +324,6 @@ class Route
 
     /**
      * Determine if the route matches a given request.
-	 * 确定路由是否与给定请求匹配
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  bool  $includingMethod
@@ -370,7 +348,6 @@ class Route
 
     /**
      * Compile the route into a Symfony CompiledRoute instance.
-	 * 将路由编译成一个Symfony CompiledRoute实例
      *
      * @return \Symfony\Component\Routing\CompiledRoute
      */
@@ -385,7 +362,6 @@ class Route
 
     /**
      * Bind the route to a given request for execution.
-	 * 将路由绑定到给定的执行请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @return $this
@@ -404,7 +380,6 @@ class Route
 
     /**
      * Determine if the route has parameters.
-	 * 确定路由是否有参数
      *
      * @return bool
      */
@@ -415,7 +390,6 @@ class Route
 
     /**
      * Determine a given parameter exists from the route.
-	 * 从路由中确定给定参数是否存在
      *
      * @param  string  $name
      * @return bool
@@ -431,7 +405,6 @@ class Route
 
     /**
      * Get a given parameter from the route.
-	 * 从路由中获取给定的参数
      *
      * @param  string  $name
      * @param  string|object|null  $default
@@ -444,7 +417,6 @@ class Route
 
     /**
      * Get original value of a given parameter from the route.
-	 * 从路由中获取给定参数的原始值
      *
      * @param  string  $name
      * @param  string|null  $default
@@ -457,7 +429,6 @@ class Route
 
     /**
      * Set a parameter to the given value.
-	 * 将参数设置为给定值
      *
      * @param  string  $name
      * @param  string|object|null  $value
@@ -472,7 +443,6 @@ class Route
 
     /**
      * Unset a parameter on the route if it is set.
-	 * 如果路由上设置了某个参数，则取消该参数。
      *
      * @param  string  $name
      * @return void
@@ -486,7 +456,6 @@ class Route
 
     /**
      * Get the key / value list of parameters for the route.
-	 * 获取路由参数的键/值列表
      *
      * @return array
      *
@@ -503,7 +472,6 @@ class Route
 
     /**
      * Get the key / value list of original parameters for the route.
-	 * 获取路由原始参数的键/值列表
      *
      * @return array
      *
@@ -520,20 +488,16 @@ class Route
 
     /**
      * Get the key / value list of parameters without null values.
-	 * 获取不带空值的参数的键/值列表
      *
      * @return array
      */
     public function parametersWithoutNulls()
     {
-        return array_filter($this->parameters(), function ($p) {
-            return ! is_null($p);
-        });
+        return array_filter($this->parameters(), fn ($p) => ! is_null($p));
     }
 
     /**
      * Get all of the parameter names for the route.
-	 * 得到路由的所有参数名
      *
      * @return array
      */
@@ -548,7 +512,6 @@ class Route
 
     /**
      * Get the parameter names for the route.
-	 * 得到路由的参数名
      *
      * @return array
      */
@@ -556,26 +519,26 @@ class Route
     {
         preg_match_all('/\{(.*?)\}/', $this->getDomain().$this->uri, $matches);
 
-        return array_map(function ($m) {
-            return trim($m, '?');
-        }, $matches[1]);
+        return array_map(fn ($m) => trim($m, '?'), $matches[1]);
     }
 
     /**
      * Get the parameters that are listed in the route / controller signature.
-	 * 得到路由/控制器签名中列出的参数
      *
-     * @param  string|null  $subClass
+     * @param  array  $conditions
      * @return array
      */
-    public function signatureParameters($subClass = null)
+    public function signatureParameters($conditions = [])
     {
-        return RouteSignatureParameters::fromAction($this->action, $subClass);
+        if (is_string($conditions)) {
+            $conditions = ['subClass' => $conditions];
+        }
+
+        return RouteSignatureParameters::fromAction($this->action, $conditions);
     }
 
     /**
      * Get the binding field for the given parameter.
-	 * 得到给定参数的绑定字段
      *
      * @param  string|int  $parameter
      * @return string|null
@@ -589,7 +552,6 @@ class Route
 
     /**
      * Get the binding fields for the route.
-	 * 获取路由的绑定字段
      *
      * @return array
      */
@@ -600,7 +562,6 @@ class Route
 
     /**
      * Set the binding fields for the route.
-	 * 设置路由的绑定字段
      *
      * @param  array  $bindingFields
      * @return $this
@@ -614,7 +575,6 @@ class Route
 
     /**
      * Get the parent parameter of the given parameter.
-	 * 得到给定参数的父参数
      *
      * @param  string  $parameter
      * @return string
@@ -632,7 +592,6 @@ class Route
 
     /**
      * Allow "trashed" models to be retrieved when resolving implicit model bindings for this route.
-	 * 在解析此路由的隐式模型绑定时，允许检索"垃圾"模型。
      *
      * @param  bool  $withTrashed
      * @return $this
@@ -646,7 +605,6 @@ class Route
 
     /**
      * Determines if the route allows "trashed" models to be retrieved when resolving implicit model bindings.
-	 * 确定路由是否允许在解析隐式模型绑定时检索"废弃"模型
      *
      * @return bool
      */
@@ -657,7 +615,6 @@ class Route
 
     /**
      * Set a default value for the route.
-	 * 设置路由的缺省值
      *
      * @param  string  $key
      * @param  mixed  $value
@@ -672,7 +629,6 @@ class Route
 
     /**
      * Set the default values for the route.
-	 * 配置路由的缺省值
      *
      * @param  array  $defaults
      * @return $this
@@ -686,7 +642,6 @@ class Route
 
     /**
      * Set a regular expression requirement on the route.
-	 * 在路由上配置正则表达式要求
      *
      * @param  array|string  $name
      * @param  string|null  $expression
@@ -703,7 +658,6 @@ class Route
 
     /**
      * Parse arguments to the where method into an array.
-	 * 将where方法的参数解析到数组中
      *
      * @param  array|string  $name
      * @param  string  $expression
@@ -716,7 +670,6 @@ class Route
 
     /**
      * Set a list of regular expression requirements on the route.
-	 * 设置路由上的正则表达式需求列表
      *
      * @param  array  $wheres
      * @return $this
@@ -732,7 +685,6 @@ class Route
 
     /**
      * Mark this route as a fallback route.
-	 * 把这条路线标记为退路
      *
      * @return $this
      */
@@ -745,7 +697,6 @@ class Route
 
     /**
      * Set the fallback value.
-	 * 设置回退值
      *
      * @param  bool  $isFallback
      * @return $this
@@ -759,7 +710,6 @@ class Route
 
     /**
      * Get the HTTP verbs the route responds to.
-	 * 得到路由响应的HTTP动词
      *
      * @return array
      */
@@ -770,7 +720,6 @@ class Route
 
     /**
      * Determine if the route only responds to HTTP requests.
-	 * 确定路由是否只响应HTTP请求
      *
      * @return bool
      */
@@ -781,7 +730,6 @@ class Route
 
     /**
      * Determine if the route only responds to HTTPS requests.
-	 * 确定路由是否只响应HTTPS请求
      *
      * @return bool
      */
@@ -792,7 +740,6 @@ class Route
 
     /**
      * Determine if the route only responds to HTTPS requests.
-	 * 确定路由是否只响应HTTPS请求
      *
      * @return bool
      */
@@ -803,7 +750,6 @@ class Route
 
     /**
      * Get or set the domain for the route.
-	 * 获取或设置路由的域
      *
      * @param  string|null  $domain
      * @return $this|string|null
@@ -827,7 +773,6 @@ class Route
 
     /**
      * Get the domain defined for the route.
-	 * 得到为路由定义的域
      *
      * @return string|null
      */
@@ -839,7 +784,6 @@ class Route
 
     /**
      * Get the prefix of the route instance.
-	 * 得到路由实例的前缀
      *
      * @return string|null
      */
@@ -850,14 +794,13 @@ class Route
 
     /**
      * Add a prefix to the route URI.
-	 * 为路由URI添加前缀
      *
      * @param  string  $prefix
      * @return $this
      */
     public function prefix($prefix)
     {
-        $prefix = $prefix ?? '';
+        $prefix ??= '';
 
         $this->updatePrefixOnAction($prefix);
 
@@ -868,7 +811,6 @@ class Route
 
     /**
      * Update the "prefix" attribute on the action array.
-	 * 更新动作数组中的"prefix"属性
      *
      * @param  string  $prefix
      * @return void
@@ -882,7 +824,6 @@ class Route
 
     /**
      * Get the URI associated with the route.
-	 * 获取与路由关联的URI
      *
      * @return string
      */
@@ -893,7 +834,6 @@ class Route
 
     /**
      * Set the URI that the route responds to.
-	 * 设置路由响应的URI
      *
      * @param  string  $uri
      * @return $this
@@ -907,7 +847,6 @@ class Route
 
     /**
      * Parse the route URI and normalize / store any implicit binding fields.
-	 * 解析路由URI并规范化/存储任何隐式绑定字段
      *
      * @param  string  $uri
      * @return string
@@ -923,7 +862,6 @@ class Route
 
     /**
      * Get the name of the route instance.
-	 * 获取路由实例的名称
      *
      * @return string|null
      */
@@ -934,7 +872,6 @@ class Route
 
     /**
      * Add or change the route name.
-	 * 添加或修改路由名称
      *
      * @param  string  $name
      * @return $this
@@ -948,7 +885,6 @@ class Route
 
     /**
      * Determine whether the route's name matches the given patterns.
-	 * 确定路由的名称是否与给定的模式匹配
      *
      * @param  mixed  ...$patterns
      * @return bool
@@ -970,7 +906,6 @@ class Route
 
     /**
      * Set the handler for the route.
-	 * 设置路由的处理程序
      *
      * @param  \Closure|array|string  $action
      * @return $this
@@ -991,7 +926,6 @@ class Route
 
     /**
      * Parse a string based action for the "uses" fluent method.
-	 * 为"uses"流畅方法解析一个基于字符串的动作
      *
      * @param  string  $action
      * @return string
@@ -1000,7 +934,7 @@ class Route
     {
         $groupStack = last($this->router->getGroupStack());
 
-        if (isset($groupStack['namespace']) && strpos($action, '\\') !== 0) {
+        if (isset($groupStack['namespace']) && ! str_starts_with($action, '\\')) {
             return $groupStack['namespace'].'\\'.$action;
         }
 
@@ -1009,7 +943,6 @@ class Route
 
     /**
      * Get the action name for the route.
-	 * 得到路由的动作名称
      *
      * @return string
      */
@@ -1020,7 +953,6 @@ class Route
 
     /**
      * Get the method name of the route action.
-	 * 得到路由操作的方法名
      *
      * @return string
      */
@@ -1031,7 +963,6 @@ class Route
 
     /**
      * Get the action array or one of its properties for the route.
-	 * 获取该路由的动作数组或其中一个属性
      *
      * @param  string|null  $key
      * @return mixed
@@ -1043,7 +974,6 @@ class Route
 
     /**
      * Set the action array for the route.
-	 * 设置路由的动作数组
      *
      * @param  array  $action
      * @return $this
@@ -1061,7 +991,6 @@ class Route
 
     /**
      * Get the value of the action that should be taken on a missing model exception.
-	 * 获取应该对缺失模型异常采取的操作的值
      *
      * @return \Closure|null
      */
@@ -1071,14 +1000,12 @@ class Route
 
         return is_string($missing) &&
             Str::startsWith($missing, [
-                'C:32:"Opis\\Closure\\SerializableClosure',
                 'O:47:"Laravel\\SerializableClosure\\SerializableClosure',
             ]) ? unserialize($missing) : $missing;
     }
 
     /**
      * Define the callable that should be invoked on a missing model exception.
-	 * 定义在缺失模型异常时应该调用的可调用对象
      *
      * @param  \Closure  $missing
      * @return $this
@@ -1092,7 +1019,6 @@ class Route
 
     /**
      * Get all middleware, including the ones from the controller.
-	 * 获取所有中间件，包括来自控制器的中间件。
      *
      * @return array
      */
@@ -1111,7 +1037,6 @@ class Route
 
     /**
      * Get or set the middlewares attached to the route.
-	 * 获取或设置附加到路由的中间件
      *
      * @param  array|string|null  $middleware
      * @return $this|array
@@ -1139,7 +1064,6 @@ class Route
 
     /**
      * Specify that the "Authorize" / "can" middleware should be applied to the route with the given options.
-	 * 指定应该将"Authorize"/"can"中间件应用于具有给定选项的路由
      *
      * @param  string  $ability
      * @param  array|string  $models
@@ -1154,7 +1078,6 @@ class Route
 
     /**
      * Get the middleware for the route's controller.
-	 * 得到路由控制器的中间件
      *
      * @return array
      */
@@ -1164,17 +1087,47 @@ class Route
             return [];
         }
 
-        return $this->controllerDispatcher()->getMiddleware(
-            $this->getController(), $this->getControllerMethod()
-        );
+        [$controllerClass, $controllerMethod] = [
+            $this->getControllerClass(),
+            $this->getControllerMethod(),
+        ];
+
+        if (is_a($controllerClass, HasMiddleware::class, true)) {
+            return $this->staticallyProvidedControllerMiddleware(
+                $controllerClass, $controllerMethod
+            );
+        }
+
+        if (method_exists($controllerClass, 'getMiddleware')) {
+            return $this->controllerDispatcher()->getMiddleware(
+                $this->getController(), $controllerMethod
+            );
+        }
+
+        return [];
+    }
+
+    /**
+     * Get the statically provided controller middleware for the given class and method.
+     *
+     * @param  string  $class
+     * @param  string  $method
+     * @return array
+     */
+    protected function staticallyProvidedControllerMiddleware(string $class, string $method)
+    {
+        return collect($class::middleware())->reject(function ($middleware) use ($method) {
+            return $this->controllerDispatcher()::methodExcludedByOptions(
+                $method, ['only' => $middleware->only, 'except' => $middleware->except]
+            );
+        })->map->middleware->values()->all();
     }
 
     /**
      * Specify middleware that should be removed from the given route.
-	 * 指定应该从给定路由中删除的中间件
      *
      * @param  array|string  $middleware
-     * @return $this|array
+     * @return $this
      */
     public function withoutMiddleware($middleware)
     {
@@ -1187,7 +1140,6 @@ class Route
 
     /**
      * Get the middleware should be removed from the route.
-	 * 得到应该从路由中被移除的中间件
      *
      * @return array
      */
@@ -1198,9 +1150,8 @@ class Route
 
     /**
      * Indicate that the route should enforce scoping of multiple implicit Eloquent bindings.
-	 * 指示路由应该强制多个隐式Eloquent绑定的作用域
      *
-     * @return bool
+     * @return $this
      */
     public function scopeBindings()
     {
@@ -1210,8 +1161,19 @@ class Route
     }
 
     /**
+     * Indicate that the route should not enforce scoping of multiple implicit Eloquent bindings.
+     *
+     * @return $this
+     */
+    public function withoutScopedBindings()
+    {
+        $this->action['scope_bindings'] = false;
+
+        return $this;
+    }
+
+    /**
      * Determine if the route should enforce scoping of multiple implicit Eloquent bindings.
-	 * 确定路由是否应该强制多个隐式Eloquent绑定的作用域
      *
      * @return bool
      */
@@ -1221,8 +1183,17 @@ class Route
     }
 
     /**
+     * Determine if the route should prevent scoping of multiple implicit Eloquent bindings.
+     *
+     * @return bool
+     */
+    public function preventsScopedBindings()
+    {
+        return isset($this->action['scope_bindings']) && $this->action['scope_bindings'] === false;
+    }
+
+    /**
      * Specify that the route should not allow concurrent requests from the same session.
-	 * 指定路由不允许来自同一会话的并发请求
      *
      * @param  int|null  $lockSeconds
      * @param  int|null  $waitSeconds
@@ -1238,7 +1209,6 @@ class Route
 
     /**
      * Specify that the route should allow concurrent requests from the same session.
-	 * 指定路由应该允许来自同一会话的并发请求
      *
      * @return $this
      */
@@ -1249,7 +1219,6 @@ class Route
 
     /**
      * Get the maximum number of seconds the route's session lock should be held for.
-	 * 得到路由会话锁应该保持的最大秒数
      *
      * @return int|null
      */
@@ -1260,7 +1229,6 @@ class Route
 
     /**
      * Get the maximum number of seconds to wait while attempting to acquire a session lock.
-	 * 获取尝试获取会话锁时等待的最大秒数
      *
      * @return int|null
      */
@@ -1271,7 +1239,6 @@ class Route
 
     /**
      * Get the dispatcher for the route's controller.
-	 * 获取路由控制器的调度程序
      *
      * @return \Illuminate\Routing\Contracts\ControllerDispatcher
      */
@@ -1286,7 +1253,6 @@ class Route
 
     /**
      * Get the route validators for the instance.
-	 * 获取实例的路由验证器
      *
      * @return array
      */
@@ -1299,7 +1265,6 @@ class Route
         // To match the route, we will use a chain of responsibility pattern with the
         // validator implementations. We will spin through each one making sure it
         // passes and then we will know if the route as a whole matches request.
-		// 为了匹配路由，我们将使用责任链模式。
         return static::$validators = [
             new UriValidator, new MethodValidator,
             new SchemeValidator, new HostValidator,
@@ -1308,7 +1273,6 @@ class Route
 
     /**
      * Convert the route to a Symfony route.
-	 * 将路由转换为Symfony路由
      *
      * @return \Symfony\Component\Routing\Route
      */
@@ -1316,15 +1280,13 @@ class Route
     {
         return new SymfonyRoute(
             preg_replace('/\{(\w+?)\?\}/', '{$1}', $this->uri()), $this->getOptionalParameterNames(),
-            $this->wheres, ['utf8' => true, 'action' => $this->action],
+            $this->wheres, ['utf8' => true],
             $this->getDomain() ?: '', [], $this->methods
         );
     }
 
     /**
      * Get the optional parameter names for the route.
-	 * 获取路由的可选参数名
-	 * 
      *
      * @return array
      */
@@ -1337,7 +1299,6 @@ class Route
 
     /**
      * Get the compiled version of the route.
-	 * 获取路由的编译版本
      *
      * @return \Symfony\Component\Routing\CompiledRoute
      */
@@ -1348,7 +1309,6 @@ class Route
 
     /**
      * Set the router instance on the route.
-	 * 设置路由上的router实例
      *
      * @param  \Illuminate\Routing\Router  $router
      * @return $this
@@ -1362,7 +1322,6 @@ class Route
 
     /**
      * Set the container instance on the route.
-	 * 在路由上设置容器实例
      *
      * @param  \Illuminate\Container\Container  $container
      * @return $this
@@ -1376,7 +1335,6 @@ class Route
 
     /**
      * Prepare the route instance for serialization.
-	 * 为序列化准备路由实例
      *
      * @return void
      *
@@ -1385,16 +1343,14 @@ class Route
     public function prepareForSerialization()
     {
         if ($this->action['uses'] instanceof Closure) {
-            $this->action['uses'] = serialize(\PHP_VERSION_ID < 70400
-                ? new OpisSerializableClosure($this->action['uses'])
-                : new SerializableClosure($this->action['uses'])
+            $this->action['uses'] = serialize(
+                new SerializableClosure($this->action['uses'])
             );
         }
 
         if (isset($this->action['missing']) && $this->action['missing'] instanceof Closure) {
-            $this->action['missing'] = serialize(\PHP_VERSION_ID < 70400
-                ? new OpisSerializableClosure($this->action['missing'])
-                : new SerializableClosure($this->action['missing'])
+            $this->action['missing'] = serialize(
+                new SerializableClosure($this->action['missing'])
             );
         }
 
@@ -1405,7 +1361,6 @@ class Route
 
     /**
      * Dynamically access route parameters.
-	 * 动态访问路由参数
      *
      * @param  string  $key
      * @return mixed

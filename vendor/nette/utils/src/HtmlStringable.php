@@ -1,7 +1,4 @@
 <?php
-/**
- * Nette，Html 可伸缩的
- */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)

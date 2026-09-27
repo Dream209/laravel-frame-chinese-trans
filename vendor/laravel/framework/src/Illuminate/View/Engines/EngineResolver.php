@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，视图，引擎，引擎解析器
- */
 
 namespace Illuminate\View\Engines;
 
@@ -12,7 +9,6 @@ class EngineResolver
 {
     /**
      * The array of engine resolvers.
-	 * 引擎解析器数组
      *
      * @var array
      */
@@ -20,7 +16,6 @@ class EngineResolver
 
     /**
      * The resolved engine instances.
-	 * 已解析的引擎实例
      *
      * @var array
      */
@@ -28,7 +23,6 @@ class EngineResolver
 
     /**
      * Register a new engine resolver.
-	 * 注册一个新的引擎解析器
      *
      * The engine string typically corresponds to a file extension.
      *
@@ -45,7 +39,6 @@ class EngineResolver
 
     /**
      * Resolve an engine instance by name.
-	 * 按名称解析引擎实例
      *
      * @param  string  $engine
      * @return \Illuminate\Contracts\View\Engine
@@ -67,7 +60,6 @@ class EngineResolver
 
     /**
      * Remove a resolved engine.
-	 * 移除已解析的引擎
      *
      * @param  string  $engine
      * @return void

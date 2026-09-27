@@ -6,12 +6,12 @@
 namespace Illuminate\Http\Resources;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 trait ConditionallyLoadsAttributes
 {
     /**
      * Filter the given data, removing any optional values.
-	 * 过滤给定的数据，删除任何可选值。
      *
      * @param  array  $data
      * @return array
@@ -46,7 +46,6 @@ trait ConditionallyLoadsAttributes
 
     /**
      * Merge the given data in at the given index.
-	 * 在给定的索引处合并给定的数据
      *
      * @param  array  $data
      * @param  int  $index
@@ -70,7 +69,6 @@ trait ConditionallyLoadsAttributes
 
     /**
      * Remove the missing values from the filtered data.
-	 * 从过滤的数据中删除缺失的值
      *
      * @param  array  $data
      * @return array
@@ -98,8 +96,7 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
-     * Retrieve a value based on a given condition.
-	 * 根据给定条件检索值
+     * Retrieve a value if the given "condition" is truthy.
      *
      * @param  bool  $condition
      * @param  mixed  $value
@@ -116,8 +113,22 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
+     * Retrieve a value if the given "condition" is falsy.
+     *
+     * @param  bool  $condition
+     * @param  mixed  $value
+     * @param  mixed  $default
+     * @return \Illuminate\Http\Resources\MissingValue|mixed
+     */
+    public function unless($condition, $value, $default = null)
+    {
+        $arguments = func_num_args() === 2 ? [$value] : [$value, $default];
+
+        return $this->when(! $condition, ...$arguments);
+    }
+
+    /**
      * Merge a value into the array.
-	 * 合并值到数组中
      *
      * @param  mixed  $value
      * @return \Illuminate\Http\Resources\MergeValue|mixed
@@ -128,8 +139,7 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
-     * Merge a value based on a given condition.
-	 * 根据给定条件合并一个值
+     * Merge a value if the given condition is truthy.
      *
      * @param  bool  $condition
      * @param  mixed  $value
@@ -141,8 +151,19 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
+     * Merge a value unless the given condition is truthy.
+     *
+     * @param  bool  $condition
+     * @param  mixed  $value
+     * @return \Illuminate\Http\Resources\MergeValue|mixed
+     */
+    protected function mergeUnless($condition, $value)
+    {
+        return ! $condition ? new MergeValue(value($value)) : new MissingValue;
+    }
+
+    /**
      * Merge the given attributes.
-	 * 合并给定的属性
      *
      * @param  array  $attributes
      * @return \Illuminate\Http\Resources\MergeValue
@@ -155,8 +176,58 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
+     * Retrieve an attribute if it exists on the resource.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @param  mixed  $default
+     * @return \Illuminate\Http\Resources\MissingValue|mixed
+     */
+    public function whenHas($attribute, $value = null, $default = null)
+    {
+        if (func_num_args() < 3) {
+            $default = new MissingValue;
+        }
+
+        if (! array_key_exists($attribute, $this->resource->getAttributes())) {
+            return value($default);
+        }
+
+        return func_num_args() === 1
+                ? $this->resource->{$attribute}
+                : value($value, $this->resource->{$attribute});
+    }
+
+    /**
+     * Retrieve a model attribute if it is null.
+     *
+     * @param  mixed  $value
+     * @param  mixed  $default
+     * @return \Illuminate\Http\Resources\MissingValue|mixed
+     */
+    protected function whenNull($value, $default = null)
+    {
+        $arguments = func_num_args() == 1 ? [$value] : [$value, $default];
+
+        return $this->when(is_null($value), ...$arguments);
+    }
+
+    /**
+     * Retrieve a model attribute if it is not null.
+     *
+     * @param  mixed  $value
+     * @param  mixed  $default
+     * @return \Illuminate\Http\Resources\MissingValue|mixed
+     */
+    protected function whenNotNull($value, $default = null)
+    {
+        $arguments = func_num_args() == 1 ? [$value] : [$value, $default];
+
+        return $this->when(! is_null($value), ...$arguments);
+    }
+
+    /**
      * Retrieve an accessor when it has been appended.
-	 * 在追加访问器时检索访问器
      *
      * @param  string  $attribute
      * @param  mixed  $value
@@ -174,7 +245,6 @@ trait ConditionallyLoadsAttributes
 
     /**
      * Retrieve a relationship if it has been loaded.
-	 * 检索已加载的关系
      *
      * @param  string  $relationship
      * @param  mixed  $value
@@ -203,8 +273,38 @@ trait ConditionallyLoadsAttributes
     }
 
     /**
+     * Retrieve a relationship count if it exists.
+     *
+     * @param  string  $relationship
+     * @param  mixed  $value
+     * @param  mixed  $default
+     * @return \Illuminate\Http\Resources\MissingValue|mixed
+     */
+    public function whenCounted($relationship, $value = null, $default = null)
+    {
+        if (func_num_args() < 3) {
+            $default = new MissingValue;
+        }
+
+        $attribute = (string) Str::of($relationship)->snake()->finish('_count');
+
+        if (! isset($this->resource->getAttributes()[$attribute])) {
+            return value($default);
+        }
+
+        if (func_num_args() === 1) {
+            return $this->resource->{$attribute};
+        }
+
+        if ($this->resource->{$attribute} === null) {
+            return;
+        }
+
+        return value($value, $this->resource->{$attribute});
+    }
+
+    /**
      * Execute a callback if the given pivot table has been loaded.
-	 * 如果已加载给定的数据透视表，则执行回调。
      *
      * @param  string  $table
      * @param  mixed  $value
@@ -218,7 +318,6 @@ trait ConditionallyLoadsAttributes
 
     /**
      * Execute a callback if the given pivot table with a custom accessor has been loaded.
-	 * 如果加载了带有自定义访问器的数据透视表，则执行回调。
      *
      * @param  string  $accessor
      * @param  string  $table
@@ -233,7 +332,7 @@ trait ConditionallyLoadsAttributes
         }
 
         return $this->when(
-            $this->resource->$accessor &&
+            isset($this->resource->$accessor) &&
             ($this->resource->$accessor instanceof $table ||
             $this->resource->$accessor->getTable() === $table),
             ...[$value, $default]
@@ -242,7 +341,6 @@ trait ConditionallyLoadsAttributes
 
     /**
      * Transform the given value if it is present.
-	 * 如果给定值存在，则对其进行转换。
      *
      * @param  mixed  $value
      * @param  callable  $callback

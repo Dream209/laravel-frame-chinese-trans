@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，分页，游标分页器抽象类
+ * Illuminate，分页，游标分页器抽象
  */
 
 namespace Illuminate\Pagination;
@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\Tappable;
+use Traversable;
 
 /**
  * @mixin \Illuminate\Support\Collection
@@ -27,7 +28,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * All of the items being paginated.
-	 * 所有被分页的项
      *
      * @var \Illuminate\Support\Collection
      */
@@ -35,7 +35,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The number of items to be shown per page.
-	 * 每页显示的条目数
      *
      * @var int
      */
@@ -43,7 +42,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The base path to assign to all URLs.
-	 * 分配给所有url的基本路径
      *
      * @var string
      */
@@ -51,7 +49,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The query parameters to add to all URLs.
-	 * 要添加到所有url的查询参数
      *
      * @var array
      */
@@ -59,7 +56,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The URL fragment to add to all URLs.
-	 * 要添加到所有URL的URL片段
      *
      * @var string|null
      */
@@ -67,7 +63,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The cursor string variable used to store the page.
-	 * 用于存储页面的游标字符串变量
      *
      * @var string
      */
@@ -75,7 +70,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The current cursor.
-	 * 当前游标
      *
      * @var \Illuminate\Pagination\Cursor|null
      */
@@ -83,7 +77,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The paginator parameters for the cursor.
-	 * 游标的分页器参数
      *
      * @var array
      */
@@ -91,7 +84,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The paginator options.
-	 * 分页器选项
      *
      * @var array
      */
@@ -99,7 +91,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The current cursor resolver callback.
-	 * 当前游标解析器回调
      *
      * @var \Closure
      */
@@ -107,7 +98,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the URL for a given cursor.
-	 * 获取给定游标的URL
      *
      * @param  \Illuminate\Pagination\Cursor|null  $cursor
      * @return string
@@ -117,7 +107,6 @@ abstract class AbstractCursorPaginator implements Htmlable
         // If we have any extra query string key / value pairs that need to be added
         // onto the URL, we will put them in query string form and then attach it
         // to the URL. This allows for extra information like sortings storage.
-		// 如果我们有任何额外的查询字符串键/值对需要添加到URL，我们将把它们放在查询字符串的形式，然后附加它到URL。
         $parameters = is_null($cursor) ? [] : [$this->cursorName => $cursor->encode()];
 
         if (count($this->query) > 0) {
@@ -125,14 +114,13 @@ abstract class AbstractCursorPaginator implements Htmlable
         }
 
         return $this->path()
-            .(Str::contains($this->path(), '?') ? '&' : '?')
+            .(str_contains($this->path(), '?') ? '&' : '?')
             .Arr::query($parameters)
             .$this->buildFragment();
     }
 
     /**
      * Get the URL for the previous page.
-	 * 获取前一页的URL
      *
      * @return string|null
      */
@@ -147,7 +135,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * The URL for the next page, or null.
-	 * 下一页的URL，或者为空。
      *
      * @return string|null
      */
@@ -162,7 +149,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the "cursor" that points to the previous set of items.
-	 * 获取指向前一组项的"游标"
      *
      * @return \Illuminate\Pagination\Cursor|null
      */
@@ -182,7 +168,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the "cursor" that points to the next set of items.
-	 * 得到指向下一组项目的"光标"
      *
      * @return \Illuminate\Pagination\Cursor|null
      */
@@ -202,7 +187,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get a cursor instance for the given item.
-	 * 得到给定项的游标实例
      *
      * @param  \ArrayAccess|\stdClass  $item
      * @param  bool  $isNext
@@ -215,7 +199,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the cursor parameters for a given object.
-	 * 获取给定对象的游标参数
      *
      * @param  \ArrayAccess|\stdClass  $item
      * @return array
@@ -250,7 +233,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the cursor parameter value from a pivot model if applicable.
-	 * 如果适用，从数据透视模型获取游标参数值。
      *
      * @param  \ArrayAccess|\stdClass  $item
      * @param  string  $parameterName
@@ -271,10 +253,8 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Ensure the parameter is a primitive type.
-	 * 确保参数是基本类型
      *
      * This can resolve issues that arise the developer uses a value object for an attribute.
-	 * 这可以解决开发人员为属性使用值对象时出现的问题
      *
      * @param  mixed  $parameter
      * @return mixed
@@ -288,7 +268,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get / set the URL fragment to be appended to URLs.
-	 * 获取/设置要附加到URL的URL片段
      *
      * @param  string|null  $fragment
      * @return $this|string|null
@@ -306,7 +285,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Add a set of query string values to the paginator.
-	 * 向分页器添加一组查询字符串值
      *
      * @param  array|string|null  $key
      * @param  string|null  $value
@@ -327,7 +305,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Add an array of query string values.
-	 * 添加查询字符串值数组
      *
      * @param  array  $keys
      * @return $this
@@ -343,7 +320,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Add all current query string values to the paginator.
-	 * 将所有当前查询字符串值添加到分页器
      *
      * @return $this
      */
@@ -358,7 +334,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Add a query string value to the paginator.
-	 * 向分页器添加查询字符串值
      *
      * @param  string  $key
      * @param  string  $value
@@ -375,7 +350,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Build the full fragment portion of a URL.
-	 * 构建URL的完整片段部分
      *
      * @return string
      */
@@ -386,7 +360,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Load a set of relationships onto the mixed relationship collection.
-	 * 将一组关系加载到混合关系集合中
      *
      * @param  string  $relation
      * @param  array  $relations
@@ -401,7 +374,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Load a set of relationship counts onto the mixed relationship collection.
-	 * 将一组关系计数加载到混合关系集合上
      *
      * @param  string  $relation
      * @param  array  $relations
@@ -416,7 +388,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the slice of items being paginated.
-	 * 得到正在分页的项的切片
      *
      * @return array
      */
@@ -427,7 +398,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Transform each item in the slice of items using a callback.
-	 * 使用回调转换项片中的每个项
      *
      * @param  callable  $callback
      * @return $this
@@ -441,7 +411,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the number of items shown per page.
-	 * 得到每页显示的项目数
      *
      * @return int
      */
@@ -452,7 +421,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the current cursor being paginated.
-	 * 得到正在分页的当前游标
      *
      * @return \Illuminate\Pagination\Cursor|null
      */
@@ -463,7 +431,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the query string variable used to store the cursor.
-	 * 得到用于存储游标的查询字符串变量
      *
      * @return string
      */
@@ -474,7 +441,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Set the query string variable used to store the cursor.
-	 * 设置用于存储游标的查询字符串变量
      *
      * @param  string  $name
      * @return $this
@@ -488,7 +454,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Set the base path to assign to all URLs.
-	 * 设置分配给所有url的基本路径
      *
      * @param  string  $path
      * @return $this
@@ -500,7 +465,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Set the base path to assign to all URLs.
-	 * 设置分配给所有url的基本路径
      *
      * @param  string  $path
      * @return $this
@@ -514,7 +478,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the base path for paginator generated URLs.
-	 * 获取分页器生成的url的基本路径
      *
      * @return string|null
      */
@@ -525,7 +488,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Resolve the current cursor or return the default value.
-	 * 解析当前游标或返回默认值
      *
      * @param  string  $cursorName
      * @return \Illuminate\Pagination\Cursor|null
@@ -541,7 +503,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Set the current cursor resolver callback.
-	 * 设置当前游标解析器回调
      *
      * @param  \Closure  $resolver
      * @return void
@@ -553,7 +514,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get an instance of the view factory from the resolver.
-	 * 从解析器获取视图工厂的实例
      *
      * @return \Illuminate\Contracts\View\Factory
      */
@@ -564,19 +524,16 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get an iterator for the items.
-	 * 获取项的迭代器
      *
      * @return \ArrayIterator
      */
-    #[\ReturnTypeWillChange]
-    public function getIterator()
+    public function getIterator(): Traversable
     {
         return $this->items->getIterator();
     }
 
     /**
      * Determine if the list of items is empty.
-	 * 确定项目列表是否为空
      *
      * @return bool
      */
@@ -587,7 +544,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Determine if the list of items is not empty.
-	 * 确定项目列表是否为空
      *
      * @return bool
      */
@@ -598,19 +554,16 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the number of items for the current page.
-	 * 得到当前页面的项数
      *
      * @return int
      */
-    #[\ReturnTypeWillChange]
-    public function count()
+    public function count(): int
     {
         return $this->items->count();
     }
 
     /**
      * Get the paginator's underlying collection.
-	 * 得到分页器的底层集合
      *
      * @return \Illuminate\Support\Collection
      */
@@ -621,7 +574,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Set the paginator's underlying collection.
-	 * 设置分页器的基础集合
      *
      * @param  \Illuminate\Support\Collection  $collection
      * @return $this
@@ -635,7 +587,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Get the paginator options.
-	 * 获取分页器选项
      *
      * @return array
      */
@@ -646,60 +597,51 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Determine if the given item exists.
-	 * 确定给定项是否存在
      *
      * @param  mixed  $key
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($key)
+    public function offsetExists($key): bool
     {
         return $this->items->has($key);
     }
 
     /**
      * Get the item at the given offset.
-	 * 得到给定偏移量处的项
      *
      * @param  mixed  $key
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($key)
+    public function offsetGet($key): mixed
     {
         return $this->items->get($key);
     }
 
     /**
      * Set the item at the given offset.
-	 * 在给定的偏移量处设置项
      *
      * @param  mixed  $key
      * @param  mixed  $value
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($key, $value)
+    public function offsetSet($key, $value): void
     {
         $this->items->put($key, $value);
     }
 
     /**
      * Unset the item at the given key.
-	 * 取消给定键处的项设置
      *
      * @param  mixed  $key
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($key)
+    public function offsetUnset($key): void
     {
         $this->items->forget($key);
     }
 
     /**
      * Render the contents of the paginator to HTML.
-	 * 将分页器的内容呈现为HTML
      *
      * @return string
      */
@@ -710,7 +652,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Make dynamic calls into the collection.
-	 * 对集合进行动态调用
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -723,7 +664,6 @@ abstract class AbstractCursorPaginator implements Htmlable
 
     /**
      * Render the contents of the paginator when casting to a string.
-	 * 在转换为字符串时呈现分页器的内容
      *
      * @return string
      */

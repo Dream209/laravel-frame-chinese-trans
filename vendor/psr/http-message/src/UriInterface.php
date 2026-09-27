@@ -1,7 +1,4 @@
 <?php
-/**
- * Psr，Http，消息，Uri 接口
- */
 
 namespace Psr\Http\Message;
 
@@ -29,7 +26,6 @@ interface UriInterface
 {
     /**
      * Retrieve the scheme component of the URI.
-	 * 检索URI的模式组件。
      *
      * If no scheme is present, this method MUST return an empty string.
      *
@@ -46,7 +42,6 @@ interface UriInterface
 
     /**
      * Retrieve the authority component of the URI.
-	 * 检索URI的权限组件。
      *
      * If no authority information is present, this method MUST return an empty
      * string.
@@ -67,7 +62,6 @@ interface UriInterface
 
     /**
      * Retrieve the user information component of the URI.
-	 * 检索URI的用户信息组件。
      *
      * If no user information is present, this method MUST return an empty
      * string.
@@ -85,7 +79,6 @@ interface UriInterface
 
     /**
      * Retrieve the host component of the URI.
-	 * 检索URI的主机组件
      *
      * If no host is present, this method MUST return an empty string.
      *
@@ -99,7 +92,6 @@ interface UriInterface
 
     /**
      * Retrieve the port component of the URI.
-	 * 检索URI的端口组件。
      *
      * If a port is present, and it is non-standard for the current scheme,
      * this method MUST return it as an integer. If the port is the standard port
@@ -117,7 +109,6 @@ interface UriInterface
 
     /**
      * Retrieve the path component of the URI.
-	 * 检索URI的路径组件。
      *
      * The path can either be empty or absolute (starting with a slash) or
      * rootless (not starting with a slash). Implementations MUST support all
@@ -292,7 +283,6 @@ interface UriInterface
 
     /**
      * Return an instance with the specified URI fragment.
-	 * 返回具有指定URI片段的实例。
      *
      * This method MUST retain the state of the current instance, and return
      * an instance that contains the specified URI fragment.
@@ -309,7 +299,6 @@ interface UriInterface
 
     /**
      * Return the string representation as a URI reference.
-	 * 返回字符串表示形式作为URI引用。
      *
      * Depending on which components of the URI are present, the resulting
      * string is either a full URI or relative reference according to RFC 3986,

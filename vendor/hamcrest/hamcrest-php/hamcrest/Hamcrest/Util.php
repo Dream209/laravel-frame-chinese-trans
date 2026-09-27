@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，Util
- */
-
 namespace Hamcrest;
 
 /*
@@ -11,7 +7,6 @@ namespace Hamcrest;
 
 /**
  * Contains utility methods for handling Hamcrest matchers.
- * 包含处理Hamcrest匹配器的实用方法。
  *
  * @see Hamcrest\Matcher
  */
@@ -24,7 +19,6 @@ class Util
 
     /**
      * Wraps the item with an IsEqual matcher if it isn't a matcher already.
-	 * 如果项目还不是匹配器，则使用IsEqual匹配器包装该项目。
      *
      * @param mixed $item matcher or any value
      * @return \Hamcrest\Matcher
@@ -39,7 +33,6 @@ class Util
 
     /**
      * Throws an exception if any item in $matchers is not a Hamcrest\Matcher.
-	 * 如果$matchers中的任何项不是Hamcrest\Matcher，则抛出异常。
      *
      * @param array $matchers expected to contain only matchers
      * @throws \InvalidArgumentException if any item is not a matcher

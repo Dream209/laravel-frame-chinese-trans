@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，默认属性，默认属性扩展
- */
 
 declare(strict_types=1);
 

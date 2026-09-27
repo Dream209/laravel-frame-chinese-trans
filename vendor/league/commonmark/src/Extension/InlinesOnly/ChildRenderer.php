@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，仅内联，子渲染器
- */
 
 declare(strict_types=1);
 
@@ -23,7 +20,6 @@ use League\CommonMark\Renderer\NodeRendererInterface;
 
 /**
  * Simply renders child elements as-is, adding newlines as needed.
- * 简单地按原样呈现子元素，根据需要添加换行符。
  */
 final class ChildRenderer implements NodeRendererInterface
 {

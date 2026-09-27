@@ -1,7 +1,4 @@
 <?php
-/**
- * Psr，Http，消息，响应工厂接口
- */
 
 namespace Psr\Http\Message;
 
@@ -9,7 +6,6 @@ interface ResponseFactoryInterface
 {
     /**
      * Create a new response.
-	 * 创建新的响应
      *
      * @param int $code HTTP status code; defaults to 200
      * @param string $reasonPhrase Reason phrase to associate with status code

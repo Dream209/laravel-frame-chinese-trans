@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，数据采集器，后期数据采集器接口
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,7 +13,6 @@ namespace Symfony\Component\HttpKernel\DataCollector;
 
 /**
  * LateDataCollectorInterface.
- * 后期数据采集器接口
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -24,7 +20,8 @@ interface LateDataCollectorInterface
 {
     /**
      * Collects data as late as possible.
-	 * 尽量晚收集数据
+     *
+     * @return void
      */
     public function lateCollect();
 }

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，事件，作业请求重试
- */
 
 namespace Illuminate\Queue\Events;
 
@@ -9,7 +6,6 @@ class JobRetryRequested
 {
     /**
      * The job instance.
-	 * 作业实例
      *
      * @var \stdClass
      */
@@ -17,7 +13,6 @@ class JobRetryRequested
 
     /**
      * The decoded job payload.
-	 * 已解码的作业有效负载
      *
      * @var array|null
      */
@@ -25,7 +20,6 @@ class JobRetryRequested
 
     /**
      * Create a new event instance.
-	 * 创建一个新的事件实例
      *
      * @param  \stdClass  $job
      * @return void
@@ -37,7 +31,6 @@ class JobRetryRequested
 
     /**
      * The job payload.
-	 * 作业有效负载
      *
      * @return array
      */

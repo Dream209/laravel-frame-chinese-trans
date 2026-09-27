@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，Amazon SQS 队列
- */
 
 namespace Illuminate\Queue;
 
@@ -15,7 +12,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 {
     /**
      * The Amazon SQS instance.
-	 * Amazon SQS队列
      *
      * @var \Aws\Sqs\SqsClient
      */
@@ -23,7 +19,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The name of the default queue.
-	 * 默认队列名称
      *
      * @var string
      */
@@ -31,7 +26,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The queue URL prefix.
-	 * 队列URL前缀
      *
      * @var string
      */
@@ -39,7 +33,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * The queue name suffix.
-	 * 队列名称后缀
      *
      * @var string
      */
@@ -47,7 +40,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Create a new Amazon SQS queue instance.
-	 * 创建新的SQL队列实例
      *
      * @param  \Aws\Sqs\SqsClient  $sqs
      * @param  string  $default
@@ -71,7 +63,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the size of the queue.
-	 * 得到队列大小
      *
      * @param  string|null  $queue
      * @return int
@@ -90,7 +81,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a new job onto the queue.
-	 * 推入新的作业至队列
      *
      * @param  string  $job
      * @param  mixed  $data
@@ -112,7 +102,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Push a raw payload onto the queue.
-	 * 推入原始有效负载至队列
      *
      * @param  string  $payload
      * @param  string|null  $queue
@@ -127,8 +116,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
     }
 
     /**
-     * Push a new job onto the queue after a delay.
-	 * 在延迟后将新作业推入队列
+     * Push a new job onto the queue after (n) seconds.
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  string  $job
@@ -154,8 +142,26 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
     }
 
     /**
+     * Push an array of jobs onto the queue.
+     *
+     * @param  array  $jobs
+     * @param  mixed  $data
+     * @param  string|null  $queue
+     * @return void
+     */
+    public function bulk($jobs, $data = '', $queue = null)
+    {
+        foreach ((array) $jobs as $job) {
+            if (isset($job->delay)) {
+                $this->later($job->delay, $job, $data, $queue);
+            } else {
+                $this->push($job, $data, $queue);
+            }
+        }
+    }
+
+    /**
      * Pop the next job off of the queue.
-	 * 将下一个作业从队列中弹出
      *
      * @param  string|null  $queue
      * @return \Illuminate\Contracts\Queue\Job|null
@@ -177,7 +183,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Delete all of the jobs from the queue.
-	 * 从队列中删除所有作业
      *
      * @param  string  $queue
      * @return int
@@ -193,7 +198,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the queue or return the default.
-	 * 得到队列或返回默认值
      *
      * @param  string|null  $queue
      * @return string
@@ -209,7 +213,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Add the given suffix to the given queue name.
-	 * 将给定的后缀添加到给定的队列名称
      *
      * @param  string  $queue
      * @param  string  $suffix
@@ -217,7 +220,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
      */
     protected function suffixQueue($queue, $suffix = '')
     {
-        if (Str::endsWith($queue, '.fifo')) {
+        if (str_ends_with($queue, '.fifo')) {
             $queue = Str::beforeLast($queue, '.fifo');
 
             return rtrim($this->prefix, '/').'/'.Str::finish($queue, $suffix).'.fifo';
@@ -228,7 +231,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get the underlying SQS instance.
-	 * 得到底层SQS实例
      *
      * @return \Aws\Sqs\SqsClient
      */

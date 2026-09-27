@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Routing，编译后的路由
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,20 +13,19 @@ namespace Symfony\Component\Routing;
 
 /**
  * CompiledRoutes are returned by the RouteCompiler class.
- * compileroutes由RouteCompiler类返回。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class CompiledRoute implements \Serializable
 {
-    private $variables;
-    private $tokens;
-    private $staticPrefix;
-    private $regex;
-    private $pathVariables;
-    private $hostVariables;
-    private $hostRegex;
-    private $hostTokens;
+    private array $variables;
+    private array $tokens;
+    private string $staticPrefix;
+    private string $regex;
+    private array $pathVariables;
+    private array $hostVariables;
+    private ?string $hostRegex;
+    private array $hostTokens;
 
     /**
      * @param string      $staticPrefix  The static prefix of the compiled route
@@ -72,7 +68,7 @@ class CompiledRoute implements \Serializable
      */
     final public function serialize(): string
     {
-        return serialize($this->__serialize());
+        throw new \BadMethodCallException('Cannot serialize '.__CLASS__);
     }
 
     public function __unserialize(array $data): void
@@ -90,95 +86,71 @@ class CompiledRoute implements \Serializable
     /**
      * @internal
      */
-    final public function unserialize($serialized)
+    final public function unserialize(string $serialized): void
     {
         $this->__unserialize(unserialize($serialized, ['allowed_classes' => false]));
     }
 
     /**
      * Returns the static prefix.
-	 * 返回静态前缀
-     *
-     * @return string
      */
-    public function getStaticPrefix()
+    public function getStaticPrefix(): string
     {
         return $this->staticPrefix;
     }
 
     /**
      * Returns the regex.
-	 * 返回正则表达式
-     *
-     * @return string
      */
-    public function getRegex()
+    public function getRegex(): string
     {
         return $this->regex;
     }
 
     /**
      * Returns the host regex.
-	 * 返回主机正则表达式
-     *
-     * @return string|null
      */
-    public function getHostRegex()
+    public function getHostRegex(): ?string
     {
         return $this->hostRegex;
     }
 
     /**
      * Returns the tokens.
-	 * 返回令牌
-     *
-     * @return array
      */
-    public function getTokens()
+    public function getTokens(): array
     {
         return $this->tokens;
     }
 
     /**
      * Returns the host tokens.
-	 * 返回主机令牌
-     *
-     * @return array
      */
-    public function getHostTokens()
+    public function getHostTokens(): array
     {
         return $this->hostTokens;
     }
 
     /**
      * Returns the variables.
-	 * 返回变量
-     *
-     * @return array
      */
-    public function getVariables()
+    public function getVariables(): array
     {
         return $this->variables;
     }
 
     /**
      * Returns the path variables.
-	 * 返回路径变量
-     *
-     * @return array
      */
-    public function getPathVariables()
+    public function getPathVariables(): array
     {
         return $this->pathVariables;
     }
 
     /**
      * Returns the host variables.
-	 * 返回主机变量
-     *
-     * @return array
      */
-    public function getHostVariables()
+    public function getHostVariables(): array
     {
         return $this->hostVariables;
     }

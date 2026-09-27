@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，作业，作业抽象类
- */
 
 namespace Illuminate\Queue\Jobs;
 
@@ -16,7 +13,6 @@ abstract class Job
 
     /**
      * The job handler instance.
-	 * 作业处理程序实例
      *
      * @var mixed
      */
@@ -24,7 +20,6 @@ abstract class Job
 
     /**
      * The IoC container instance.
-	 * IoC容器实例
      *
      * @var \Illuminate\Container\Container
      */
@@ -32,7 +27,6 @@ abstract class Job
 
     /**
      * Indicates if the job has been deleted.
-	 * 指示作业是否已删除
      *
      * @var bool
      */
@@ -40,7 +34,6 @@ abstract class Job
 
     /**
      * Indicates if the job has been released.
-	 * 指示作业是否已释放
      *
      * @var bool
      */
@@ -48,7 +41,6 @@ abstract class Job
 
     /**
      * Indicates if the job has failed.
-	 * 指示作业是否失败
      *
      * @var bool
      */
@@ -56,7 +48,6 @@ abstract class Job
 
     /**
      * The name of the connection the job belongs to.
-	 * 作业所属的连接的名称
      *
      * @var string
      */
@@ -64,7 +55,6 @@ abstract class Job
 
     /**
      * The name of the queue the job belongs to.
-	 * 作业所属队列的名称
      *
      * @var string
      */
@@ -72,7 +62,6 @@ abstract class Job
 
     /**
      * Get the job identifier.
-	 * 得到工作标识符
      *
      * @return string
      */
@@ -80,7 +69,6 @@ abstract class Job
 
     /**
      * Get the raw body of the job.
-	 * 得到工作的原始主体
      *
      * @return string
      */
@@ -88,7 +76,6 @@ abstract class Job
 
     /**
      * Get the UUID of the job.
-	 * 得到作作业的UUID
      *
      * @return string|null
      */
@@ -99,7 +86,6 @@ abstract class Job
 
     /**
      * Fire the job.
-	 * 辞掉这份工作
      *
      * @return void
      */
@@ -114,7 +100,6 @@ abstract class Job
 
     /**
      * Delete the job from the queue.
-	 * 从队列中删除作业
      *
      * @return void
      */
@@ -125,7 +110,6 @@ abstract class Job
 
     /**
      * Determine if the job has been deleted.
-	 * 确定作业是否已删除
      *
      * @return bool
      */
@@ -135,8 +119,7 @@ abstract class Job
     }
 
     /**
-     * Release the job back into the queue.
-	 * 将作业释放回队列
+     * Release the job back into the queue after (n) seconds.
      *
      * @param  int  $delay
      * @return void
@@ -148,7 +131,6 @@ abstract class Job
 
     /**
      * Determine if the job was released back into the queue.
-	 * 确定作业是否被释放回队列
      *
      * @return bool
      */
@@ -159,7 +141,6 @@ abstract class Job
 
     /**
      * Determine if the job has been deleted or released.
-	 * 确定作业是否已被删除或释放
      *
      * @return bool
      */
@@ -170,7 +151,6 @@ abstract class Job
 
     /**
      * Determine if the job has been marked as a failure.
-	 * 确定作业是否已被标记为失败
      *
      * @return bool
      */
@@ -181,7 +161,6 @@ abstract class Job
 
     /**
      * Mark the job as "failed".
-	 * 标记作业为失败
      *
      * @return void
      */
@@ -192,7 +171,6 @@ abstract class Job
 
     /**
      * Delete the job, call the "failed" method, and raise the failed job event.
-	 * 删除作业，调用"failed"方法，并引发失败的作业事件。
      *
      * @param  \Throwable|null  $e
      * @return void
@@ -209,7 +187,6 @@ abstract class Job
             // If the job has failed, we will delete it, call the "failed" method and then call
             // an event indicating the job has failed so it can be logged if needed. This is
             // to allow every developer to better keep monitor of their failed queue jobs.
-			// 如果作业失败，我们将删除它，调用"失败"方法，然后调用指示作业失败的事件。
             $this->delete();
 
             $this->failed($e);
@@ -222,7 +199,6 @@ abstract class Job
 
     /**
      * Process an exception that caused the job to fail.
-	 * 处理导致作业失败的异常
      *
      * @param  \Throwable|null  $e
      * @return void
@@ -240,7 +216,6 @@ abstract class Job
 
     /**
      * Resolve the given class.
-	 * 解析给定的类
      *
      * @param  string  $class
      * @return mixed
@@ -252,7 +227,6 @@ abstract class Job
 
     /**
      * Get the resolved job handler instance.
-	 * 得到已解析的作业处理程序实例
      *
      * @return mixed
      */
@@ -263,7 +237,6 @@ abstract class Job
 
     /**
      * Get the decoded body of the job.
-	 * 得到解码后的文件
      *
      * @return array
      */
@@ -274,7 +247,6 @@ abstract class Job
 
     /**
      * Get the number of times to attempt a job.
-	 * 得到尝试某项工作的次数
      *
      * @return int|null
      */
@@ -285,7 +257,6 @@ abstract class Job
 
     /**
      * Get the number of times to attempt a job after an exception.
-	 * 得到在发生异常后尝试作业的次数
      *
      * @return int|null
      */
@@ -296,7 +267,6 @@ abstract class Job
 
     /**
      * Determine if the job should fail when it timeouts.
-	 * 确定作业超时时是否应该失败
      *
      * @return bool
      */
@@ -307,9 +277,8 @@ abstract class Job
 
     /**
      * The number of seconds to wait before retrying a job that encountered an uncaught exception.
-	 * 在重试遇到未捕获异常的作业之前等待的秒数
      *
-     * @return int|null
+     * @return int|int[]|null
      */
     public function backoff()
     {
@@ -318,7 +287,6 @@ abstract class Job
 
     /**
      * Get the number of seconds the job can run.
-	 * 得到作业可以运行的秒数
      *
      * @return int|null
      */
@@ -329,18 +297,16 @@ abstract class Job
 
     /**
      * Get the timestamp indicating when the job should timeout.
-	 * 得到指示作业何时应该超时的时间戳
      *
      * @return int|null
      */
     public function retryUntil()
     {
-        return $this->payload()['retryUntil'] ?? $this->payload()['timeoutAt'] ?? null;
+        return $this->payload()['retryUntil'] ?? null;
     }
 
     /**
      * Get the name of the queued job class.
-	 * 得到排队作业类的名称
      *
      * @return string
      */
@@ -351,7 +317,6 @@ abstract class Job
 
     /**
      * Get the resolved name of the queued job class.
-	 * 得到排队作业类的解析名称
      *
      * Resolves the name of "wrapped" jobs such as class-based handlers.
      *
@@ -364,7 +329,6 @@ abstract class Job
 
     /**
      * Get the name of the connection the job belongs to.
-	 * 得到作业所属的连接的名称
      *
      * @return string
      */
@@ -375,7 +339,6 @@ abstract class Job
 
     /**
      * Get the name of the queue the job belongs to.
-	 * 得到作业所属队列的名称
      *
      * @return string
      */
@@ -386,7 +349,6 @@ abstract class Job
 
     /**
      * Get the service container instance.
-	 * 得到服务容器实例
      *
      * @return \Illuminate\Container\Container
      */

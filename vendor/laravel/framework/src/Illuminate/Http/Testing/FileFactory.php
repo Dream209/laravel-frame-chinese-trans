@@ -9,7 +9,6 @@ class FileFactory
 {
     /**
      * Create a new fake file.
-	 * 创建一个新的假文件
      *
      * @param  string  $name
      * @param  string|int  $kilobytes
@@ -30,7 +29,6 @@ class FileFactory
 
     /**
      * Create a new fake file with content.
-	 * 创建一个包含内容的新假文件
      *
      * @param  string  $name
      * @param  string  $content
@@ -49,7 +47,6 @@ class FileFactory
 
     /**
      * Create a new fake image.
-	 * 创建新的假图片
      *
      * @param  string  $name
      * @param  int  $width
@@ -65,7 +62,6 @@ class FileFactory
 
     /**
      * Generate a dummy image of the given width and height.
-	 * 生成给定宽度和高度的虚拟图像
      *
      * @param  int  $width
      * @param  int  $height

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，前物质，异常，无效前事项异常
- */
 
 /*
  * This file is part of the league/commonmark package.

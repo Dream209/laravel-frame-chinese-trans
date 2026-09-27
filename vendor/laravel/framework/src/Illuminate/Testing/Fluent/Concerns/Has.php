@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，流畅的，问题，有
- */
 
 namespace Illuminate\Testing\Fluent\Concerns;
 
@@ -13,7 +10,6 @@ trait Has
 {
     /**
      * Assert that the prop is of the expected size.
-	 * 断言道具具有预期的大小
      *
      * @param  string|int  $key
      * @param  int|null  $length
@@ -46,7 +42,6 @@ trait Has
 
     /**
      * Ensure that the given prop exists.
-	 * 确保给定的道具存在
      *
      * @param  string|int  $key
      * @param  int|\Closure|null  $length
@@ -94,7 +89,6 @@ trait Has
 
     /**
      * Assert that all of the given props exist.
-	 * 断言所有给定的道具都存在
      *
      * @param  array|string  $key
      * @return $this
@@ -116,7 +110,6 @@ trait Has
 
     /**
      * Assert that at least one of the given props exists.
-	 * 断言至少有一个给定的道具存在
      *
      * @param  array|string  $key
      * @return $this
@@ -139,7 +132,6 @@ trait Has
 
     /**
      * Assert that none of the given props exist.
-	 * 断言给定的道具都不存在
      *
      * @param  array|string  $key
      * @return $this
@@ -157,7 +149,6 @@ trait Has
 
     /**
      * Assert that the given prop does not exist.
-	 * 断言给定的道具不存在
      *
      * @param  string  $key
      * @return $this
@@ -174,7 +165,6 @@ trait Has
 
     /**
      * Compose the absolute "dot" path to the given key.
-	 * 组成给定键的绝对"点"路径
      *
      * @param  string  $key
      * @return string
@@ -183,7 +173,6 @@ trait Has
 
     /**
      * Marks the property as interacted.
-	 * 将属性标记为交互
      *
      * @param  string  $key
      * @return void
@@ -192,7 +181,6 @@ trait Has
 
     /**
      * Retrieve a prop within the current scope using "dot" notation.
-	 * 使用"点"表示法检索当前作用域中的道具
      *
      * @param  string|null  $key
      * @return mixed
@@ -201,7 +189,6 @@ trait Has
 
     /**
      * Instantiate a new "scope" at the path of the given key.
-	 * 在给定键的路径上实例化一个新的"作用域"
      *
      * @param  string  $key
      * @param  \Closure  $callback
@@ -211,7 +198,6 @@ trait Has
 
     /**
      * Disables the interaction check.
-	 * 禁用交互检查
      *
      * @return $this
      */
@@ -219,7 +205,6 @@ trait Has
 
     /**
      * Instantiate a new "scope" on the first element.
-	 * 在第一个元素上实例化一个新的"作用域"
      *
      * @param  \Closure  $callback
      * @return $this

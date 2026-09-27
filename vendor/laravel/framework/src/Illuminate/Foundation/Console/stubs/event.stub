@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，事件
- */
 
 namespace {{ namespace }};
 
@@ -19,7 +16,6 @@ class {{ class }}
 
     /**
      * Create a new event instance.
-	 * 创建新的事件实例
      *
      * @return void
      */
@@ -30,7 +26,6 @@ class {{ class }}
 
     /**
      * Get the channels the event should broadcast on.
-	 * 获取该事件应该播放的频道
      *
      * @return \Illuminate\Broadcasting\Channel|array
      */

@@ -1,11 +1,12 @@
 <?php
 /**
- * Illuminate，测试，可断言 Json字符串
+ * Illuminate, 测试, 可断言Json字符串
  */
 
 namespace Illuminate\Testing;
 
 use ArrayAccess;
+use Closure;
 use Countable;
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Support\Arr;
@@ -17,15 +18,13 @@ class AssertableJsonString implements ArrayAccess, Countable
 {
     /**
      * The original encoded json.
-	 * 原始编码json
      *
-     * @var \Illuminate\Contracts\Support\Jsonable|\JsonSerializable|array
+     * @var \Illuminate\Contracts\Support\Jsonable|\JsonSerializable|array|string
      */
     public $json;
 
     /**
      * The decoded json contents.
-	 * 解码后的json内容
      *
      * @var array|null
      */
@@ -33,7 +32,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Create a new assertable JSON string instance.
-	 * 创建一个新的可断言JSON字符串实例
      *
      * @param  \Illuminate\Contracts\Support\Jsonable|\JsonSerializable|array|string  $jsonable
      * @return void
@@ -55,7 +53,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Validate and return the decoded response JSON.
-	 * 验证并返回解码后的响应JSON
      *
      * @param  string|null  $key
      * @return mixed
@@ -67,7 +64,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response JSON has the expected count of items at the given key.
-	 * 断言响应JSON具有给定键处的预期项计数
      *
      * @param  int  $count
      * @param  string|null  $key
@@ -94,7 +90,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response has the exact given JSON.
-	 * 断言响应具有确切给定的JSON
      *
      * @param  array  $data
      * @return $this
@@ -115,34 +110,34 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response has the similar JSON as given.
-	 * 断言响应具有与给定的类似的JSON
      *
      * @param  array  $data
      * @return $this
      */
     public function assertSimilar(array $data)
     {
-        $actual = json_encode(Arr::sortRecursive(
-            (array) $this->decoded
-        ));
+        $actual = json_encode(
+            Arr::sortRecursive((array) $this->decoded),
+            JSON_UNESCAPED_UNICODE
+        );
 
-        PHPUnit::assertEquals(json_encode(Arr::sortRecursive($data)), $actual);
+        PHPUnit::assertEquals(json_encode(Arr::sortRecursive($data), JSON_UNESCAPED_UNICODE), $actual);
 
         return $this;
     }
 
     /**
      * Assert that the response contains the given JSON fragment.
-	 * 断言响应包含给定的JSON片段
      *
      * @param  array  $data
      * @return $this
      */
     public function assertFragment(array $data)
     {
-        $actual = json_encode(Arr::sortRecursive(
-            (array) $this->decoded
-        ));
+        $actual = json_encode(
+            Arr::sortRecursive((array) $this->decoded),
+            JSON_UNESCAPED_UNICODE
+        );
 
         foreach (Arr::sortRecursive($data) as $key => $value) {
             $expected = $this->jsonSearchStrings($key, $value);
@@ -150,7 +145,7 @@ class AssertableJsonString implements ArrayAccess, Countable
             PHPUnit::assertTrue(
                 Str::contains($actual, $expected),
                 'Unable to find JSON fragment: '.PHP_EOL.PHP_EOL.
-                '['.json_encode([$key => $value]).']'.PHP_EOL.PHP_EOL.
+                '['.json_encode([$key => $value], JSON_UNESCAPED_UNICODE).']'.PHP_EOL.PHP_EOL.
                 'within'.PHP_EOL.PHP_EOL.
                 "[{$actual}]."
             );
@@ -161,7 +156,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response does not contain the given JSON fragment.
-	 * 断言响应不包含给定的JSON片段
      *
      * @param  array  $data
      * @param  bool  $exact
@@ -173,9 +167,10 @@ class AssertableJsonString implements ArrayAccess, Countable
             return $this->assertMissingExact($data);
         }
 
-        $actual = json_encode(Arr::sortRecursive(
-            (array) $this->decoded
-        ));
+        $actual = json_encode(
+            Arr::sortRecursive((array) $this->decoded),
+            JSON_UNESCAPED_UNICODE
+        );
 
         foreach (Arr::sortRecursive($data) as $key => $value) {
             $unexpected = $this->jsonSearchStrings($key, $value);
@@ -183,7 +178,7 @@ class AssertableJsonString implements ArrayAccess, Countable
             PHPUnit::assertFalse(
                 Str::contains($actual, $unexpected),
                 'Found unexpected JSON fragment: '.PHP_EOL.PHP_EOL.
-                '['.json_encode([$key => $value]).']'.PHP_EOL.PHP_EOL.
+                '['.json_encode([$key => $value], JSON_UNESCAPED_UNICODE).']'.PHP_EOL.PHP_EOL.
                 'within'.PHP_EOL.PHP_EOL.
                 "[{$actual}]."
             );
@@ -194,16 +189,16 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response does not contain the exact JSON fragment.
-	 * 断言响应不包含确切的JSON片段
      *
      * @param  array  $data
      * @return $this
      */
     public function assertMissingExact(array $data)
     {
-        $actual = json_encode(Arr::sortRecursive(
-            (array) $this->decoded
-        ));
+        $actual = json_encode(
+            Arr::sortRecursive((array) $this->decoded),
+            JSON_UNESCAPED_UNICODE
+        );
 
         foreach (Arr::sortRecursive($data) as $key => $value) {
             $unexpected = $this->jsonSearchStrings($key, $value);
@@ -215,7 +210,7 @@ class AssertableJsonString implements ArrayAccess, Countable
 
         PHPUnit::fail(
             'Found unexpected JSON fragment: '.PHP_EOL.PHP_EOL.
-            '['.json_encode($data).']'.PHP_EOL.PHP_EOL.
+            '['.json_encode($data, JSON_UNESCAPED_UNICODE).']'.PHP_EOL.PHP_EOL.
             'within'.PHP_EOL.PHP_EOL.
             "[{$actual}]."
         );
@@ -224,8 +219,20 @@ class AssertableJsonString implements ArrayAccess, Countable
     }
 
     /**
+     * Assert that the response does not contain the given path.
+     *
+     * @param  string  $path
+     * @return $this
+     */
+    public function assertMissingPath($path)
+    {
+        PHPUnit::assertFalse(Arr::has($this->json(), $path));
+
+        return $this;
+    }
+
+    /**
      * Assert that the expected value and type exists at the given path in the response.
-	 * 断言期望的值和类型存在于响应中的给定路径中
      *
      * @param  string  $path
      * @param  mixed  $expect
@@ -233,14 +240,17 @@ class AssertableJsonString implements ArrayAccess, Countable
      */
     public function assertPath($path, $expect)
     {
-        PHPUnit::assertSame($expect, $this->json($path));
+        if ($expect instanceof Closure) {
+            PHPUnit::assertTrue($expect($this->json($path)));
+        } else {
+            PHPUnit::assertSame($expect, $this->json($path));
+        }
 
         return $this;
     }
 
     /**
      * Assert that the response has a given JSON structure.
-	 * 断言响应具有给定的JSON结构
      *
      * @param  array|null  $structure
      * @param  array|null  $responseData
@@ -277,7 +287,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Assert that the response is a superset of the given JSON.
-	 * 断言响应是给定JSON的超集
      *
      * @param  array  $data
      * @param  bool  $strict
@@ -294,7 +303,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Reorder associative array keys to make it easy to compare arrays.
-	 * 重新排序关联数组键，以便于比较数组。
      *
      * @param  array  $data
      * @return array
@@ -315,16 +323,15 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Get the assertion message for assertJson.
-	 * 获取assertJson的断言消息
      *
      * @param  array  $data
      * @return string
      */
     protected function assertJsonMessage(array $data)
     {
-        $expected = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $expected = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        $actual = json_encode($this->decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $actual = json_encode($this->decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return 'Unable to find JSON: '.PHP_EOL.PHP_EOL.
             "[{$expected}]".PHP_EOL.PHP_EOL.
@@ -334,7 +341,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Get the strings we need to search for when examining the JSON.
-	 * 获取我们在检查JSON时需要搜索的字符串
      *
      * @param  string  $key
      * @param  string  $value
@@ -342,7 +348,7 @@ class AssertableJsonString implements ArrayAccess, Countable
      */
     protected function jsonSearchStrings($key, $value)
     {
-        $needle = substr(json_encode([$key => $value]), 1, -1);
+        $needle = Str::substr(json_encode([$key => $value], JSON_UNESCAPED_UNICODE), 1, -1);
 
         return [
             $needle.']',
@@ -353,65 +359,55 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Get the total number of items in the underlying JSON array.
-	 * 获取底层JSON数组中的项目总数
      *
      * @return int
      */
-    #[\ReturnTypeWillChange]
-    public function count()
+    public function count(): int
     {
         return count($this->decoded);
     }
 
     /**
      * Determine whether an offset exists.
-	 * 确定是否存在偏移量
      *
      * @param  mixed  $offset
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->decoded[$offset]);
     }
 
     /**
      * Get the value at the given offset.
-	 * 获取给定偏移量处的值
      *
      * @param  string  $offset
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->decoded[$offset];
     }
 
     /**
      * Set the value at the given offset.
-	 * 在给定的偏移量处设置值
      *
      * @param  string  $offset
      * @param  mixed  $value
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         $this->decoded[$offset] = $value;
     }
 
     /**
      * Unset the value at the given offset.
-	 * 在给定偏移量处取消值的设置
      *
      * @param  string  $offset
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->decoded[$offset]);
     }

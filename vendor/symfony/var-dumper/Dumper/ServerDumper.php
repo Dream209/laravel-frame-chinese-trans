@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，VarDumper，转储，服务转储
- */
 
 /*
  * This file is part of the Symfony package.
@@ -20,14 +17,13 @@ use Symfony\Component\VarDumper\Server\Connection;
 
 /**
  * ServerDumper forwards serialized Data clones to a server.
- * ServerDumper 转发将数据克隆交付给服务器。
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  */
 class ServerDumper implements DataDumperInterface
 {
-    private $connection;
-    private $wrappedDumper;
+    private Connection $connection;
+    private ?DataDumperInterface $wrappedDumper;
 
     /**
      * @param string                     $host             The server host
@@ -46,12 +42,14 @@ class ServerDumper implements DataDumperInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @return string|null
      */
     public function dump(Data $data)
     {
         if (!$this->connection->write($data) && $this->wrappedDumper) {
-            $this->wrappedDumper->dump($data);
+            return $this->wrappedDumper->dump($data);
         }
+
+        return null;
     }
 }

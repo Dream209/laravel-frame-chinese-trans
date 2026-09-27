@@ -1,7 +1,4 @@
 <?php
-/**
- * Faker，核心，Blood
- */
 
 declare(strict_types=1);
 

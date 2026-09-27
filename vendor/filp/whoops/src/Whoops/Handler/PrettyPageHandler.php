@@ -1,9 +1,5 @@
 <?php
 /**
- * Whoops，处理器，漂亮页面处理程序
- */
-
-/**
  * Whoops - php errors for cool kids
  * @author Filipe Dobreira <http://github.com/filp>
  */
@@ -36,10 +32,8 @@ class PrettyPageHandler extends Handler
 
     /**
      * Search paths to be scanned for resources.
-	 * 搜索需要扫描的资源路径
      *
      * Stored in the reverse order they're declared.
-	 * 以与声明相反的顺序存储。
      *
      * @var array
      */
@@ -47,7 +41,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Fast lookup cache for known resource locations.
-	 * 已知资源位置的快速查找缓存
      *
      * @var array
      */
@@ -55,7 +48,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * The name of the custom css file.
-	 * 自定义css文件的名称
      *
      * @var string|null
      */
@@ -63,7 +55,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * The name of the custom js file.
-	 * 自定义js文件的名称
      *
      * @var string|null
      */
@@ -104,13 +95,10 @@ class PrettyPageHandler extends Handler
 
     /**
      * An identifier for a known IDE/text editor.
-	 * 已知IDE/文本编辑器的标识符
      *
      * Either a string, or a calalble that resolves a string, that can be used
      * to open a given file in an editor. If the string contains the special
      * substrings %file or %line, they will be replaced with the correct data.
-	 * 要么是字符串,要么是解析字符串的calalble,可以用来在编辑器中打开给定的文件。
-	 * 如果字符串包含特殊的子字符串文件或%行,它们将被替换为正确的数据。
      *
      * @example
      *   "txmt://open?url=%file&line=%line"
@@ -121,7 +109,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * A list of known editor strings.
-	 * 一个已知的编辑器字符串的列表
      *
      * @var array
      */
@@ -315,7 +302,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Get the stack trace frames of the exception currently being handled.
-	 * 获取当前正在处理的异常的堆栈跟踪帧
      *
      * @return \Whoops\Exception\FrameCollection
      */
@@ -339,7 +325,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Get the code of the exception currently being handled.
-	 * 获取当前正在处理的异常的代码
      *
      * @return string
      */
@@ -366,7 +351,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Adds an entry to the list of tables displayed in the template.
-	 * 在模板中添加显示表的列表
      *
      * The expected data is a simple associative array. Any nested arrays
      * will be flattened with `print_r`.
@@ -383,7 +367,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Lazily adds an entry to the list of tables displayed in the table.
-	 * 懒洋洋地添加一个条目到表中显示的表列表。
      *
      * The supplied callback argument will be called when the error is
      * rendered, it should produce a simple associative array. Any nested
@@ -419,7 +402,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Returns all the extra data tables registered with this handler.
-	 * 返回使用此处理程序注册的所有额外的数据表。
      *
      * Optionally accepts a 'label' parameter, to only return the data table
      * under that label.
@@ -440,7 +422,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Set whether to handle unconditionally.
-	 * 设置是否无条件处理
      *
      * Allows to disable all attempts to dynamically decide whether to handle
      * or return prematurely. Set this to ensure that the handler will perform,
@@ -462,7 +443,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Adds an editor resolver.
-	 * 添加编辑器解析器
      *
      * Either a string, or a closure that resolves a string, that can be used
      * to open a given file in an editor. If the string contains the special
@@ -489,7 +469,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Set the editor to use to open referenced files.
-	 * 设置编辑器用于打开引用文件。
      *
      * Pass either the name of a configured editor, or a closure that directly
      * resolves an editor string.
@@ -520,7 +499,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Get the editor href for a given file and line, if available.
-	 * 如果可用,请为给定的文件和行获取编辑器href。
      *
      * @param string $filePath
      * @param int    $line
@@ -553,7 +531,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Determine if the editor link should act as an Ajax request.
-	 * 确定编辑器链接是否应该作为Ajax请求
      *
      * @param string $filePath
      * @param int    $line
@@ -577,7 +554,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Determines both the editor and if ajax should be used.
-	 * 确定编辑器和ajax是否应该使用
      *
      * @param string $filePath
      * @param int    $line
@@ -649,7 +625,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Adds a path to the list of paths to be searched for resources.
-	 * 在搜索资源的路径列表中添加一条路径
      *
      * @param string $path
      *
@@ -671,7 +646,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Adds a custom css file to be loaded.
-	 * 添加一个定制的css文件来加载
      *
      * @param string|null $name
      *
@@ -685,7 +659,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Adds a custom js file to be loaded.
-	 * 添加一个定制js文件来加载
      *
      * @param string|null $name
      *
@@ -707,7 +680,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Finds a resource, by its relative path, in all available search paths.
-	 * 在所有可用的搜索路径中,通过它的相对路径找到资源。
      *
      * The search is performed starting at the last search path, and all the
      * way back to the first, enabling a cascading-type system of overrides for
@@ -774,7 +746,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Return the application paths.
-	 * 返回应用程序路径
      *
      * @return array
      */
@@ -785,7 +756,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Set the application paths.
-	 * 设置应用程序路径
      *
      * @return void
      */
@@ -796,7 +766,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Set the application root path.
-	 * 设置应用程序根路径
      *
      * @param string $applicationRootPath
      *
@@ -810,7 +779,6 @@ class PrettyPageHandler extends Handler
     /**
      * blacklist a sensitive value within one of the superglobal arrays.
      * Alias for the hideSuperglobalKey method.
-	 * 在超级全局数组中的一个敏感值。
      *
      * @param string $superGlobalName The name of the superglobal array, e.g. '_GET'
      * @param string $key             The key within the superglobal
@@ -826,7 +794,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Hide a sensitive value within one of the superglobal arrays.
-	 * 在超级全局数组中隐藏一个敏感的值
      *
      * @param string $superGlobalName The name of the superglobal array, e.g. '_GET'
      * @param string $key             The key within the superglobal
@@ -839,7 +806,6 @@ class PrettyPageHandler extends Handler
 
     /**
      * Checks all values within the given superGlobal array.
-	 * 检查给定的超全局数组中的所有值
      *
      * Blacklisted values will be replaced by a equal length string containing
      * only '*' characters for string values.

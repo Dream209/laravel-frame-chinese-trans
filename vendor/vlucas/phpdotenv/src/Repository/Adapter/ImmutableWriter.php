@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，Repository，适配器，不可变的作家
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ final class ImmutableWriter implements WriterInterface
 {
     /**
      * The inner writer to use.
-	 * 要使用的内写器
      *
      * @var \Dotenv\Repository\Adapter\WriterInterface
      */
@@ -19,7 +15,6 @@ final class ImmutableWriter implements WriterInterface
 
     /**
      * The inner reader to use.
-	 * 要使用的内部阅读器
      *
      * @var \Dotenv\Repository\Adapter\ReaderInterface
      */
@@ -27,15 +22,13 @@ final class ImmutableWriter implements WriterInterface
 
     /**
      * The record of loaded variables.
-	 * 载入变量的记录
      *
-     * @var array<string,string>
+     * @var array<string, string>
      */
     private $loaded;
 
     /**
      * Create a new immutable writer instance.
-	 * 创建一个新的不可变写入器实例
      *
      * @param \Dotenv\Repository\Adapter\WriterInterface $writer
      * @param \Dotenv\Repository\Adapter\ReaderInterface $reader
@@ -51,7 +44,6 @@ final class ImmutableWriter implements WriterInterface
 
     /**
      * Write to an environment variable, if possible.
-	 * 如果可能的话，写入环境变量。
      *
      * @param non-empty-string $name
      * @param string           $value
@@ -79,7 +71,6 @@ final class ImmutableWriter implements WriterInterface
 
     /**
      * Delete an environment variable, if possible.
-	 * 如果可能，请删除环境变量。
      *
      * @param non-empty-string $name
      *
@@ -105,7 +96,6 @@ final class ImmutableWriter implements WriterInterface
 
     /**
      * Determine if the given variable is externally defined.
-	 * 确定给定的变量是否是外部定义的。
      *
      * That is, is it an "existing" variable.
      *

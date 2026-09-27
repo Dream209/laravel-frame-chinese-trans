@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，控制台，queue:monitor 监视指令
- */
 
 namespace Illuminate\Queue\Console;
 
@@ -10,12 +7,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Queue\Events\QueueBusy;
 use Illuminate\Support\Collection;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'queue:monitor')]
 class MonitorCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称
      *
      * @var string
      */
@@ -24,8 +22,18 @@ class MonitorCommand extends Command
                        {--max=1000 : The maximum number of jobs that can be on the queue before an event is dispatched}';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'queue:monitor';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -33,7 +41,6 @@ class MonitorCommand extends Command
 
     /**
      * The queue manager instance.
-	 * 队列管理器实例
      *
      * @var \Illuminate\Contracts\Queue\Factory
      */
@@ -41,7 +48,6 @@ class MonitorCommand extends Command
 
     /**
      * The events dispatcher instance.
-	 * 事件调度程序实例
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -49,15 +55,13 @@ class MonitorCommand extends Command
 
     /**
      * The table headers for the command.
-	 * 命令的表头
      *
      * @var string[]
      */
     protected $headers = ['Connection', 'Queue', 'Size', 'Status'];
 
     /**
-     * Create a new queue listen command.
-	 * 创建一个新的queue listen命令
+     * Create a new queue monitor command.
      *
      * @param  \Illuminate\Contracts\Queue\Factory  $manager
      * @param  \Illuminate\Contracts\Events\Dispatcher  $events
@@ -73,7 +77,6 @@ class MonitorCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
@@ -88,7 +91,6 @@ class MonitorCommand extends Command
 
     /**
      * Parse the queues into an array of the connections and queues.
-	 * 将队列解析为连接和队列的数组
      *
      * @param  string  $queues
      * @return \Illuminate\Support\Collection
@@ -107,26 +109,34 @@ class MonitorCommand extends Command
                 'connection' => $connection,
                 'queue' => $queue,
                 'size' => $size = $this->manager->connection($connection)->size($queue),
-                'status' => $size >= $this->option('max') ? '<fg=red>ALERT</>' : 'OK',
+                'status' => $size >= $this->option('max') ? '<fg=yellow;options=bold>ALERT</>' : '<fg=green;options=bold>OK</>',
             ];
         });
     }
 
     /**
-     * Display the failed jobs in the console.
-	 * 在控制台中显示失败的作业
+     * Display the queue sizes in the console.
      *
      * @param  \Illuminate\Support\Collection  $queues
      * @return void
      */
     protected function displaySizes(Collection $queues)
     {
-        $this->table($this->headers, $queues);
+        $this->newLine();
+
+        $this->components->twoColumnDetail('<fg=gray>Queue name</>', '<fg=gray>Size / Status</>');
+
+        $queues->each(function ($queue) {
+            $status = '['.$queue['size'].'] '.$queue['status'];
+
+            $this->components->twoColumnDetail($queue['queue'], $status);
+        });
+
+        $this->newLine();
     }
 
     /**
      * Fire the monitoring events.
-	 * 触发监视事件
      *
      * @param  \Illuminate\Support\Collection  $queues
      * @return void
@@ -134,7 +144,7 @@ class MonitorCommand extends Command
     protected function dispatchEvents(Collection $queues)
     {
         foreach ($queues as $queue) {
-            if ($queue['status'] == 'OK') {
+            if ($queue['status'] == '<fg=green;options=bold>OK</>') {
                 continue;
             }
 

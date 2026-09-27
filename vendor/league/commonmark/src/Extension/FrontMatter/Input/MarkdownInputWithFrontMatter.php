@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，前物质，输入，用前面的内容标记输入
- */
 
 /*
  * This file is part of the league/commonmark package.

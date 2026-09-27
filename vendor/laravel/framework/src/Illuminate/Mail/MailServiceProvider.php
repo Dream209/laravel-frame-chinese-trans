@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，邮件，邮件服务提供者
+ * Illuminate，邮件，邮件服务提供程序
  */
 
 namespace Illuminate\Mail;
@@ -12,7 +12,6 @@ class MailServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     /**
      * Register the service provider.
-	 * 注册服务提供者
      *
      * @return void
      */
@@ -24,7 +23,6 @@ class MailServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Illuminate mailer instance.
-	 * 注册点亮邮件实例
      *
      * @return void
      */
@@ -41,7 +39,6 @@ class MailServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Register the Markdown renderer instance.
-	 * 注册Markdown渲染器实例
      *
      * @return void
      */
@@ -65,7 +62,6 @@ class MailServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Get the services provided by the provider.
-	 * 获取提供者提供的服务
      *
      * @return array
      */

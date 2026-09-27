@@ -15,12 +15,11 @@ trait HasDatabaseNotifications
      */
     public function notifications()
     {
-        return $this->morphMany(DatabaseNotification::class, 'notifiable')->orderBy('created_at', 'desc');
+        return $this->morphMany(DatabaseNotification::class, 'notifiable')->latest();
     }
 
     /**
      * Get the entity's read notifications.
-	 * 获取实体的已读通知
      *
      * @return \Illuminate\Database\Query\Builder
      */

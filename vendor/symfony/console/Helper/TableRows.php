@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，助手，表格行
- */
 
 /*
  * This file is part of the Symfony package.
@@ -19,7 +16,7 @@ namespace Symfony\Component\Console\Helper;
  */
 class TableRows implements \IteratorAggregate
 {
-    private $generator;
+    private \Closure $generator;
 
     public function __construct(\Closure $generator)
     {

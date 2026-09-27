@@ -14,7 +14,7 @@ class ResponseSequence
 
     /**
      * The responses in the sequence.
-	 * 序列中的响应
+	 * 队列中响应
      *
      * @var array
      */
@@ -22,7 +22,6 @@ class ResponseSequence
 
     /**
      * Indicates that invoking this sequence when it is empty should throw an exception.
-	 * 指示在该序列为空时调用该序列应抛出异常
      *
      * @var bool
      */
@@ -30,7 +29,6 @@ class ResponseSequence
 
     /**
      * The response that should be returned when the sequence is empty.
-	 * 当序列为空时应该返回的响应
      *
      * @var \GuzzleHttp\Promise\PromiseInterface
      */
@@ -38,7 +36,6 @@ class ResponseSequence
 
     /**
      * Create a new response sequence.
-	 * 创建新的响应序列
      *
      * @param  array  $responses
      * @return void
@@ -50,17 +47,14 @@ class ResponseSequence
 
     /**
      * Push a response to the sequence.
-	 * 向序列推送响应
      *
-     * @param  string|array  $body
+     * @param  string|array|null  $body
      * @param  int  $status
      * @param  array  $headers
      * @return $this
      */
-    public function push($body = '', int $status = 200, array $headers = [])
+    public function push($body = null, int $status = 200, array $headers = [])
     {
-        $body = is_array($body) ? json_encode($body) : $body;
-
         return $this->pushResponse(
             Factory::response($body, $status, $headers)
         );
@@ -68,7 +62,6 @@ class ResponseSequence
 
     /**
      * Push a response with the given status code to the sequence.
-	 * 将具有给定状态码的响应推送到序列
      *
      * @param  int  $status
      * @param  array  $headers
@@ -83,7 +76,6 @@ class ResponseSequence
 
     /**
      * Push response with the contents of a file as the body to the sequence.
-	 * 将以文件内容为主体的响应推送到序列
      *
      * @param  string  $filePath
      * @param  int  $status
@@ -101,7 +93,6 @@ class ResponseSequence
 
     /**
      * Push a response to the sequence.
-	 * 向序列推送响应
      *
      * @param  mixed  $response
      * @return $this
@@ -115,7 +106,6 @@ class ResponseSequence
 
     /**
      * Make the sequence return a default response when it is empty.
-	 * 当序列为空时，使其返回默认响应。
      *
      * @param  \GuzzleHttp\Promise\PromiseInterface|\Closure  $response
      * @return $this
@@ -130,7 +120,6 @@ class ResponseSequence
 
     /**
      * Make the sequence return a default response when it is empty.
-	 * 当序列为空时，使其返回默认响应。
      *
      * @return $this
      */
@@ -141,7 +130,6 @@ class ResponseSequence
 
     /**
      * Indicate that this sequence has depleted all of its responses.
-	 * 表明这个序列已经耗尽了所有的响应
      *
      * @return bool
      */
@@ -152,7 +140,6 @@ class ResponseSequence
 
     /**
      * Get the next response in the sequence.
-	 * 获取序列中的下一个响应
      *
      * @return mixed
      *
@@ -160,11 +147,11 @@ class ResponseSequence
      */
     public function __invoke()
     {
-        if ($this->failWhenEmpty && count($this->responses) === 0) {
+        if ($this->failWhenEmpty && $this->isEmpty()) {
             throw new OutOfBoundsException('A request was made, but the response sequence is empty.');
         }
 
-        if (! $this->failWhenEmpty && count($this->responses) === 0) {
+        if (! $this->failWhenEmpty && $this->isEmpty()) {
             return value($this->emptyResponse ?? Factory::response());
         }
 

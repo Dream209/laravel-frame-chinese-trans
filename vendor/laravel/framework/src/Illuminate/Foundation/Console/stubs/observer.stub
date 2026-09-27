@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，观察者模式
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }}
 {
     /**
      * Handle the {{ model }} "created" event.
-	 * 处理{{model}} "created"事件
      *
      * @param  \{{ namespacedModel }}  ${{ modelVariable }}
      * @return void
@@ -23,7 +19,6 @@ class {{ class }}
 
     /**
      * Handle the {{ model }} "updated" event.
-	 * 处理{{model}} "updated"事件
      *
      * @param  \{{ namespacedModel }}  ${{ modelVariable }}
      * @return void
@@ -35,7 +30,6 @@ class {{ class }}
 
     /**
      * Handle the {{ model }} "deleted" event.
-	 * 处理{{model}} "deleted"事件
      *
      * @param  \{{ namespacedModel }}  ${{ modelVariable }}
      * @return void
@@ -47,7 +41,6 @@ class {{ class }}
 
     /**
      * Handle the {{ model }} "restored" event.
-	 * 处理{{model}} "restored"事件
      *
      * @param  \{{ namespacedModel }}  ${{ modelVariable }}
      * @return void
@@ -59,7 +52,6 @@ class {{ class }}
 
     /**
      * Handle the {{ model }} "force deleted" event.
-	 * 处理{{model}} "force deleted"事件
      *
      * @param  \{{ namespacedModel }}  ${{ modelVariable }}
      * @return void

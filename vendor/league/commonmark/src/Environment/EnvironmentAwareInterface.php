@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，环境，环境感知接口
- */
 
 declare(strict_types=1);
 

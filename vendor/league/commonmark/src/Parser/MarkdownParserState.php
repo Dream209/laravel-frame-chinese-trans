@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，Markdown 解析器状态
- */
 
 declare(strict_types=1);
 

@@ -1,17 +1,13 @@
 <?php
-/**
- * Illuminate，队列，控制台，存根，失败作业
- */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class Create{{tableClassName}}Table extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
-	 * 运行迁移
      *
      * @return void
      */
@@ -30,7 +26,6 @@ class Create{{tableClassName}}Table extends Migration
 
     /**
      * Reverse the migrations.
-	 * 逆转迁移
      *
      * @return void
      */
@@ -38,4 +33,4 @@ class Create{{tableClassName}}Table extends Migration
     {
         Schema::dropIfExists('{{table}}');
     }
-}
+};

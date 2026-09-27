@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，内联解析器上下文
- */
 
 declare(strict_types=1);
 

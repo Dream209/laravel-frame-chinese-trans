@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，中间件，速率限制
- */
 
 namespace Illuminate\Queue\Middleware;
 
@@ -14,7 +11,6 @@ class RateLimited
 {
     /**
      * The rate limiter instance.
-	 * 速率限制实例
      *
      * @var \Illuminate\Cache\RateLimiter
      */
@@ -22,7 +18,6 @@ class RateLimited
 
     /**
      * The name of the rate limiter.
-	 * 速率限制器的名称
      *
      * @var string
      */
@@ -30,7 +25,6 @@ class RateLimited
 
     /**
      * Indicates if the job should be released if the limit is exceeded.
-	 * 指示在超过限制时是否应该释放作业
      *
      * @var bool
      */
@@ -38,7 +32,6 @@ class RateLimited
 
     /**
      * Create a new middleware instance.
-	 * 创建新的中间件实例
      *
      * @param  string  $limiterName
      * @return void
@@ -52,7 +45,6 @@ class RateLimited
 
     /**
      * Process the job.
-	 * 处理作业
      *
      * @param  mixed  $job
      * @param  callable  $next
@@ -64,7 +56,7 @@ class RateLimited
             return $next($job);
         }
 
-        $limiterResponse = call_user_func($limiter, $job);
+        $limiterResponse = $limiter($job);
 
         if ($limiterResponse instanceof Unlimited) {
             return $next($job);
@@ -85,7 +77,6 @@ class RateLimited
 
     /**
      * Handle a rate limited job.
-	 * 处理速率受限的作业
      *
      * @param  mixed  $job
      * @param  callable  $next
@@ -109,7 +100,6 @@ class RateLimited
 
     /**
      * Do not release the job back to the queue if the limit is exceeded.
-	 * 如果超过了限制，不要将作业释放回队列。
      *
      * @return $this
      */
@@ -122,7 +112,6 @@ class RateLimited
 
     /**
      * Get the number of seconds that should elapse before the job is retried.
-	 * 得到在重试作业之前应该经过的秒数
      *
      * @param  string  $key
      * @return int
@@ -134,7 +123,6 @@ class RateLimited
 
     /**
      * Prepare the object for serialization.
-	 * 为序列化准备对象
      *
      * @return array
      */
@@ -148,7 +136,6 @@ class RateLimited
 
     /**
      * Prepare the object after unserialization.
-	 * 反序列化后准备对象
      *
      * @return void
      */

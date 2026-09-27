@@ -23,7 +23,6 @@ class Redirector
 
     /**
      * The session store instance.
-	 * 会话存储实例
      *
      * @var \Illuminate\Session\Store
      */
@@ -31,7 +30,6 @@ class Redirector
 
     /**
      * Create a new Redirector instance.
-	 * 创建一个新的Redirector实例
      *
      * @param  \Illuminate\Routing\UrlGenerator  $generator
      * @return void
@@ -43,10 +41,11 @@ class Redirector
 
     /**
      * Create a new redirect response to the "home" route.
-	 * 创建一个指向"home"路由的新重定向响应
      *
      * @param  int  $status
      * @return \Illuminate\Http\RedirectResponse
+     *
+     * @deprecated Will be removed in a future Laravel version.
      */
     public function home($status = 302)
     {
@@ -55,7 +54,6 @@ class Redirector
 
     /**
      * Create a new redirect response to the previous location.
-	 * 创建到前一个位置的新重定向响应
      *
      * @param  int  $status
      * @param  array  $headers
@@ -69,7 +67,6 @@ class Redirector
 
     /**
      * Create a new redirect response to the current URI.
-	 * 创建对当前URI的新重定向响应
      *
      * @param  int  $status
      * @param  array  $headers
@@ -82,7 +79,6 @@ class Redirector
 
     /**
      * Create a new redirect response, while putting the current URL in the session.
-	 * 创建一个新的重定向响应，同时将当前URL放在会话中。
      *
      * @param  string  $path
      * @param  int  $status
@@ -94,7 +90,7 @@ class Redirector
     {
         $request = $this->generator->getRequest();
 
-        $intended = $request->method() === 'GET' && $request->route() && ! $request->expectsJson()
+        $intended = $request->isMethod('GET') && $request->route() && ! $request->expectsJson()
                         ? $this->generator->full()
                         : $this->generator->previous();
 
@@ -107,9 +103,8 @@ class Redirector
 
     /**
      * Create a new redirect response to the previously intended location.
-	 * 创建到先前预期位置的新重定向响应
      *
-     * @param  string  $default
+     * @param  mixed  $default
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure
@@ -123,20 +118,7 @@ class Redirector
     }
 
     /**
-     * Set the intended url.
-	 * 设置预期的url
-     *
-     * @param  string  $url
-     * @return void
-     */
-    public function setIntendedUrl($url)
-    {
-        $this->session->put('url.intended', $url);
-    }
-
-    /**
      * Create a new redirect response to the given path.
-	 * 创建对给定路径的新重定向响应
      *
      * @param  string  $path
      * @param  int  $status
@@ -151,7 +133,6 @@ class Redirector
 
     /**
      * Create a new redirect response to an external URL (no validation).
-	 * 创建一个指向外部URL的新重定向响应（不需要验证）
      *
      * @param  string  $path
      * @param  int  $status
@@ -165,7 +146,6 @@ class Redirector
 
     /**
      * Create a new redirect response to the given HTTPS path.
-	 * 为给定的HTTPS路径创建一个新的重定向响应
      *
      * @param  string  $path
      * @param  int  $status
@@ -179,7 +159,6 @@ class Redirector
 
     /**
      * Create a new redirect response to a named route.
-	 * 为命名路由创建一个新的重定向响应
      *
      * @param  string  $route
      * @param  mixed  $parameters
@@ -194,7 +173,6 @@ class Redirector
 
     /**
      * Create a new redirect response to a signed named route.
-	 * 为已签名的命名路由创建新的重定向响应
      *
      * @param  string  $route
      * @param  mixed  $parameters
@@ -210,7 +188,6 @@ class Redirector
 
     /**
      * Create a new redirect response to a signed named route.
-	 * 为已签名的命名路由创建新的重定向响应
      *
      * @param  string  $route
      * @param  \DateTimeInterface|\DateInterval|int|null  $expiration
@@ -226,7 +203,6 @@ class Redirector
 
     /**
      * Create a new redirect response to a controller action.
-	 * 为控制器动作创建一个新的重定向响应
      *
      * @param  string|array  $action
      * @param  mixed  $parameters
@@ -241,7 +217,6 @@ class Redirector
 
     /**
      * Create a new redirect response.
-	 * 创建一个新的重定向响应
      *
      * @param  string  $path
      * @param  int  $status
@@ -261,7 +236,6 @@ class Redirector
 
     /**
      * Get the URL generator instance.
-	 * 获取URL生成器实例
      *
      * @return \Illuminate\Routing\UrlGenerator
      */
@@ -272,7 +246,6 @@ class Redirector
 
     /**
      * Set the active session store.
-	 * 设置活动会话存储
      *
      * @param  \Illuminate\Session\Store  $session
      * @return void
@@ -280,5 +253,28 @@ class Redirector
     public function setSession(SessionStore $session)
     {
         $this->session = $session;
+    }
+
+    /**
+     * Get the "intended" URL from the session.
+     *
+     * @return string|null
+     */
+    public function getIntendedUrl()
+    {
+        return $this->session->get('url.intended');
+    }
+
+    /**
+     * Set the "intended" URL in the session.
+     *
+     * @param  string  $url
+     * @return $this
+     */
+    public function setIntendedUrl($url)
+    {
+        $this->session->put('url.intended', $url);
+
+        return $this;
     }
 }

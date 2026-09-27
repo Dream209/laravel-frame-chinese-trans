@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Translation，转储，Php 文件转储器
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,24 +15,17 @@ use Symfony\Component\Translation\MessageCatalogue;
 
 /**
  * PhpFileDumper generates PHP files from a message catalogue.
- * phfabledumper从消息目录中生成PHP文件。
  *
  * @author Michel Salib <michelsalib@hotmail.com>
  */
 class PhpFileDumper extends FileDumper
 {
-    /**
-     * {@inheritdoc}
-     */
-    public function formatCatalogue(MessageCatalogue $messages, string $domain, array $options = [])
+    public function formatCatalogue(MessageCatalogue $messages, string $domain, array $options = []): string
     {
         return "<?php\n\nreturn ".var_export($messages->all($domain), true).";\n";
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function getExtension()
+    protected function getExtension(): string
     {
         return 'php';
     }

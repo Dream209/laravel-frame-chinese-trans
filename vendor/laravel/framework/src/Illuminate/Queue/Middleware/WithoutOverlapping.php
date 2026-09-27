@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，中间件，不重叠的
- */
 
 namespace Illuminate\Queue\Middleware;
 
@@ -15,7 +12,6 @@ class WithoutOverlapping
 
     /**
      * The job's unique key used for preventing overlaps.
-	 * 作业的唯一密钥，用于防止重叠。
      *
      * @var string
      */
@@ -23,7 +19,6 @@ class WithoutOverlapping
 
     /**
      * The number of seconds before a job should be available again if no lock was acquired.
-	 * 如果未获得锁，则在作业再次可用之前的秒数。
      *
      * @var \DateTimeInterface|int|null
      */
@@ -31,7 +26,6 @@ class WithoutOverlapping
 
     /**
      * The number of seconds before the lock should expire.
-	 * 锁到期前的秒数
      *
      * @var int
      */
@@ -39,15 +33,20 @@ class WithoutOverlapping
 
     /**
      * The prefix of the lock key.
-	 * 锁键的前缀
      *
      * @var string
      */
     public $prefix = 'laravel-queue-overlap:';
 
     /**
+     * Share the key across different jobs.
+     *
+     * @var bool
+     */
+    public $shareKey = false;
+
+    /**
      * Create a new middleware instance.
-	 * 创建一个新的中间件实例
      *
      * @param  string  $key
      * @param  \DateTimeInterface|int|null  $releaseAfter
@@ -63,7 +62,6 @@ class WithoutOverlapping
 
     /**
      * Process the job.
-	 * 处理作业
      *
      * @param  mixed  $job
      * @param  callable  $next
@@ -88,7 +86,6 @@ class WithoutOverlapping
 
     /**
      * Set the delay (in seconds) to release the job back to the queue.
-	 * 设置延迟（以秒为单位）以将作业释放回队列
      *
      * @param  \DateTimeInterface|int  $releaseAfter
      * @return $this
@@ -102,7 +99,6 @@ class WithoutOverlapping
 
     /**
      * Do not release the job back to the queue if no lock can be acquired.
-	 * 如果无法获得锁，则不要将作业释放回队列。
      *
      * @return $this
      */
@@ -115,9 +111,8 @@ class WithoutOverlapping
 
     /**
      * Set the maximum number of seconds that can elapse before the lock is released.
-	 * 设置在释放锁之前可以经过的最大秒数
      *
-     * @param  \DateTimeInterface|int  $expiresAfter
+     * @param  \DateTimeInterface|\DateInterval|int  $expiresAfter
      * @return $this
      */
     public function expireAfter($expiresAfter)
@@ -129,7 +124,6 @@ class WithoutOverlapping
 
     /**
      * Set the prefix of the lock key.
-	 * 设置锁定键的前缀
      *
      * @param  string  $prefix
      * @return $this
@@ -142,14 +136,27 @@ class WithoutOverlapping
     }
 
     /**
+     * Indicate that the lock key should be shared across job classes.
+     *
+     * @return $this
+     */
+    public function shared()
+    {
+        $this->shareKey = true;
+
+        return $this;
+    }
+
+    /**
      * Get the lock key for the given job.
-	 * 得到给定工作的锁密钥
      *
      * @param  mixed  $job
      * @return string
      */
     public function getLockKey($job)
     {
-        return $this->prefix.get_class($job).':'.$this->key;
+        return $this->shareKey
+            ? $this->prefix.$this->key
+            : $this->prefix.get_class($job).':'.$this->key;
     }
 }

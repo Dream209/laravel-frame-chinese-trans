@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，适配器，Laravel，异常处理者
- */
 
 declare(strict_types=1);
 
@@ -20,7 +17,6 @@ final class ExceptionHandler implements ExceptionHandlerContract
 {
     /**
      * Holds an instance of the application exception handler.
-	 * 保存应用程序异常处理程序的实例
      *
      * @var \Illuminate\Contracts\Debug\ExceptionHandler
      */
@@ -28,7 +24,6 @@ final class ExceptionHandler implements ExceptionHandlerContract
 
     /**
      * Holds an instance of the container.
-	 * 保存容器的实例
      *
      * @var \Illuminate\Contracts\Container\Container
      */
@@ -36,11 +31,10 @@ final class ExceptionHandler implements ExceptionHandlerContract
 
     /**
      * Creates a new instance of the ExceptionHandler.
-	 * 创建ExceptionHandler的新实例
      */
     public function __construct(Container $container, ExceptionHandlerContract $appExceptionHandler)
     {
-        $this->container           = $container;
+        $this->container = $container;
         $this->appExceptionHandler = $appExceptionHandler;
     }
 
@@ -68,8 +62,10 @@ final class ExceptionHandler implements ExceptionHandlerContract
         if ($e instanceof SymfonyConsoleExceptionInterface) {
             $this->appExceptionHandler->renderForConsole($output, $e);
         } else {
-            $handler = $this->container->make(ProviderContract::class)
-                ->register()
+            /** @var \NunoMaduro\Collision\Contracts\Provider $provider */
+            $provider = $this->container->make(ProviderContract::class);
+
+            $handler = $provider->register()
                 ->getHandler()
                 ->setOutput($output);
 
@@ -81,7 +77,6 @@ final class ExceptionHandler implements ExceptionHandlerContract
 
     /**
      * Determine if the exception should be reported.
-	 * 确定是否应该报告异常
      *
      * @return bool
      */

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，内联，内联解析器
- */
 
 declare(strict_types=1);
 
@@ -35,7 +32,6 @@ final class NewlineParser implements InlineParserInterface
         $inlineContext->getCursor()->advanceBy(1);
 
         // Check previous inline for trailing spaces
-		// 检查前面的内联
         $spaces     = 0;
         $lastInline = $inlineContext->getContainer()->lastChild();
         if ($lastInline instanceof Text) {

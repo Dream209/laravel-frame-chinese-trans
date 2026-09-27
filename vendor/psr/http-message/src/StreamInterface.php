@@ -1,13 +1,9 @@
 <?php
-/**
- * Psr，Http，消息，数据流接口
- */
 
 namespace Psr\Http\Message;
 
 /**
  * Describes a data stream.
- * 描述数据流。
  *
  * Typically, an instance will wrap a PHP stream; this interface provides
  * a wrapper around the most common operations, including serialization of
@@ -17,7 +13,6 @@ interface StreamInterface
 {
     /**
      * Reads all data from the stream into a string, from the beginning to end.
-	 * 从开始到结束,从流中读取所有的数据。
      *
      * This method MUST attempt to seek to the beginning of the stream before
      * reading data and read the stream until the end is reached.
@@ -34,7 +29,6 @@ interface StreamInterface
 
     /**
      * Closes the stream and any underlying resources.
-	 * 关闭流和任何底层资源
      *
      * @return void
      */
@@ -42,7 +36,6 @@ interface StreamInterface
 
     /**
      * Separates any underlying resources from the stream.
-	 * 从流中分离任何底层资源。
      *
      * After the stream has been detached, the stream is in an unusable state.
      *
@@ -52,7 +45,6 @@ interface StreamInterface
 
     /**
      * Get the size of the stream if known.
-	 * 如果知道,就得到流的大小。
      *
      * @return int|null Returns the size in bytes if known, or null if unknown.
      */
@@ -60,7 +52,6 @@ interface StreamInterface
 
     /**
      * Returns the current position of the file read/write pointer
-	 * 返回文件读/写指针的当前位置
      *
      * @return int Position of the file pointer
      * @throws \RuntimeException on error.
@@ -69,7 +60,6 @@ interface StreamInterface
 
     /**
      * Returns true if the stream is at the end of the stream.
-	 * 如果流位于流的末尾，则返回true。
      *
      * @return bool
      */
@@ -77,7 +67,6 @@ interface StreamInterface
 
     /**
      * Returns whether or not the stream is seekable.
-	 * 返回流是否可寻
      *
      * @return bool
      */
@@ -85,7 +74,6 @@ interface StreamInterface
 
     /**
      * Seek to a position in the stream.
-	 * 在小溪中找个位置
      *
      * @link http://www.php.net/manual/en/function.fseek.php
      * @param int $offset Stream offset
@@ -100,7 +88,6 @@ interface StreamInterface
 
     /**
      * Seek to the beginning of the stream.
-	 * 寻找小溪的源头。
      *
      * If the stream is not seekable, this method will raise an exception;
      * otherwise, it will perform a seek(0).
@@ -113,7 +100,6 @@ interface StreamInterface
 
     /**
      * Returns whether or not the stream is writable.
-	 * 返回流是否可写。
      *
      * @return bool
      */
@@ -121,7 +107,6 @@ interface StreamInterface
 
     /**
      * Write data to the stream.
-	 * 将数据写入流
      *
      * @param string $string The string that is to be written.
      * @return int Returns the number of bytes written to the stream.
@@ -131,7 +116,6 @@ interface StreamInterface
 
     /**
      * Returns whether or not the stream is readable.
-	 * 返回流是否可读
      *
      * @return bool
      */
@@ -139,7 +123,6 @@ interface StreamInterface
 
     /**
      * Read data from the stream.
-	 * 从流中读取数据
      *
      * @param int $length Read up to $length bytes from the object and return
      *     them. Fewer than $length bytes may be returned if underlying stream
@@ -152,7 +135,6 @@ interface StreamInterface
 
     /**
      * Returns the remaining contents in a string
-	 * 以字符串形式返回剩余内容
      *
      * @return string
      * @throws \RuntimeException if unable to read or an error occurs while
@@ -162,7 +144,6 @@ interface StreamInterface
 
     /**
      * Get stream metadata as an associative array or retrieve a specific key.
-	 * 将流元数据作为关联数组或检索特定的键。
      *
      * The keys returned are identical to the keys returned from PHP's
      * stream_get_meta_data() function.

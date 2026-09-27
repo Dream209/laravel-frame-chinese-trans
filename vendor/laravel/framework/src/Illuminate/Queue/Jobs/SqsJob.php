@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，作业，Sqs 作业
- */
 
 namespace Illuminate\Queue\Jobs;
 
@@ -13,7 +10,6 @@ class SqsJob extends Job implements JobContract
 {
     /**
      * The Amazon SQS client instance.
-	 * Amazon SQS 客户端实例
      *
      * @var \Aws\Sqs\SqsClient
      */
@@ -21,7 +17,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * The Amazon SQS job instance.
-	 * Amazon SQS 作业实例
      *
      * @var array
      */
@@ -29,7 +24,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Create a new job instance.
-	 * 创建新的作业实例
      *
      * @param  \Illuminate\Container\Container  $container
      * @param  \Aws\Sqs\SqsClient  $sqs
@@ -48,8 +42,7 @@ class SqsJob extends Job implements JobContract
     }
 
     /**
-     * Release the job back into the queue.
-	 * 将作业释放回队列
+     * Release the job back into the queue after (n) seconds.
      *
      * @param  int  $delay
      * @return void
@@ -67,7 +60,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Delete the job from the queue.
-	 * 从队列中删除作业
      *
      * @return void
      */
@@ -82,7 +74,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Get the number of times the job has been attempted.
-	 * 得到该任务被尝试的次数
      *
      * @return int
      */
@@ -93,7 +84,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Get the job identifier.
-	 * 得到作业标识符
      *
      * @return string
      */
@@ -104,7 +94,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Get the raw body string for the job.
-	 * 得到作业的原始主体字符串
      *
      * @return string
      */
@@ -115,7 +104,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Get the underlying SQS client instance.
-	 * 得到底层SQS客户端实例
      *
      * @return \Aws\Sqs\SqsClient
      */
@@ -126,7 +114,6 @@ class SqsJob extends Job implements JobContract
 
     /**
      * Get the underlying raw SQS job.
-	 * 得到底层原始SQS作业
      *
      * @return array
      */

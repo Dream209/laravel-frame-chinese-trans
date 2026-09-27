@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，仅内联，仅内联扩展
- */
 
 declare(strict_types=1);
 

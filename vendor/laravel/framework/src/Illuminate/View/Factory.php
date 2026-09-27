@@ -10,7 +10,6 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\View\Factory as FactoryContract;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\View\Engines\EngineResolver;
 use InvalidArgumentException;
@@ -20,6 +19,7 @@ class Factory implements FactoryContract
     use Macroable,
         Concerns\ManagesComponents,
         Concerns\ManagesEvents,
+        Concerns\ManagesFragments,
         Concerns\ManagesLayouts,
         Concerns\ManagesLoops,
         Concerns\ManagesStacks,
@@ -35,7 +35,6 @@ class Factory implements FactoryContract
 
     /**
      * The view finder implementation.
-	 * 取景器实现
      *
      * @var \Illuminate\View\ViewFinderInterface
      */
@@ -43,7 +42,6 @@ class Factory implements FactoryContract
 
     /**
      * The event dispatcher instance.
-	 * 事件调度程序实例
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -51,7 +49,6 @@ class Factory implements FactoryContract
 
     /**
      * The IoC container instance.
-	 * IoC容器实例
      *
      * @var \Illuminate\Contracts\Container\Container
      */
@@ -59,7 +56,6 @@ class Factory implements FactoryContract
 
     /**
      * Data that should be available to all templates.
-	 * 应该对所有模板可用的数据
      *
      * @var array
      */
@@ -67,7 +63,6 @@ class Factory implements FactoryContract
 
     /**
      * The extension to engine bindings.
-	 * 引擎绑定的扩展
      *
      * @var array
      */
@@ -80,7 +75,6 @@ class Factory implements FactoryContract
 
     /**
      * The view composer events.
-	 * 视图编写器事件
      *
      * @var array
      */
@@ -88,7 +82,6 @@ class Factory implements FactoryContract
 
     /**
      * The number of active rendering operations.
-	 * 活动呈现操作的数量
      *
      * @var int
      */
@@ -96,7 +89,6 @@ class Factory implements FactoryContract
 
     /**
      * The "once" block IDs that have been rendered.
-	 * 已经渲染的"once"块id
      *
      * @var array
      */
@@ -104,7 +96,6 @@ class Factory implements FactoryContract
 
     /**
      * Create a new view factory instance.
-	 * 创建一个新的视图工厂实例
      *
      * @param  \Illuminate\View\Engines\EngineResolver  $engines
      * @param  \Illuminate\View\ViewFinderInterface  $finder
@@ -122,7 +113,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the evaluated view contents for the given view.
-	 * 获取给定视图的求值视图内容
      *
      * @param  string  $path
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $data
@@ -140,7 +130,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the evaluated view contents for the given view.
-	 * 获取给定视图的求值视图内容
      *
      * @param  string  $view
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $data
@@ -156,7 +145,6 @@ class Factory implements FactoryContract
         // Next, we will create the view instance and call the view creator for the view
         // which can set any data, etc. Then we will return the view instance back to
         // the caller for rendering or performing other view manipulations on this.
-		// 接下来，我们将创建视图实例并为视图调用视图创建器。
         $data = array_merge($mergeData, $this->parseData($data));
 
         return tap($this->viewInstance($view, $path, $data), function ($view) {
@@ -166,7 +154,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the first view that actually exists from the given list.
-	 * 从给定列表中获取实际存在的第一个视图
      *
      * @param  array  $views
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $data
@@ -190,7 +177,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the rendered content of the view based on a given condition.
-	 * 根据给定条件获取视图的呈现内容
      *
      * @param  bool  $condition
      * @param  string  $view
@@ -209,7 +195,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the rendered content of the view based on the negation of a given condition.
-	 * 根据给定条件的否定获取视图的呈现内容
      *
      * @param  bool  $condition
      * @param  string  $view
@@ -224,7 +209,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the rendered contents of a partial from a loop.
-	 * 从循环中获取部分的渲染内容
      *
      * @param  string  $view
      * @param  array  $data
@@ -239,7 +223,6 @@ class Factory implements FactoryContract
         // If is actually data in the array, we will loop through the data and append
         // an instance of the partial view to the final result HTML passing in the
         // iterated value of this data array, allowing the views to access them.
-		// 如果实际上是数组中的数据，则循环遍历数据并追加最终结果的分部视图的实例。
         if (count($data) > 0) {
             foreach ($data as $key => $value) {
                 $result .= $this->make(
@@ -251,9 +234,8 @@ class Factory implements FactoryContract
         // If there is no data in the array, we will render the contents of the empty
         // view. Alternatively, the "empty view" could be a raw string that begins
         // with "raw|" for convenience and to let this know that it is a string.
-		// 如果数组中没有数据，我们将呈现空数组的内容。
         else {
-            $result = Str::startsWith($empty, 'raw|')
+            $result = str_starts_with($empty, 'raw|')
                         ? substr($empty, 4)
                         : $this->make($empty)->render();
         }
@@ -263,7 +245,6 @@ class Factory implements FactoryContract
 
     /**
      * Normalize a view name.
-	 * 规范化视图名称
      *
      * @param  string  $name
      * @return string
@@ -275,7 +256,6 @@ class Factory implements FactoryContract
 
     /**
      * Parse the given data into a raw array.
-	 * 将给定的数据解析为原始数组
      *
      * @param  mixed  $data
      * @return array
@@ -287,7 +267,6 @@ class Factory implements FactoryContract
 
     /**
      * Create a new view instance from the given arguments.
-	 * 根据给定的参数创建一个新的视图实例
      *
      * @param  string  $view
      * @param  string  $path
@@ -301,7 +280,6 @@ class Factory implements FactoryContract
 
     /**
      * Determine if a given view exists.
-	 * 确定给定视图是否存在
      *
      * @param  string  $view
      * @return bool
@@ -319,7 +297,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the appropriate view engine for the given path.
-	 * 获取给定路径的适当视图引擎
      *
      * @param  string  $path
      * @return \Illuminate\Contracts\View\Engine
@@ -339,7 +316,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the extension used by the view file.
-	 * 获取视图文件使用的扩展名
      *
      * @param  string  $path
      * @return string|null
@@ -349,13 +325,12 @@ class Factory implements FactoryContract
         $extensions = array_keys($this->extensions);
 
         return Arr::first($extensions, function ($value) use ($path) {
-            return Str::endsWith($path, '.'.$value);
+            return str_ends_with($path, '.'.$value);
         });
     }
 
     /**
      * Add a piece of shared data to the environment.
-	 * 向环境中添加一段共享数据
      *
      * @param  array|string  $key
      * @param  mixed|null  $value
@@ -374,7 +349,6 @@ class Factory implements FactoryContract
 
     /**
      * Increment the rendering counter.
-	 * 增加呈现计数器
      *
      * @return void
      */
@@ -385,7 +359,6 @@ class Factory implements FactoryContract
 
     /**
      * Decrement the rendering counter.
-	 * 递减呈现计数器
      *
      * @return void
      */
@@ -396,7 +369,6 @@ class Factory implements FactoryContract
 
     /**
      * Check if there are no active render operations.
-	 * 检查是否没有活动的渲染操作
      *
      * @return bool
      */
@@ -407,7 +379,6 @@ class Factory implements FactoryContract
 
     /**
      * Determine if the given once token has been rendered.
-	 * 确定给定的once标记是否已被呈现
      *
      * @param  string  $id
      * @return bool
@@ -419,7 +390,6 @@ class Factory implements FactoryContract
 
     /**
      * Mark the given once token as having been rendered.
-	 * 将给定的一次标记标记为已呈现
      *
      * @param  string  $id
      * @return void
@@ -431,7 +401,6 @@ class Factory implements FactoryContract
 
     /**
      * Add a location to the array of view locations.
-	 * 向视图位置数组添加一个位置
      *
      * @param  string  $location
      * @return void
@@ -443,7 +412,6 @@ class Factory implements FactoryContract
 
     /**
      * Add a new namespace to the loader.
-	 * 向加载器添加一个新的命名空间
      *
      * @param  string  $namespace
      * @param  string|array  $hints
@@ -458,7 +426,6 @@ class Factory implements FactoryContract
 
     /**
      * Prepend a new namespace to the loader.
-	 * 向加载器添加一个新的命名空间
      *
      * @param  string  $namespace
      * @param  string|array  $hints
@@ -473,7 +440,6 @@ class Factory implements FactoryContract
 
     /**
      * Replace the namespace hints for the given namespace.
-	 * 替换给定名称空间的名称空间提示
      *
      * @param  string  $namespace
      * @param  string|array  $hints
@@ -488,7 +454,6 @@ class Factory implements FactoryContract
 
     /**
      * Register a valid view extension and its engine.
-	 * 注册一个有效的视图扩展及其引擎
      *
      * @param  string  $extension
      * @param  string  $engine
@@ -510,7 +475,6 @@ class Factory implements FactoryContract
 
     /**
      * Flush all of the factory state like sections and stacks.
-	 * 刷新所有工厂状态，如节和堆栈
      *
      * @return void
      */
@@ -522,11 +486,11 @@ class Factory implements FactoryContract
         $this->flushSections();
         $this->flushStacks();
         $this->flushComponents();
+        $this->flushFragments();
     }
 
     /**
      * Flush all of the section contents if done rendering.
-	 * 如果完成呈现，则刷新所有节内容
      *
      * @return void
      */
@@ -539,7 +503,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the extension to engine bindings.
-	 * 获取引擎绑定的扩展
      *
      * @return array
      */
@@ -550,7 +513,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the engine resolver instance.
-	 * 获取引擎解析器实例
      *
      * @return \Illuminate\View\Engines\EngineResolver
      */
@@ -561,7 +523,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the view finder instance.
-	 * 获取取景器实例
      *
      * @return \Illuminate\View\ViewFinderInterface
      */
@@ -572,7 +533,6 @@ class Factory implements FactoryContract
 
     /**
      * Set the view finder instance.
-	 * 设置取景器实例
      *
      * @param  \Illuminate\View\ViewFinderInterface  $finder
      * @return void
@@ -584,7 +544,6 @@ class Factory implements FactoryContract
 
     /**
      * Flush the cache of views located by the finder.
-	 * 刷新查找器定位的视图的缓存
      *
      * @return void
      */
@@ -595,7 +554,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the event dispatcher instance.
-	 * 获取事件调度程序实例
      *
      * @return \Illuminate\Contracts\Events\Dispatcher
      */
@@ -606,7 +564,6 @@ class Factory implements FactoryContract
 
     /**
      * Set the event dispatcher instance.
-	 * 设置事件调度程序实例
      *
      * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      * @return void
@@ -618,7 +575,6 @@ class Factory implements FactoryContract
 
     /**
      * Get the IoC container instance.
-	 * 获取IoC容器实例
      *
      * @return \Illuminate\Contracts\Container\Container
      */
@@ -629,7 +585,6 @@ class Factory implements FactoryContract
 
     /**
      * Set the IoC container instance.
-	 * 设置IoC容器实例
      *
      * @param  \Illuminate\Contracts\Container\Container  $container
      * @return void
@@ -641,7 +596,6 @@ class Factory implements FactoryContract
 
     /**
      * Get an item from the shared data.
-	 * 从共享数据中获取项
      *
      * @param  string  $key
      * @param  mixed  $default
@@ -654,7 +608,6 @@ class Factory implements FactoryContract
 
     /**
      * Get all of the shared data for the environment.
-	 * 获取环境的所有共享数据
      *
      * @return array
      */

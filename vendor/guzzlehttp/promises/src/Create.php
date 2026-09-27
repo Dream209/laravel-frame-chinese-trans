@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，许诺，创建
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ final class Create
 {
     /**
      * Creates a promise for a value if the value is not a promise.
-	 * 如果价值不是一个承诺,就为价值创造一个承诺。
      *
      * @param mixed $value Promise or value.
      */
@@ -51,7 +47,6 @@ final class Create
 
     /**
      * Create an exception for a rejected promise value.
-	 * 为一个被拒绝的承诺值创建一个异常
      *
      * @param mixed $reason
      */
@@ -66,7 +61,6 @@ final class Create
 
     /**
      * Returns an iterator for the given value.
-	 * 返回给定值的迭代器
      *
      * @param mixed $value
      */

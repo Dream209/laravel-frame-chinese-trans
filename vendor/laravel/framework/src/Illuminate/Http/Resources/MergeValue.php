@@ -12,7 +12,6 @@ class MergeValue
 {
     /**
      * The data to be merged.
-	 * 待合并的数据
      *
      * @var array
      */
@@ -20,7 +19,6 @@ class MergeValue
 
     /**
      * Create a new merge value instance.
-	 * 创建一个新的合并值实例
      *
      * @param  \Illuminate\Support\Collection|\JsonSerializable|array  $data
      * @return void

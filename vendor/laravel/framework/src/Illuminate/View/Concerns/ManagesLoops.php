@@ -1,18 +1,14 @@
 <?php
-/**
- * Illuminate，视图，问题，管理循环
- */
 
 namespace Illuminate\View\Concerns;
 
-use Countable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\LazyCollection;
 
 trait ManagesLoops
 {
     /**
      * The stack of in-progress loops.
-	 * 正在进行的循环的堆栈
      *
      * @var array
      */
@@ -20,14 +16,15 @@ trait ManagesLoops
 
     /**
      * Add new loop to the stack.
-	 * 向堆栈添加新的循环
      *
      * @param  \Countable|array  $data
      * @return void
      */
     public function addLoop($data)
     {
-        $length = is_array($data) || $data instanceof Countable ? count($data) : null;
+        $length = is_countable($data) && ! $data instanceof LazyCollection
+                            ? count($data)
+                            : null;
 
         $parent = Arr::last($this->loopsStack);
 
@@ -47,7 +44,6 @@ trait ManagesLoops
 
     /**
      * Increment the top loop's indices.
-	 * 增加顶部循环的索引
      *
      * @return void
      */
@@ -68,7 +64,6 @@ trait ManagesLoops
 
     /**
      * Pop a loop from the top of the loop stack.
-	 * 从循环堆栈的顶部弹出一个循环
      *
      * @return void
      */
@@ -79,7 +74,6 @@ trait ManagesLoops
 
     /**
      * Get an instance of the last loop in the stack.
-	 * 获取堆栈中最后一个循环的实例
      *
      * @return \stdClass|null
      */
@@ -92,7 +86,6 @@ trait ManagesLoops
 
     /**
      * Get the entire loop stack.
-	 * 获取整个循环堆栈
      *
      * @return array
      */

@@ -1,27 +1,35 @@
 <?php
-/**
- * Illuminate，基础，控制台，view:clear 视图清除命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'view:clear')]
 class ViewClearCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称 view:clear
      *
      * @var string
      */
     protected $name = 'view:clear';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'view:clear';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -29,7 +37,6 @@ class ViewClearCommand extends Command
 
     /**
      * The filesystem instance.
-	 * 文件系统实例
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
@@ -37,7 +44,6 @@ class ViewClearCommand extends Command
 
     /**
      * Create a new config clear command instance.
-	 * 创建新的config clear命令实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @return void
@@ -51,7 +57,6 @@ class ViewClearCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      *
@@ -65,10 +70,14 @@ class ViewClearCommand extends Command
             throw new RuntimeException('View path not found.');
         }
 
+        $this->laravel['view.engine.resolver']
+            ->resolve('blade')
+            ->forgetCompiledOrNotExpired();
+
         foreach ($this->files->glob("{$path}/*") as $view) {
             $this->files->delete($view);
         }
 
-        $this->info('Compiled views cleared!');
+        $this->components->info('Compiled views cleared successfully.');
     }
 }

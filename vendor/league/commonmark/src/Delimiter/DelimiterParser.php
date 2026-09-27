@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，分隔符，分隔符解析器
- */
 
 declare(strict_types=1);
 
@@ -17,7 +14,6 @@ use League\CommonMark\Util\RegexHelper;
 
 /**
  * Delimiter parsing is implemented as an Inline Parser with the lowest-possible priority
- * 分隔符解析是作为具有最低优先级的内联解析器实现的。
  *
  * @internal
  */

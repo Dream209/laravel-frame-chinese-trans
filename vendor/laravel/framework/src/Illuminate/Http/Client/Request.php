@@ -7,7 +7,6 @@ namespace Illuminate\Http\Client;
 
 use ArrayAccess;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use LogicException;
 
@@ -17,7 +16,7 @@ class Request implements ArrayAccess
 
     /**
      * The underlying PSR request.
-	 * 底层PST请求
+	 * 底层PSR请求
      *
      * @var \Psr\Http\Message\RequestInterface
      */
@@ -25,7 +24,6 @@ class Request implements ArrayAccess
 
     /**
      * The decoded payload for the request.
-	 * 请求的解码有效负载
      *
      * @var array
      */
@@ -33,7 +31,6 @@ class Request implements ArrayAccess
 
     /**
      * Create a new request instance.
-	 * 创建新的请求实例
      *
      * @param  \Psr\Http\Message\RequestInterface  $request
      * @return void
@@ -45,7 +42,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the request method.
-	 * 得到请求方法
      *
      * @return string
      */
@@ -56,7 +52,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the URL of the request.
-	 * 获取请求的URL
      *
      * @return string
      */
@@ -67,7 +62,6 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the request has a given header.
-	 * 确定请求是否具有给定的标头
      *
      * @param  string  $key
      * @param  mixed  $value
@@ -92,7 +86,6 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the request has the given headers.
-	 * 确定请求是否具有给定的标头
      *
      * @param  array|string  $headers
      * @return bool
@@ -114,7 +107,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the values for the header with the given name.
-	 * 获取具有给定名称的标题的值
      *
      * @param  string  $key
      * @return array
@@ -126,7 +118,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the request headers.
-	 * 获取请求头
      *
      * @return array
      */
@@ -137,7 +128,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the body of the request.
-	 * 获取请求的主体
      *
      * @return string
      */
@@ -148,7 +138,6 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the request contains the given file.
-	 * 确定请求是否包含给定的文件
      *
      * @param  string  $name
      * @param  string|null  $value
@@ -170,7 +159,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the request's data (form parameters or JSON).
-	 * 获取请求的数据（表单参数或JSON）
      *
      * @return array
      */
@@ -187,7 +175,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the request's form parameters.
-	 * 获取请求的表单参数
      *
      * @return array
      */
@@ -204,7 +191,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the JSON decoded body of the request.
-	 * 获取请求的JSON解码体
      *
      * @return array
      */
@@ -219,7 +205,6 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the request is simple form data.
-	 * 确定请求是否是简单的表单数据
      *
      * @return bool
      */
@@ -230,31 +215,28 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the request is JSON.
-	 * 确定请求是否是JSON
      *
      * @return bool
      */
     public function isJson()
     {
         return $this->hasHeader('Content-Type') &&
-               Str::contains($this->header('Content-Type')[0], 'json');
+               str_contains($this->header('Content-Type')[0], 'json');
     }
 
     /**
      * Determine if the request is multipart.
-	 * 确定请求是否包含多个部分
      *
      * @return bool
      */
     public function isMultipart()
     {
         return $this->hasHeader('Content-Type') &&
-               Str::contains($this->header('Content-Type')[0], 'multipart');
+               str_contains($this->header('Content-Type')[0], 'multipart');
     }
 
     /**
      * Set the decoded data on the request.
-	 * 设置请求上的解码数据
      *
      * @param  array  $data
      * @return $this
@@ -268,7 +250,6 @@ class Request implements ArrayAccess
 
     /**
      * Get the underlying PSR compliant request instance.
-	 * 获取底层PSR兼容请求实例
      *
      * @return \Psr\Http\Message\RequestInterface
      */
@@ -279,33 +260,28 @@ class Request implements ArrayAccess
 
     /**
      * Determine if the given offset exists.
-	 * 确定给定的偏移量是否存在
      *
      * @param  string  $offset
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->data()[$offset]);
     }
 
     /**
      * Get the value for a given offset.
-	 * 获取给定偏移量的值
      *
      * @param  string  $offset
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->data()[$offset];
     }
 
     /**
      * Set the value at the given offset.
-	 * 在给定的偏移量处设置值
      *
      * @param  string  $offset
      * @param  mixed  $value
@@ -313,23 +289,20 @@ class Request implements ArrayAccess
      *
      * @throws \LogicException
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         throw new LogicException('Request data may not be mutated using array access.');
     }
 
     /**
      * Unset the value at the given offset.
-	 * 在给定偏移量处取消值的设置
      *
      * @param  string  $offset
      * @return void
      *
      * @throws \LogicException
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         throw new LogicException('Request data may not be mutated using array access.');
     }

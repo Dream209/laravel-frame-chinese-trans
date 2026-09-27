@@ -7,12 +7,12 @@ namespace Illuminate\Http\Middleware;
 
 use Closure;
 use Illuminate\Support\Carbon;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SetCacheHeaders
 {
     /**
      * Add cache related HTTP headers.
-	 * 添加与缓存相关的HTTP头
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -25,7 +25,7 @@ class SetCacheHeaders
     {
         $response = $next($request);
 
-        if (! $request->isMethodCacheable() || ! $response->getContent()) {
+        if (! $request->isMethodCacheable() || (! $response->getContent() && ! $response instanceof BinaryFileResponse)) {
             return $response;
         }
 
@@ -34,7 +34,7 @@ class SetCacheHeaders
         }
 
         if (isset($options['etag']) && $options['etag'] === true) {
-            $options['etag'] = md5($response->getContent());
+            $options['etag'] = $response->getEtag() ?? md5($response->getContent());
         }
 
         if (isset($options['last_modified'])) {
@@ -53,7 +53,6 @@ class SetCacheHeaders
 
     /**
      * Parse the given header options.
-	 * 解析给定的标头选项
      *
      * @param  string  $options
      * @return array

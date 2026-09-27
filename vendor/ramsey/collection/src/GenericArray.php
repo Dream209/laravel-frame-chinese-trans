@@ -1,7 +1,4 @@
 <?php
-/**
- * Ramsey，Collection，通用数组
- */
 
 /**
  * This file is part of the ramsey/collection library
@@ -19,7 +16,6 @@ namespace Ramsey\Collection;
 
 /**
  * `GenericArray` represents a standard array object.
- * ‘ GenericArray ’表示一个标准数组对象。
  *
  * @extends AbstractArray<mixed>
  */

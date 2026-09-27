@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，事件监听器，流响应侦听器
- */
 
 /*
  * This file is part of the Symfony package.
@@ -19,21 +16,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
+trigger_deprecation('symfony/http-kernel', '6.1', 'The "%s" class is deprecated.', StreamedResponseListener::class);
+
 /**
  * StreamedResponseListener is responsible for sending the Response
  * to the client.
- * streamedresponsellistener负责发送响应至客户端
  *
  * @author Fabien Potencier <fabien@symfony.com>
  *
  * @final
+ *
+ * @deprecated since Symfony 6.1
  */
 class StreamedResponseListener implements EventSubscriberInterface
 {
     /**
      * Filters the Response.
      */
-    public function onKernelResponse(ResponseEvent $event)
+    public function onKernelResponse(ResponseEvent $event): void
     {
         if (!$event->isMainRequest()) {
             return;

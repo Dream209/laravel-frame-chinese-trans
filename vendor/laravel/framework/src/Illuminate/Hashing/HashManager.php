@@ -8,11 +8,13 @@ namespace Illuminate\Hashing;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Support\Manager;
 
+/**
+ * @mixin \Illuminate\Contracts\Hashing\Hasher
+ */
 class HashManager extends Manager implements Hasher
 {
     /**
      * Create an instance of the Bcrypt hash Driver.
-	 * 创建Bcrypt哈希驱动程序的实例
      *
      * @return \Illuminate\Hashing\BcryptHasher
      */
@@ -23,7 +25,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Create an instance of the Argon2i hash Driver.
-	 * 创建Argon2i哈希驱动程序的实例
      *
      * @return \Illuminate\Hashing\ArgonHasher
      */
@@ -34,7 +35,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Create an instance of the Argon2id hash Driver.
-	 * 创建Argon2id哈希驱动程序的实例
      *
      * @return \Illuminate\Hashing\Argon2IdHasher
      */
@@ -45,7 +45,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Get information about the given hashed value.
-	 * 获取有关给定散列值的信息
      *
      * @param  string  $hashedValue
      * @return array
@@ -57,7 +56,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Hash the given value.
-	 * 哈希给定值
      *
      * @param  string  $value
      * @param  array  $options
@@ -70,7 +68,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Check the given plain value against a hash.
-	 * 根据散列检查给定的普通值
      *
      * @param  string  $value
      * @param  string  $hashedValue
@@ -84,7 +81,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Check if the given hash has been hashed using the given options.
-	 * 检查给定的散列是否已经使用给定的选项进行了散列
      *
      * @param  string  $hashedValue
      * @param  array  $options
@@ -97,7 +93,6 @@ class HashManager extends Manager implements Hasher
 
     /**
      * Get the default driver name.
-	 * 得到默认驱动名称
      *
      * @return string
      */

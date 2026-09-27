@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，碎片，片段Uri生成器接口
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,8 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 
 /**
- * Interface implemented by rendering strategies able to generate an URL for a fragment.
- * 通过渲染策略实现的接口,能够生成一个片段的URL。
+ * Interface implemented by rendering strategies able to generate a URL for a fragment.
  *
  * @author Kévin Dunglas <kevin@dunglas.fr>
  */
@@ -27,7 +23,6 @@ interface FragmentUriGeneratorInterface
 {
     /**
      * Generates a fragment URI for a given controller.
-	 * 生成给定控制器的片段URI
      *
      * @param bool $absolute Whether to generate an absolute URL or not
      * @param bool $strict   Whether to allow non-scalar attributes or not

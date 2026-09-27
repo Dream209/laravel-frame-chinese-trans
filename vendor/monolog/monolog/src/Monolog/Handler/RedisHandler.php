@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，处理程序，Redis 处理程序
- *
-
 /*
  * This file is part of the Monolog package.
  *
@@ -21,7 +17,6 @@ use Monolog\Logger;
 
 /**
  * Logs to a Redis key using rpush
- * 使用rpush的Redis键
  *
  * usage example:
  *
@@ -75,8 +70,6 @@ class RedisHandler extends AbstractProcessingHandler
     /**
      * Write and cap the collection
      * Writes the record to the redis list and caps its
-	 * 编写和封盖集合
-	 * 将记录写入redis列表并将其大写
      *
      * @phpstan-param FormattedRecord $record
      */

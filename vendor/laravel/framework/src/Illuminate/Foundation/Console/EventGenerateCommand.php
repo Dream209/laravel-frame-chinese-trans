@@ -1,27 +1,34 @@
 <?php
-/**
- * Illuminate，基础，控制台，event:generate 事件生成命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
-use Illuminate\Support\Str;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'event:generate')]
 class EventGenerateCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称 event:generate
      *
      * @var string
      */
     protected $name = 'event:generate';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'event:generate';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -29,7 +36,6 @@ class EventGenerateCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
@@ -43,12 +49,11 @@ class EventGenerateCommand extends Command
             }
         }
 
-        $this->info('Events and listeners generated successfully!');
+        $this->components->info('Events and listeners generated successfully.');
     }
 
     /**
      * Make the event and listeners for the given event.
-	 * 为给定事件创建事件和监听器
      *
      * @param  string  $event
      * @param  array  $listeners
@@ -56,7 +61,7 @@ class EventGenerateCommand extends Command
      */
     protected function makeEventAndListeners($event, $listeners)
     {
-        if (! Str::contains($event, '\\')) {
+        if (! str_contains($event, '\\')) {
             return;
         }
 
@@ -67,7 +72,6 @@ class EventGenerateCommand extends Command
 
     /**
      * Make the listeners for the given event.
-	 * 为给定事件创建侦听者
      *
      * @param  string  $event
      * @param  array  $listeners

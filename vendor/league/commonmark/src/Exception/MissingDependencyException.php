@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，异常，缺失依赖异常
- */
 
 declare(strict_types=1);
 

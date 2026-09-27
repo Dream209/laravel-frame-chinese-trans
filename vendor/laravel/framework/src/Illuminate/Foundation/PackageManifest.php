@@ -7,6 +7,7 @@ namespace Illuminate\Foundation;
 
 use Exception;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Env;
 
 class PackageManifest
 {
@@ -36,7 +37,6 @@ class PackageManifest
 
     /**
      * The manifest path.
-	 * 清单路径
      *
      * @var string|null
      */
@@ -64,12 +64,11 @@ class PackageManifest
         $this->files = $files;
         $this->basePath = $basePath;
         $this->manifestPath = $manifestPath;
-        $this->vendorPath = $basePath.'/vendor';
+        $this->vendorPath = Env::get('COMPOSER_VENDOR_DIR') ?: $basePath.'/vendor';
     }
 
     /**
      * Get all of the service provider class names for all packages.
-	 * 获取所有包的所有服务提供者类名
      *
      * @return array
      */
@@ -80,7 +79,6 @@ class PackageManifest
 
     /**
      * Get all of the aliases for all packages.
-	 * 获取所有包的所有别名
      *
      * @return array
      */
@@ -91,7 +89,6 @@ class PackageManifest
 
     /**
      * Get all of the values for all packages for the given configuration name.
-	 * 获取给定配置名称下所有包的所有值
      *
      * @param  string  $key
      * @return array
@@ -105,7 +102,6 @@ class PackageManifest
 
     /**
      * Get the current package manifest.
-	 * 获取当前的包清单
      *
      * @return array
      */
@@ -125,7 +121,6 @@ class PackageManifest
 
     /**
      * Build the manifest and write it to disk.
-	 * 构建清单并将其写入磁盘
      *
      * @return void
      */
@@ -152,7 +147,6 @@ class PackageManifest
 
     /**
      * Format the given package name.
-	 * 格式化给定的包名
      *
      * @param  string  $package
      * @return string
@@ -164,7 +158,6 @@ class PackageManifest
 
     /**
      * Get all of the package names that should be ignored.
-	 * 获取所有应该忽略的包名
      *
      * @return array
      */

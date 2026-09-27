@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，智能Punct，引用
- */
 
 declare(strict_types=1);
 

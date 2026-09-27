@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，分页，游标
+ * Illuminate，分页，光标
  */
 
 namespace Illuminate\Pagination;
@@ -28,7 +28,7 @@ class Cursor implements Arrayable
 
     /**
      * Create a new cursor instance.
-	 * 创建一个新的游标实例
+	 * 创建新的游标实例
      *
      * @param  array  $parameters
      * @param  bool  $pointsToNextItems
@@ -41,7 +41,6 @@ class Cursor implements Arrayable
 
     /**
      * Get the given parameter from the cursor.
-	 * 从游标中获取给定参数
      *
      * @param  string  $parameterName
      * @return string|null
@@ -59,7 +58,6 @@ class Cursor implements Arrayable
 
     /**
      * Get the given parameters from the cursor.
-	 * 从游标获取给定的参数
      *
      * @param  array  $parameterNames
      * @return array
@@ -73,7 +71,6 @@ class Cursor implements Arrayable
 
     /**
      * Determine whether the cursor points to the next set of items.
-	 * 确定光标是否指向下一组项
      *
      * @return bool
      */
@@ -84,7 +81,6 @@ class Cursor implements Arrayable
 
     /**
      * Determine whether the cursor points to the previous set of items.
-	 * 确定光标是否指向前一组项
      *
      * @return bool
      */
@@ -95,7 +91,6 @@ class Cursor implements Arrayable
 
     /**
      * Get the array representation of the cursor.
-	 * 获取游标的数组表示形式
      *
      * @return array
      */
@@ -108,7 +103,6 @@ class Cursor implements Arrayable
 
     /**
      * Get the encoded string representation of the cursor to construct a URL.
-	 * 获取游标的编码字符串表示形式以构造URL
      *
      * @return string
      */
@@ -119,14 +113,13 @@ class Cursor implements Arrayable
 
     /**
      * Get a cursor instance from the encoded string representation.
-	 * 从编码字符串表示获取游标实例
      *
      * @param  string|null  $encodedString
      * @return static|null
      */
     public static function fromEncoded($encodedString)
     {
-        if (is_null($encodedString) || ! is_string($encodedString)) {
+        if (! is_string($encodedString)) {
             return null;
         }
 

@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，ErrorHandler，缓冲记录器
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,13 +15,12 @@ use Psr\Log\AbstractLogger;
 
 /**
  * A buffering logger that stacks logs for later.
- * 一个缓冲日志记录器,它可以在稍后堆栈日志。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  */
 class BufferingLogger extends AbstractLogger
 {
-    private $logs = [];
+    private array $logs = [];
 
     public function log($level, $message, array $context = []): void
     {
@@ -39,14 +35,14 @@ class BufferingLogger extends AbstractLogger
         return $logs;
     }
 
-    /**
-     * @return array
-     */
-    public function __sleep()
+    public function __sleep(): array
     {
         throw new \BadMethodCallException('Cannot serialize '.__CLASS__);
     }
 
+    /**
+     * @return void
+     */
     public function __wakeup()
     {
         throw new \BadMethodCallException('Cannot unserialize '.__CLASS__);
@@ -55,21 +51,21 @@ class BufferingLogger extends AbstractLogger
     public function __destruct()
     {
         foreach ($this->logs as [$level, $message, $context]) {
-            if (false !== strpos($message, '{')) {
+            if (str_contains($message, '{')) {
                 foreach ($context as $key => $val) {
                     if (null === $val || \is_scalar($val) || (\is_object($val) && \is_callable([$val, '__toString']))) {
                         $message = str_replace("{{$key}}", $val, $message);
                     } elseif ($val instanceof \DateTimeInterface) {
-                        $message = str_replace("{{$key}}", $val->format(\DateTime::RFC3339), $message);
+                        $message = str_replace("{{$key}}", $val->format(\DateTimeInterface::RFC3339), $message);
                     } elseif (\is_object($val)) {
-                        $message = str_replace("{{$key}}", '[object '.\get_class($val).']', $message);
+                        $message = str_replace("{{$key}}", '[object '.get_debug_type($val).']', $message);
                     } else {
                         $message = str_replace("{{$key}}", '['.\gettype($val).']', $message);
                     }
                 }
             }
 
-            error_log(sprintf('%s [%s] %s', date(\DateTime::RFC3339), $level, $message));
+            error_log(\sprintf('%s [%s] %s', date(\DateTimeInterface::RFC3339), $level, $message));
         }
     }
 }

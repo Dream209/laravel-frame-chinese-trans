@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，Http，事件，请求处理
+ * App, 基础, Http, 中间件, 请求处理程序
  */
 
 namespace Illuminate\Foundation\Http\Events;
@@ -9,7 +9,6 @@ class RequestHandled
 {
     /**
      * The request instance.
-	 * 请求实例
      *
      * @var \Illuminate\Http\Request
      */
@@ -17,7 +16,6 @@ class RequestHandled
 
     /**
      * The response instance.
-	 * 响应实例
      *
      * @var \Illuminate\Http\Response
      */
@@ -25,7 +23,6 @@ class RequestHandled
 
     /**
      * Create a new event instance.
-	 * 创建新的事件实例
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Http\Response  $response

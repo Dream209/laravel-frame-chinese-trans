@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，块开始
- */
 
 declare(strict_types=1);
 
@@ -21,7 +18,6 @@ use League\CommonMark\Parser\CursorState;
 
 /**
  * Result object for starting parsing of a block; see static methods for constructors
- * 结果对象对一个块的开始解析;见构造函数的静态方法
  */
 final class BlockStart
 {
@@ -73,7 +69,6 @@ final class BlockStart
 
     /**
      * Signal that we want to parse at the given cursor position
-	 * 我们要在给定的游标位置解析的信号
      *
      * @return $this
      */
@@ -86,7 +81,6 @@ final class BlockStart
 
     /**
      * Signal that we want to replace the active block parser with this one
-	 * 表示我们想用这个块解析器替换活动块解析器
      *
      * @return $this
      */
@@ -99,7 +93,6 @@ final class BlockStart
 
     /**
      * Signal that we cannot parse whatever is here
-	 * 表示我们无法解析这里的任何内容
      *
      * @return null
      */
@@ -110,7 +103,6 @@ final class BlockStart
 
     /**
      * Signal that we'd like to register the given parser(s) so they can parse the current block
-	 * 表示我们想要注册给定的解析器，以便它们可以解析当前块
      */
     public static function of(BlockContinueParserInterface ...$blockParsers): self
     {
@@ -119,7 +111,6 @@ final class BlockStart
 
     /**
      * Signal that the block parsing process should be aborted (no other block starts should be checked)
-	 * 信号,该块解析过程应该被中止(不需要检查其他块开始)
      *
      * @internal
      */

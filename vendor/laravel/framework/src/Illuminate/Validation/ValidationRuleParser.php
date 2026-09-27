@@ -6,6 +6,7 @@
 namespace Illuminate\Validation;
 
 use Closure;
+use Illuminate\Contracts\Validation\InvokableRule;
 use Illuminate\Contracts\Validation\Rule as RuleContract;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -16,7 +17,6 @@ class ValidationRuleParser
 {
     /**
      * The data being validated.
-	 * 正在验证的数据
      *
      * @var array
      */
@@ -24,7 +24,6 @@ class ValidationRuleParser
 
     /**
      * The implicit attributes.
-	 * 隐式属性
      *
      * @var array
      */
@@ -32,7 +31,6 @@ class ValidationRuleParser
 
     /**
      * Create a new validation rule parser.
-	 * 创建新的验证规则解析器
      *
      * @param  array  $data
      * @return void
@@ -44,7 +42,6 @@ class ValidationRuleParser
 
     /**
      * Parse the human-friendly rules into a full rules array for the validator.
-	 * 将对人类友好的规则解析为验证器的完整规则数组
      *
      * @param  array  $rules
      * @return \stdClass
@@ -63,7 +60,6 @@ class ValidationRuleParser
 
     /**
      * Explode the rules into an array of explicit rules.
-	 * 将规则分解为显式规则数组
      *
      * @param  array  $rules
      * @return array
@@ -71,12 +67,12 @@ class ValidationRuleParser
     protected function explodeRules($rules)
     {
         foreach ($rules as $key => $rule) {
-            if (Str::contains($key, '*')) {
+            if (str_contains($key, '*')) {
                 $rules = $this->explodeWildcardRules($rules, $key, [$rule]);
 
                 unset($rules[$key]);
             } else {
-                $rules[$key] = $this->explodeExplicitRule($rule);
+                $rules[$key] = $this->explodeExplicitRule($rule, $key);
             }
         }
 
@@ -85,33 +81,43 @@ class ValidationRuleParser
 
     /**
      * Explode the explicit rule into an array if necessary.
-	 * 必要时将显式规则分解为一个数组
      *
      * @param  mixed  $rule
+     * @param  string  $attribute
      * @return array
      */
-    protected function explodeExplicitRule($rule)
+    protected function explodeExplicitRule($rule, $attribute)
     {
         if (is_string($rule)) {
             return explode('|', $rule);
-        } elseif (is_object($rule)) {
-            return [$this->prepareRule($rule)];
         }
 
-        return array_map([$this, 'prepareRule'], $rule);
+        if (is_object($rule)) {
+            return Arr::wrap($this->prepareRule($rule, $attribute));
+        }
+
+        return array_map(
+            [$this, 'prepareRule'],
+            $rule,
+            array_fill((int) array_key_first($rule), count($rule), $attribute)
+        );
     }
 
     /**
      * Prepare the given rule for the Validator.
-	 * 为Validator准备给定的规则
      *
      * @param  mixed  $rule
+     * @param  string  $attribute
      * @return mixed
      */
-    protected function prepareRule($rule)
+    protected function prepareRule($rule, $attribute)
     {
         if ($rule instanceof Closure) {
             $rule = new ClosureValidationRule($rule);
+        }
+
+        if ($rule instanceof InvokableRule) {
+            $rule = InvokableValidationRule::make($rule);
         }
 
         if (! is_object($rule) ||
@@ -121,12 +127,17 @@ class ValidationRuleParser
             return $rule;
         }
 
+        if ($rule instanceof NestedRules) {
+            return $rule->compile(
+                $attribute, $this->data[$attribute] ?? null, Arr::dot($this->data)
+            )->rules[$attribute];
+        }
+
         return (string) $rule;
     }
 
     /**
      * Define a set of rules that apply to each element in an array attribute.
-	 * 定义一组适用于数组属性中的每个元素的规则
      *
      * @param  array  $results
      * @param  string  $attribute
@@ -142,9 +153,21 @@ class ValidationRuleParser
         foreach ($data as $key => $value) {
             if (Str::startsWith($key, $attribute) || (bool) preg_match('/^'.$pattern.'\z/', $key)) {
                 foreach ((array) $rules as $rule) {
-                    $this->implicitAttributes[$attribute][] = $key;
+                    if ($rule instanceof NestedRules) {
+                        $compiled = $rule->compile($key, $value, $data);
 
-                    $results = $this->mergeRules($results, $key, $rule);
+                        $this->implicitAttributes = array_merge_recursive(
+                            $compiled->implicitAttributes,
+                            $this->implicitAttributes,
+                            [$attribute => [$key]]
+                        );
+
+                        $results = $this->mergeRules($results, $compiled->rules);
+                    } else {
+                        $this->implicitAttributes[$attribute][] = $key;
+
+                        $results = $this->mergeRules($results, $key, $rule);
+                    }
                 }
             }
         }
@@ -154,7 +177,6 @@ class ValidationRuleParser
 
     /**
      * Merge additional rules into a given attribute(s).
-	 * 将其他规则合并到给定的属性中
      *
      * @param  array  $results
      * @param  string|array  $attribute
@@ -178,7 +200,6 @@ class ValidationRuleParser
 
     /**
      * Merge additional rules into a given attribute.
-	 * 将其他规则合并到给定的属性中
      *
      * @param  array  $results
      * @param  string  $attribute
@@ -190,7 +211,7 @@ class ValidationRuleParser
         $merge = head($this->explodeRules([$rules]));
 
         $results[$attribute] = array_merge(
-            isset($results[$attribute]) ? $this->explodeExplicitRule($results[$attribute]) : [], $merge
+            isset($results[$attribute]) ? $this->explodeExplicitRule($results[$attribute], $attribute) : [], $merge
         );
 
         return $results;
@@ -198,14 +219,13 @@ class ValidationRuleParser
 
     /**
      * Extract the rule name and parameters from a rule.
-	 * 从规则中提取规则名称和参数
      *
      * @param  array|string  $rule
      * @return array
      */
     public static function parse($rule)
     {
-        if ($rule instanceof RuleContract) {
+        if ($rule instanceof RuleContract || $rule instanceof NestedRules) {
             return [$rule, []];
         }
 
@@ -222,7 +242,6 @@ class ValidationRuleParser
 
     /**
      * Parse an array based rule.
-	 * 解析一个基于数组的规则
      *
      * @param  array  $rule
      * @return array
@@ -234,7 +253,6 @@ class ValidationRuleParser
 
     /**
      * Parse a string based rule.
-	 * 解析基于字符串的规则
      *
      * @param  string  $rule
      * @return array
@@ -246,8 +264,7 @@ class ValidationRuleParser
         // The format for specifying validation rules and parameters follows an
         // easy {rule}:{parameters} formatting convention. For instance the
         // rule "Max:3" states that the value may only be three letters.
-		// 指定验证规则和参数的格式如下。
-        if (strpos($rule, ':') !== false) {
+        if (str_contains($rule, ':')) {
             [$rule, $parameter] = explode(':', $rule, 2);
 
             $parameters = static::parseParameters($rule, $parameter);
@@ -258,7 +275,6 @@ class ValidationRuleParser
 
     /**
      * Parse a parameter list.
-	 * 解析参数列表
      *
      * @param  string  $rule
      * @param  string  $parameter
@@ -266,37 +282,37 @@ class ValidationRuleParser
      */
     protected static function parseParameters($rule, $parameter)
     {
-        $rule = strtolower($rule);
+        return static::ruleIsRegex($rule) ? [$parameter] : str_getcsv($parameter);
+    }
 
-        if (in_array($rule, ['regex', 'not_regex', 'notregex'], true)) {
-            return [$parameter];
-        }
-
-        return str_getcsv($parameter);
+    /**
+     * Determine if the rule is a regular expression.
+     *
+     * @param  string  $rule
+     * @return bool
+     */
+    protected static function ruleIsRegex($rule)
+    {
+        return in_array(strtolower($rule), ['regex', 'not_regex', 'notregex'], true);
     }
 
     /**
      * Normalizes a rule so that we can accept short types.
-	 * 规范化一个规则，以便我们可以接受短类型。
      *
      * @param  string  $rule
      * @return string
      */
     protected static function normalizeRule($rule)
     {
-        switch ($rule) {
-            case 'Int':
-                return 'Integer';
-            case 'Bool':
-                return 'Boolean';
-            default:
-                return $rule;
-        }
+        return match ($rule) {
+            'Int' => 'Integer',
+            'Bool' => 'Boolean',
+            default => $rule,
+        };
     }
 
     /**
      * Expand and conditional rules in the given array of rules.
-	 * 在给定的规则数组中展开和条件规则
      *
      * @param  array  $rules
      * @param  array  $data
@@ -312,8 +328,8 @@ class ValidationRuleParser
 
             if ($attributeRules instanceof ConditionalRules) {
                 return [$attribute => $attributeRules->passes($data)
-                                ? array_filter($attributeRules->rules())
-                                : array_filter($attributeRules->defaultRules()), ];
+                                ? array_filter($attributeRules->rules($data))
+                                : array_filter($attributeRules->defaultRules($data)), ];
             }
 
             return [$attribute => collect($attributeRules)->map(function ($rule) use ($data) {
@@ -321,7 +337,7 @@ class ValidationRuleParser
                     return [$rule];
                 }
 
-                return $rule->passes($data) ? $rule->rules() : $rule->defaultRules();
+                return $rule->passes($data) ? $rule->rules($data) : $rule->defaultRules($data);
             })->filter()->flatten(1)->values()->all()];
         })->all();
     }

@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，基本策略
- */
 
 namespace {{ namespace }};
 
@@ -14,7 +11,6 @@ class {{ class }}
 
     /**
      * Create a new policy instance.
-	 * 创建一个新的策略实例
      *
      * @return void
      */

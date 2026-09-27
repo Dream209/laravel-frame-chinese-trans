@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，输出，渲染内容接口
- */
 
 /*
  * This file is part of the league/commonmark package.

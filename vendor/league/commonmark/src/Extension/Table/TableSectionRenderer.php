@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，表，Table Section 渲染器
- */
 
 declare(strict_types=1);
 

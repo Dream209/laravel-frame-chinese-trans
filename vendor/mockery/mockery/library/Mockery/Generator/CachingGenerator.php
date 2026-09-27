@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，发生器，缓存发生器
- */
 
 /**
  * Mockery (https://docs.mockery.io/)

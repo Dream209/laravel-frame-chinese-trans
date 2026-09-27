@@ -1,7 +1,4 @@
 <?php
-/**
- * League，Config，配置提供程序接口
- */
 
 declare(strict_types=1);
 
@@ -18,7 +15,6 @@ namespace League\Config;
 
 /**
  * Interface for a service which provides a readable configuration object
- * 提供一个服务的接口,它提供可读的配置对象
  */
 interface ConfigurationProviderInterface
 {

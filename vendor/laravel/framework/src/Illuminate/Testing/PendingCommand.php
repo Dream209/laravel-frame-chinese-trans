@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，测试，等待命令
+ * Illuminate, 测试, 等待命令
  */
 
 namespace Illuminate\Testing;
@@ -22,7 +22,6 @@ class PendingCommand
 {
     /**
      * The test being run.
-	 * 正在运行的测试
      *
      * @var \Illuminate\Foundation\Testing\TestCase
      */
@@ -30,7 +29,6 @@ class PendingCommand
 
     /**
      * The application instance.
-	 * 应用实例
      *
      * @var \Illuminate\Contracts\Container\Container
      */
@@ -38,7 +36,6 @@ class PendingCommand
 
     /**
      * The command to run.
-	 * 要运行的命令
      *
      * @var string
      */
@@ -46,7 +43,6 @@ class PendingCommand
 
     /**
      * The parameters to pass to the command.
-	 * 要传递给命令的参数
      *
      * @var array
      */
@@ -54,7 +50,6 @@ class PendingCommand
 
     /**
      * The expected exit code.
-	 * 预期的退出代码
      *
      * @var int
      */
@@ -62,7 +57,6 @@ class PendingCommand
 
     /**
      * The unexpected exit code.
-	 * 意外的退出密码
      *
      * @var int
      */
@@ -70,7 +64,6 @@ class PendingCommand
 
     /**
      * Determine if the command has executed.
-	 * 确定命令是否已执行
      *
      * @var bool
      */
@@ -78,7 +71,6 @@ class PendingCommand
 
     /**
      * Create a new pending console command run.
-	 * 创建一个新的暂挂控制台命令运行
      *
      * @param  \PHPUnit\Framework\TestCase  $test
      * @param  \Illuminate\Contracts\Container\Container  $app
@@ -96,7 +88,6 @@ class PendingCommand
 
     /**
      * Specify an expected question that will be asked when the command runs.
-	 * 指定命令运行时将被询问的预期问题
      *
      * @param  string  $question
      * @param  string|bool  $answer
@@ -111,7 +102,6 @@ class PendingCommand
 
     /**
      * Specify an expected confirmation question that will be asked when the command runs.
-	 * 指定一个预期的确认问题，该问题将在命令运行时被询问。
      *
      * @param  string  $question
      * @param  string  $answer
@@ -124,7 +114,6 @@ class PendingCommand
 
     /**
      * Specify an expected choice question with expected answers that will be asked/shown when the command runs.
-	 * 指定一个预期的选择问题，其中包含命令运行时将询问/显示的预期答案。
      *
      * @param  string  $question
      * @param  string|array  $answer
@@ -144,7 +133,6 @@ class PendingCommand
 
     /**
      * Specify output that should be printed when the command runs.
-	 * 指定命令运行时应该打印的输出
      *
      * @param  string  $output
      * @return $this
@@ -158,7 +146,6 @@ class PendingCommand
 
     /**
      * Specify output that should never be printed when the command runs.
-	 * 指定在命令运行时不应该打印的输出
      *
      * @param  string  $output
      * @return $this
@@ -171,8 +158,33 @@ class PendingCommand
     }
 
     /**
+     * Specify that the given string should be contained in the command output.
+     *
+     * @param  string  $string
+     * @return $this
+     */
+    public function expectsOutputToContain($string)
+    {
+        $this->test->expectedOutputSubstrings[] = $string;
+
+        return $this;
+    }
+
+    /**
+     * Specify that the given string shouldn't be contained in the command output.
+     *
+     * @param  string  $string
+     * @return $this
+     */
+    public function doesntExpectOutputToContain($string)
+    {
+        $this->test->unexpectedOutputSubstrings[$string] = false;
+
+        return $this;
+    }
+
+    /**
      * Specify a table that should be printed when the command runs.
-	 * 指定命令运行时应该打印的表
      *
      * @param  array  $headers
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $rows
@@ -206,7 +218,6 @@ class PendingCommand
 
     /**
      * Assert that the command has the given exit code.
-	 * 断言该命令具有给定的退出代码
      *
      * @param  int  $exitCode
      * @return $this
@@ -220,7 +231,6 @@ class PendingCommand
 
     /**
      * Assert that the command does not have the given exit code.
-	 * 断言该命令没有给定的退出代码
      *
      * @param  int  $exitCode
      * @return $this
@@ -234,7 +244,6 @@ class PendingCommand
 
     /**
      * Assert that the command has the success exit code.
-	 * 断言该命令具有成功退出代码
      *
      * @return $this
      */
@@ -244,8 +253,17 @@ class PendingCommand
     }
 
     /**
+     * Assert that the command has the success exit code.
+     *
+     * @return $this
+     */
+    public function assertOk()
+    {
+        return $this->assertSuccessful();
+    }
+
+    /**
      * Assert that the command does not have the success exit code.
-	 * 断言该命令没有成功退出码
      *
      * @return $this
      */
@@ -256,7 +274,6 @@ class PendingCommand
 
     /**
      * Execute the command.
-	 * 执行命令
      *
      * @return int
      */
@@ -267,7 +284,6 @@ class PendingCommand
 
     /**
      * Execute the command.
-	 * 执行命令
      *
      * @return int
      *
@@ -309,7 +325,6 @@ class PendingCommand
 
     /**
      * Determine if expected questions / choices / outputs are fulfilled.
-	 * 确定预期的问题/选择/输出是否得到满足
      *
      * @return void
      */
@@ -335,14 +350,21 @@ class PendingCommand
             $this->test->fail('Output "'.Arr::first($this->test->expectedOutput).'" was not printed.');
         }
 
+        if (count($this->test->expectedOutputSubstrings)) {
+            $this->test->fail('Output does not contain "'.Arr::first($this->test->expectedOutputSubstrings).'".');
+        }
+
         if ($output = array_search(true, $this->test->unexpectedOutput)) {
+            $this->test->fail('Output "'.$output.'" was printed.');
+        }
+
+        if ($output = array_search(true, $this->test->unexpectedOutputSubstrings)) {
             $this->test->fail('Output "'.$output.'" was printed.');
         }
     }
 
     /**
      * Mock the application's console output.
-	 * 模拟应用程序的控制台输出
      *
      * @return \Mockery\MockInterface
      */
@@ -379,7 +401,6 @@ class PendingCommand
 
     /**
      * Create a mock for the buffered output.
-	 * 为缓冲的输出创建一个模拟
      *
      * @return \Mockery\MockInterface
      */
@@ -399,8 +420,20 @@ class PendingCommand
                 });
         }
 
+        foreach ($this->test->expectedOutputSubstrings as $i => $text) {
+            $mock->shouldReceive('doWrite')
+                ->atLeast()
+                ->times(0)
+                ->withArgs(fn ($output) => str_contains($output, $text))
+                ->andReturnUsing(function () use ($i) {
+                    unset($this->test->expectedOutputSubstrings[$i]);
+                });
+        }
+
         foreach ($this->test->unexpectedOutput as $output => $displayed) {
             $mock->shouldReceive('doWrite')
+                ->atLeast()
+                ->times(0)
                 ->ordered()
                 ->with($output, Mockery::any())
                 ->andReturnUsing(function () use ($output) {
@@ -408,19 +441,30 @@ class PendingCommand
                 });
         }
 
+        foreach ($this->test->unexpectedOutputSubstrings as $text => $displayed) {
+            $mock->shouldReceive('doWrite')
+                 ->atLeast()
+                 ->times(0)
+                 ->withArgs(fn ($output) => str_contains($output, $text))
+                 ->andReturnUsing(function () use ($text) {
+                     $this->test->unexpectedOutputSubstrings[$text] = true;
+                 });
+        }
+
         return $mock;
     }
 
     /**
      * Flush the expectations from the test case.
-	 * 从测试用例中清除期望
      *
      * @return void
      */
     protected function flushExpectations()
     {
         $this->test->expectedOutput = [];
+        $this->test->expectedOutputSubstrings = [];
         $this->test->unexpectedOutput = [];
+        $this->test->unexpectedOutputSubstrings = [];
         $this->test->expectedTables = [];
         $this->test->expectedQuestions = [];
         $this->test->expectedChoices = [];
@@ -428,7 +472,6 @@ class PendingCommand
 
     /**
      * Handle the object's destruction.
-	 * 处理对象的销毁
      *
      * @return void
      */

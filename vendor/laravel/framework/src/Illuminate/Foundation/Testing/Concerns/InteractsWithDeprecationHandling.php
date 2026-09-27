@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，测试，问题，与弃用处理交互
- */
 
 namespace Illuminate\Foundation\Testing\Concerns;
 
@@ -11,7 +8,6 @@ trait InteractsWithDeprecationHandling
 {
     /**
      * The original deprecation handler.
-	 * 原始弃用处理程序
      *
      * @var callable|null
      */
@@ -19,7 +15,6 @@ trait InteractsWithDeprecationHandling
 
     /**
      * Restore deprecation handling.
-	 * 恢复弃用处理
      *
      * @return $this
      */
@@ -36,7 +31,6 @@ trait InteractsWithDeprecationHandling
 
     /**
      * Disable deprecation handling for the test.
-	 * 禁用测试的弃用处理
      *
      * @return $this
      */

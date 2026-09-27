@@ -1,9 +1,4 @@
 <?php declare(strict_types=1);
-
-/**
- * SebastianBergmann，Framework，异常包装
- */
-
 /*
  * This file is part of PHPUnit.
  *

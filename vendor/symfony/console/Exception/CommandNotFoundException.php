@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，异常，命令未发现异常
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,13 +13,12 @@ namespace Symfony\Component\Console\Exception;
 
 /**
  * Represents an incorrect command name typed in the console.
- * 表示在控制台输入错误的命令名。
  *
  * @author Jérôme Tamarelle <jerome@tamarelle.net>
  */
 class CommandNotFoundException extends \InvalidArgumentException implements ExceptionInterface
 {
-    private $alternatives;
+    private array $alternatives;
 
     /**
      * @param string          $message      Exception message to throw
@@ -40,7 +36,7 @@ class CommandNotFoundException extends \InvalidArgumentException implements Exce
     /**
      * @return string[]
      */
-    public function getAlternatives()
+    public function getAlternatives(): array
     {
         return $this->alternatives;
     }

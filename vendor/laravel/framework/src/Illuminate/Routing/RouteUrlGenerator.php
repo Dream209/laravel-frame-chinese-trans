@@ -1,13 +1,12 @@
 <?php
 /**
- * Illuminate，路由，路由 URL生成器
+ * Illuminate，路由，路由URL生成器
  */
 
 namespace Illuminate\Routing;
 
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 
 class RouteUrlGenerator
 {
@@ -29,7 +28,6 @@ class RouteUrlGenerator
 
     /**
      * The named parameter defaults.
-	 * 命名参数默认值
      *
      * @var array
      */
@@ -37,7 +35,6 @@ class RouteUrlGenerator
 
     /**
      * Characters that should not be URL encoded.
-	 * 不应该被URL编码的字符
      *
      * @var array
      */
@@ -60,7 +57,6 @@ class RouteUrlGenerator
 
     /**
      * Create a new Route URL generator.
-	 * 创建一个新的路由URL生成器
      *
      * @param  \Illuminate\Routing\UrlGenerator  $url
      * @param  \Illuminate\Http\Request  $request
@@ -74,7 +70,6 @@ class RouteUrlGenerator
 
     /**
      * Generate a URL for the given route.
-	 * 为给定的路由生成URL
      *
      * @param  \Illuminate\Routing\Route  $route
      * @param  array  $parameters
@@ -90,7 +85,6 @@ class RouteUrlGenerator
         // First we will construct the entire URI including the root and query string. Once it
         // has been constructed, we'll make sure we don't have any missing parameters or we
         // will need to throw the exception to let the developers know one was not given.
-		// 首先，我们将构造整个URI，包括根和查询字符串。
         $uri = $this->addQueryString($this->url->format(
             $root = $this->replaceRootParameters($route, $domain, $parameters),
             $this->replaceRouteParameters($route->uri(), $parameters),
@@ -104,7 +98,6 @@ class RouteUrlGenerator
         // Once we have ensured that there are no missing parameters in the URI we will encode
         // the URI and prepare it for returning to the developer. If the URI is supposed to
         // be absolute, we will return it as-is. Otherwise we will remove the URL's root.
-		// 一旦我们确保URI中没有缺失参数。
         $uri = strtr(rawurlencode($uri), $this->dontEncode);
 
         if (! $absolute) {
@@ -122,7 +115,6 @@ class RouteUrlGenerator
 
     /**
      * Get the formatted domain for a given route.
-	 * 获取给定路由的格式化域
      *
      * @param  \Illuminate\Routing\Route  $route
      * @param  array  $parameters
@@ -135,7 +127,6 @@ class RouteUrlGenerator
 
     /**
      * Format the domain and port for the route and request.
-	 * 格式化路由和请求的域和端口
      *
      * @param  \Illuminate\Routing\Route  $route
      * @param  array  $parameters
@@ -150,7 +141,6 @@ class RouteUrlGenerator
 
     /**
      * Get the scheme for the given route.
-	 * 获取给定路线的方案
      *
      * @param  \Illuminate\Routing\Route  $route
      * @return string
@@ -168,7 +158,6 @@ class RouteUrlGenerator
 
     /**
      * Add the port to the domain if necessary.
-	 * 根据需要将端口加入域
      *
      * @param  string  $domain
      * @return string
@@ -185,7 +174,6 @@ class RouteUrlGenerator
 
     /**
      * Replace the parameters on the root path.
-	 * 替换根路径上的参数
      *
      * @param  \Illuminate\Routing\Route  $route
      * @param  string  $domain
@@ -203,7 +191,6 @@ class RouteUrlGenerator
 
     /**
      * Replace all of the wildcard parameters for a route path.
-	 * 替换路由路径的所有通配符参数
      *
      * @param  string  $path
      * @param  array  $parameters
@@ -217,7 +204,7 @@ class RouteUrlGenerator
             // Reset only the numeric keys...
             $parameters = array_merge($parameters);
 
-            return (! isset($parameters[0]) && ! Str::endsWith($match[0], '?}'))
+            return (! isset($parameters[0]) && ! str_ends_with($match[0], '?}'))
                         ? $match[0]
                         : Arr::pull($parameters, 0);
         }, $path);
@@ -227,7 +214,6 @@ class RouteUrlGenerator
 
     /**
      * Replace all of the named parameters in the path.
-	 * 替换路径中的所有命名参数
      *
      * @param  string  $path
      * @param  array  $parameters
@@ -250,7 +236,6 @@ class RouteUrlGenerator
 
     /**
      * Add a query string to the URI.
-	 * 向URI添加查询字符串
      *
      * @param  string  $uri
      * @param  array  $parameters
@@ -261,7 +246,6 @@ class RouteUrlGenerator
         // If the URI has a fragment we will move it to the end of this URI since it will
         // need to come after any query string that may be added to the URL else it is
         // not going to be available. We will remove it then append it back on here.
-		// 如果URI有一个片段，我们将把它移动到这个URI的末尾。
         if (! is_null($fragment = parse_url($uri, PHP_URL_FRAGMENT))) {
             $uri = preg_replace('/#.*/', '', $uri);
         }
@@ -273,7 +257,6 @@ class RouteUrlGenerator
 
     /**
      * Get the query string for a given route.
-	 * 获取给定路由的查询字符串
      *
      * @param  array  $parameters
      * @return string
@@ -283,7 +266,6 @@ class RouteUrlGenerator
         // First we will get all of the string parameters that are remaining after we
         // have replaced the route wildcards. We'll then build a query string from
         // these string parameters then use it as a starting point for the rest.
-		// 首先，我们将得到所有的字符串参数。
         if (count($parameters) === 0) {
             return '';
         }
@@ -295,7 +277,6 @@ class RouteUrlGenerator
         // Lastly, if there are still parameters remaining, we will fetch the numeric
         // parameters that are in the array and add them to the query string or we
         // will make the initial query string if it wasn't started with strings.
-		// 最后，如果还有参数，我们将获取数字参数。
         if (count($keyed) < count($parameters)) {
             $query .= '&'.implode(
                 '&', $this->getNumericParameters($parameters)
@@ -309,7 +290,6 @@ class RouteUrlGenerator
 
     /**
      * Get the string parameters from a given list.
-	 * 从给定列表中获取字符串参数
      *
      * @param  array  $parameters
      * @return array
@@ -321,7 +301,6 @@ class RouteUrlGenerator
 
     /**
      * Get the numeric parameters from a given list.
-	 * 从给定列表中获取数值参数
      *
      * @param  array  $parameters
      * @return array

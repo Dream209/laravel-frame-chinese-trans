@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，测试，虫洞
+ * Illuminate，基础，测试，测试隧道
  */
 
 namespace Illuminate\Foundation\Testing;
@@ -11,7 +11,6 @@ class Wormhole
 {
     /**
      * The amount of time to travel.
-	 * 旅行的时间
      *
      * @var int
      */
@@ -19,7 +18,6 @@ class Wormhole
 
     /**
      * Create a new wormhole instance.
-	 * 创建一个新的虫洞实例
      *
      * @param  int  $value
      * @return void
@@ -31,7 +29,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of milliseconds.
-	 * 向前移动给定的毫秒数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -43,7 +40,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of milliseconds.
-	 * 向前移动给定的毫秒数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -57,7 +53,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of seconds.
-	 * 向前移动给定的秒数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -69,7 +64,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of seconds.
-	 * 向前移动给定的秒数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -83,7 +77,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of minutes.
-	 * 向前移动给定的分钟数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -95,7 +88,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of minutes.
-	 * 向前移动给定的分钟数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -109,7 +101,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of hours.
-	 * 向前移动给定的小时数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -121,7 +112,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of hours.
-	 * 向前移动给定的小时数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -135,7 +125,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of days.
-	 * 向前移动给定的天数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -147,7 +136,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of days.
-	 * 向前移动给定的天数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -161,7 +149,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of weeks.
-	 * 向前移动给定的周数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -173,7 +160,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of weeks.
-	 * 向前移动给定的周数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -187,7 +173,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of months.
-	 * 向前行进给定的月数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -199,7 +184,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of months.
-	 * 向前行进给定的月数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -213,7 +197,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of years.
-	 * 向前旅行给定的年数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -225,7 +208,6 @@ class Wormhole
 
     /**
      * Travel forward the given number of years.
-	 * 向前旅行给定的年数
      *
      * @param  callable|null  $callback
      * @return mixed
@@ -239,7 +221,6 @@ class Wormhole
 
     /**
      * Travel back to the current time.
-	 * 回到现在的时间
      *
      * @return \DateTimeInterface
      */
@@ -252,7 +233,6 @@ class Wormhole
 
     /**
      * Handle the given optional execution callback.
-	 * 处理给定的可选执行回调
      *
      * @param  callable|null  $callback
      * @return mixed

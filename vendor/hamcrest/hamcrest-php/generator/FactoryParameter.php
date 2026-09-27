@@ -1,7 +1,4 @@
 <?php
-/**
- * Factory Parameter
- */
 
 /*
  Copyright (c) 2009 hamcrest.org
@@ -27,7 +24,6 @@ class FactoryParameter
 
     /**
      * Compute the declaration code.
-	 * 计算声明代码
      *
      * @return string
      */
@@ -58,8 +54,7 @@ class FactoryParameter
     }
 
     /**
-     * Compute the type code for the paramater.
-	 * 计算参数的类型代码
+     * Compute the type code for the parameter.
      *
      * @return string
      */
@@ -89,11 +84,9 @@ class FactoryParameter
 
     /**
      * Compute qualified name for the given type.
-	 * 计算给定类型的限定名。
      *
      * This function knows how to prefix class names with a leading slash and
      * also how to handle PHP 8's union types.
-	 * 此函数能够将类名前缀添加斜杠，并且还能处理 PHP 8 的联合类型。
      *
      * @param ReflectionType $type
      *
@@ -118,7 +111,6 @@ class FactoryParameter
 
     /**
      * Compute the invocation code.
-	 * 计算调用代码
      *
      * @return string
      */
@@ -129,7 +121,6 @@ class FactoryParameter
 
     /**
      * Compute the method name.
-	 * 计算方法名
      *
      * @return string
      */

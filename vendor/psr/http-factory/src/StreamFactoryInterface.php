@@ -1,7 +1,4 @@
 <?php
-/**
- * Psr，Http，消息，流工厂接口
- */
 
 namespace Psr\Http\Message;
 
@@ -9,7 +6,6 @@ interface StreamFactoryInterface
 {
     /**
      * Create a new stream from a string.
-	 * 从字符串创建一个新的流。
      *
      * The stream SHOULD be created with a temporary resource.
      *
@@ -21,7 +17,6 @@ interface StreamFactoryInterface
 
     /**
      * Create a stream from an existing file.
-	 * 从现有文件创建流。
      *
      * The file MUST be opened using the given mode, which may be any mode
      * supported by the `fopen` function.
@@ -39,7 +34,6 @@ interface StreamFactoryInterface
 
     /**
      * Create a new stream from an existing resource.
-	 * 从现有资源创建一个新的流。
      *
      * The stream MUST be readable and may be writable.
      *

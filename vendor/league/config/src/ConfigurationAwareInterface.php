@@ -1,7 +1,4 @@
 <?php
-/**
- * League，Config，配置感知接口
- */
 
 declare(strict_types=1);
 
@@ -18,7 +15,6 @@ namespace League\Config;
 
 /**
  * Implement this class to facilitate setter injection of the configuration where needed
- * 实现这个类,以便在需要时方便setter注入配置。
  */
 interface ConfigurationAwareInterface
 {

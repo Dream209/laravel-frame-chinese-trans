@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，Markdown 解析器
- */
 
 declare(strict_types=1);
 
@@ -116,7 +113,6 @@ final class MarkdownParser implements MarkdownParserInterface
     /**
      * Analyze a line of text and update the document appropriately. We parse markdown text by calling this on each
      * line of input, then finalizing the document.
-	 * 分析一行文本并适当地更新文档。
      */
     private function parseLine(string $line): void
     {
@@ -178,7 +174,6 @@ final class MarkdownParser implements MarkdownParserInterface
         }
 
         // What remains at the offset is a text line. Add the text to the appropriate block.
-		// 在偏移量处保留的是一个文本行。将文本添加到适当的块中。
 
         // First check for a lazy paragraph continuation:
         if (! $startedNewBlock && ! $this->cursor->isBlank() && $this->getActiveBlockParser()->canHaveLazyContinuationLines()) {
@@ -202,7 +197,6 @@ final class MarkdownParser implements MarkdownParserInterface
     {
         // For each containing block, try to parse the associated line start.
         // The document will always match, so we can skip the first block parser and start at 1 matches
-		// 对于每个包含的块,试着解析关联的行启动。
         $matches = 1;
         for ($i = 1; $i < \count($this->activeBlockParsers); $i++) {
             $blockParser   = $this->activeBlockParsers[$i];
@@ -259,7 +253,6 @@ final class MarkdownParser implements MarkdownParserInterface
      * Finalize a block. Close it and do any necessary postprocessing, e.g. creating string_content from strings,
      * setting the 'tight' or 'loose' status of a list, and parsing the beginnings of paragraphs for reference
      * definitions.
-	 * 最后确定一个块。关闭它并进行任何必要的后处理。
      */
     private function finalize(BlockContinueParserInterface $blockParser, int $endLineNumber): void
     {
@@ -273,7 +266,6 @@ final class MarkdownParser implements MarkdownParserInterface
 
     /**
      * Walk through a block & children recursively, parsing string content into inline content where appropriate.
-	 * 递归遍历block & children，在适当的地方将字符串内容解析为内联内容。
      */
     private function processInlines(int $inputSize): void
     {

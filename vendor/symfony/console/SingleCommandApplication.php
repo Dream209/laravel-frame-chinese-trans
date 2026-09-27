@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，单命令应用
- */
 
 /*
  * This file is part of the Symfony package.
@@ -23,14 +20,14 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class SingleCommandApplication extends Command
 {
-    private $version = 'UNKNOWN';
-    private $autoExit = true;
-    private $running = false;
+    private string $version = 'UNKNOWN';
+    private bool $autoExit = true;
+    private bool $running = false;
 
     /**
      * @return $this
      */
-    public function setVersion(string $version): self
+    public function setVersion(string $version): static
     {
         $this->version = $version;
 
@@ -42,7 +39,7 @@ class SingleCommandApplication extends Command
      *
      * @return $this
      */
-    public function setAutoExit(bool $autoExit): self
+    public function setAutoExit(bool $autoExit): static
     {
         $this->autoExit = $autoExit;
 
@@ -56,7 +53,6 @@ class SingleCommandApplication extends Command
         }
 
         // We use the command name as the application name
-		// 我们使用命令名作为应用程序名
         $application = new Application($this->getName() ?: 'UNKNOWN', $this->version);
         $application->setAutoExit($this->autoExit);
         // Fix the usage of the command displayed with "--help"

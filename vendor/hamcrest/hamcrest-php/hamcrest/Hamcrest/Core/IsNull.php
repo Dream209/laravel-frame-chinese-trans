@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，核心，Is Null
- */
-
 namespace Hamcrest\Core;
 
 /*
@@ -13,7 +9,6 @@ use Hamcrest\Description;
 
 /**
  * Is the value null?
- * 值是否为空？
  */
 class IsNull extends BaseMatcher
 {
@@ -33,7 +28,6 @@ class IsNull extends BaseMatcher
 
     /**
      * Matches if value is null.
-	 * 如果value为空则匹配
      *
      * @factory
      */
@@ -48,7 +42,6 @@ class IsNull extends BaseMatcher
 
     /**
      * Matches if value is not null.
-	 * 如果value不为空则匹配
      *
      * @factory
      */

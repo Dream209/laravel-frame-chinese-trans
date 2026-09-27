@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，类型，是否标量
- */
-
 namespace Hamcrest\Type;
 
 /*
@@ -12,7 +8,6 @@ use Hamcrest\Core\IsTypeOf;
 
 /**
  * Tests whether the value is a scalar (boolean, integer, double, or string).
- * 测试值是否是标量（布尔值、整数、双精度值或字符串）。
  */
 class IsScalar extends IsTypeOf
 {
@@ -29,7 +24,6 @@ class IsScalar extends IsTypeOf
 
     /**
      * Is the value a scalar (boolean, integer, double, or string)?
-	 * 值是标量（布尔型、整型、双精度或字符串）吗？
      *
      * @factory
      */

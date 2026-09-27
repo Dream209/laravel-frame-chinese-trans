@@ -1,7 +1,4 @@
 <?php
-/**
- * Webmozart，分析程序，分析程序
- */
 
 declare(strict_types=1);
 
@@ -16,7 +13,6 @@ final class Parser implements ParserInterface
 {
     /**
      * Parse content into an entry array.
-	 * 将内容解析为条目数组
      *
      * @param string $content
      *
@@ -37,15 +33,14 @@ final class Parser implements ParserInterface
 
     /**
      * Convert the raw entries into proper entries.
-	 * 将原始条目转换为适当的条目
      *
      * @param string[] $entries
      *
-     * @return \GrahamCampbell\ResultType\Result<\Dotenv\Parser\Entry[],string>
+     * @return \GrahamCampbell\ResultType\Result<\Dotenv\Parser\Entry[], string>
      */
     private static function process(array $entries)
     {
-        /** @var \GrahamCampbell\ResultType\Result<\Dotenv\Parser\Entry[],string> */
+        /** @var \GrahamCampbell\ResultType\Result<\Dotenv\Parser\Entry[], string> */
         return \array_reduce($entries, static function (Result $result, string $raw) {
             return $result->flatMap(static function (array $entries) use ($raw) {
                 return EntryParser::parse($raw)->map(static function (Entry $entry) use ($entries) {

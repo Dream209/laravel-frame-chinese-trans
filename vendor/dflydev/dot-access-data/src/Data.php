@@ -1,7 +1,4 @@
 <?php
-/**
- * Dflydev，DotAccessData，数据
- */
 
 declare(strict_types=1);
 
@@ -30,7 +27,6 @@ class Data implements DataInterface, ArrayAccess
 
     /**
      * Internal representation of data data
-	 * 数据的内部表示
      *
      * @var array<string, mixed>
      */
@@ -38,7 +34,6 @@ class Data implements DataInterface, ArrayAccess
 
     /**
      * Constructor
-	 * 构造方法
      *
      * @param array<string, mixed> $data
      */

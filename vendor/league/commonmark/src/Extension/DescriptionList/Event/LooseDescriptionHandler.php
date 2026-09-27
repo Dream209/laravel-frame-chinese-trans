@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，描述表，事件，松散描述处理器
- */
 
 declare(strict_types=1);
 
@@ -51,7 +48,6 @@ final class LooseDescriptionHandler
             }
 
             // Convert the paragraph into one or more terms
-			// 将段落转换成一个或多个术语
             $term = new DescriptionTerm();
             $paragraph->replaceWith($term);
 

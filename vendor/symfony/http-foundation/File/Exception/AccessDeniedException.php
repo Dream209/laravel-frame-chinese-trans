@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpFoundation，文件，异常，访问拒绝例外
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,7 +13,6 @@ namespace Symfony\Component\HttpFoundation\File\Exception;
 
 /**
  * Thrown when the access on a file was denied.
- * 当拒绝对文件的访问时抛出
  *
  * @author Bernhard Schussek <bschussek@gmail.com>
  */
@@ -24,6 +20,6 @@ class AccessDeniedException extends FileException
 {
     public function __construct(string $path)
     {
-        parent::__construct(sprintf('The file %s could not be accessed', $path));
+        parent::__construct(\sprintf('The file %s could not be accessed', $path));
     }
 }

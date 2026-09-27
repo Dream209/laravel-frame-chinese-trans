@@ -1,7 +1,4 @@
 <?php
-/**
- * GrahamCampbell，ResultType，结果
- */
 
 declare(strict_types=1);
 
@@ -24,7 +21,6 @@ abstract class Result
 {
     /**
      * Get the success option value.
-	 * 获取成功选项值
      *
      * @return \PhpOption\Option<T>
      */
@@ -32,7 +28,6 @@ abstract class Result
 
     /**
      * Map over the success value.
-	 * 映射成功值
      *
      * @template S
      *
@@ -44,7 +39,6 @@ abstract class Result
 
     /**
      * Flat map over the success value.
-	 * 成功值的平面映射
      *
      * @template S
      * @template F
@@ -57,7 +51,6 @@ abstract class Result
 
     /**
      * Get the error option value.
-	 * 获取错误选项值
      *
      * @return \PhpOption\Option<E>
      */
@@ -65,7 +58,6 @@ abstract class Result
 
     /**
      * Map over the error value.
-	 * 映射到错误值
      *
      * @template F
      *

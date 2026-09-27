@@ -13,7 +13,6 @@ class SessionServiceProvider extends ServiceProvider
 {
     /**
      * Register the service provider.
-	 * 注册服务提供者
      *
      * @return void
      */
@@ -32,7 +31,6 @@ class SessionServiceProvider extends ServiceProvider
 
     /**
      * Register the session manager instance.
-	 * 注册会话管理器实例
      *
      * @return void
      */
@@ -45,7 +43,6 @@ class SessionServiceProvider extends ServiceProvider
 
     /**
      * Register the session driver instance.
-	 * 注册会话驱动程序实例
      *
      * @return void
      */
@@ -55,7 +52,6 @@ class SessionServiceProvider extends ServiceProvider
             // First, we will create the session manager which is responsible for the
             // creation of the various session drivers when they are needed by the
             // application instance, and will resolve them on a lazy load basis.
-			// 首先，我们将创建会话管理器，它负责创建各种会话驱动程序。
             return $app->make('session')->driver();
         });
     }

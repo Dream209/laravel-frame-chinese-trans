@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，监听器队列
- */
 
 namespace {{ namespace }};
 
@@ -14,7 +11,6 @@ class {{ class }} implements ShouldQueue
 
     /**
      * Create the event listener.
-	 * 创建事件监听器
      *
      * @return void
      */
@@ -25,7 +21,6 @@ class {{ class }} implements ShouldQueue
 
     /**
      * Handle the event.
-	 * 处理事件
      *
      * @param  object  $event
      * @return void

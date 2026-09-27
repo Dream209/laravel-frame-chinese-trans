@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，前物质，前端事项提供者接口
- */
 
 /*
  * This file is part of the league/commonmark package.

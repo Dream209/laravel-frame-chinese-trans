@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，Http，请求表格
+ * Illuminate, 基础, Http, 表单请求
  */
 
 namespace Illuminate\Foundation\Http;
@@ -22,7 +22,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The container instance.
-	 * 容器实例
      *
      * @var \Illuminate\Contracts\Container\Container
      */
@@ -30,7 +29,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The redirector instance.
-	 * 重定向实例
      *
      * @var \Illuminate\Routing\Redirector
      */
@@ -38,7 +36,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The URI to redirect to if validation fails.
-	 * 验证失败时要重定向到的URI
      *
      * @var string
      */
@@ -46,7 +43,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The route to redirect to if validation fails.
-	 * 验证失败时要重定向到的路由
      *
      * @var string
      */
@@ -54,7 +50,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The controller action to redirect to if validation fails.
-	 * 验证失败时要重定向到的控制器动作
      *
      * @var string
      */
@@ -62,7 +57,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The key to be used for the view error bag.
-	 * 用于视图错误包的键
      *
      * @var string
      */
@@ -70,7 +64,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Indicates whether validation should stop after the first rule failure.
-	 * 指示在第一个规则失败后是否应停止验证
      *
      * @var bool
      */
@@ -78,7 +71,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * The validator instance.
-	 * 验证器实例
      *
      * @var \Illuminate\Contracts\Validation\Validator
      */
@@ -86,7 +78,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Get the validator instance for the request.
-	 * 得到请求的验证器实例
      *
      * @return \Illuminate\Contracts\Validation\Validator
      */
@@ -115,22 +106,30 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Create the default validator instance.
-	 * 创建默认验证器实例
      *
      * @param  \Illuminate\Contracts\Validation\Factory  $factory
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function createDefaultValidator(ValidationFactory $factory)
     {
-        return $factory->make(
-            $this->validationData(), $this->container->call([$this, 'rules']),
+        $rules = method_exists($this, 'rules') ? $this->container->call([$this, 'rules']) : [];
+
+        $validator = $factory->make(
+            $this->validationData(), $rules,
             $this->messages(), $this->attributes()
         )->stopOnFirstFailure($this->stopOnFirstFailure);
+
+        if ($this->isPrecognitive()) {
+            $validator->setRules(
+                $this->filterPrecognitiveRules($validator->getRulesWithoutPlaceholders())
+            );
+        }
+
+        return $validator;
     }
 
     /**
      * Get data to be validated from the request.
-	 * 从请求中获取要验证的数据
      *
      * @return array
      */
@@ -141,7 +140,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Handle a failed validation attempt.
-	 * 处理失败的验证尝试
      *
      * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return void
@@ -157,7 +155,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Get the URL to redirect to on a validation error.
-	 * 获取验证错误时要重定向到的URL
      *
      * @return string
      */
@@ -178,7 +175,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Determine if the request passes the authorization check.
-	 * 确定请求是否通过授权检查
      *
      * @return bool
      *
@@ -197,7 +193,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Handle a failed authorization attempt.
-	 * 处理失败的授权尝试
      *
      * @return void
      *
@@ -210,7 +205,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Get a validated input container for the validated input.
-	 * 为已验证的输入获取已验证的输入容器
      *
      * @param  array|null  $keys
      * @return \Illuminate\Support\ValidatedInput|array
@@ -224,18 +218,18 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Get the validated data from the request.
-	 * 从请求中获取经过验证的数据
      *
-     * @return array
+     * @param  array|int|string|null  $key
+     * @param  mixed  $default
+     * @return mixed
      */
-    public function validated()
+    public function validated($key = null, $default = null)
     {
-        return $this->validator->validated();
+        return data_get($this->validator->validated(), $key, $default);
     }
 
     /**
      * Get custom messages for validator errors.
-	 * 获取验证器错误的自定义消息
      *
      * @return array
      */
@@ -246,7 +240,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Get custom attributes for validator errors.
-	 * 获取验证器错误的自定义属性
      *
      * @return array
      */
@@ -257,7 +250,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Set the Validator instance.
-	 * 设置验证器实例
      *
      * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return $this
@@ -271,7 +263,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Set the Redirector instance.
-	 * 设置重定向实例
      *
      * @param  \Illuminate\Routing\Redirector  $redirector
      * @return $this
@@ -285,7 +276,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Set the container implementation.
-	 * 设置容器实现
      *
      * @param  \Illuminate\Contracts\Container\Container  $container
      * @return $this

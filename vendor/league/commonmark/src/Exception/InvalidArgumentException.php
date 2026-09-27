@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，异常，无效参数异常
- */
 
 declare(strict_types=1);
 

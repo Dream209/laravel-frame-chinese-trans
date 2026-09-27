@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，Http，中间件，验证请求大小
+ * Illuminate, 基础, Http, 中间件, 验证请求大小
  */
 
 namespace Illuminate\Foundation\Http\Middleware;
@@ -12,7 +12,6 @@ class ValidatePostSize
 {
     /**
      * Handle an incoming request.
-	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -33,7 +32,6 @@ class ValidatePostSize
 
     /**
      * Determine the server 'post_max_size' as bytes.
-	 * 确定服务器'post_max_size'为字节
      *
      * @return int
      */
@@ -46,15 +44,11 @@ class ValidatePostSize
         $metric = strtoupper(substr($postMaxSize, -1));
         $postMaxSize = (int) $postMaxSize;
 
-        switch ($metric) {
-            case 'K':
-                return $postMaxSize * 1024;
-            case 'M':
-                return $postMaxSize * 1048576;
-            case 'G':
-                return $postMaxSize * 1073741824;
-            default:
-                return $postMaxSize;
-        }
+        return match ($metric) {
+            'K' => $postMaxSize * 1024,
+            'M' => $postMaxSize * 1048576,
+            'G' => $postMaxSize * 1073741824,
+            default => $postMaxSize,
+        };
     }
 }

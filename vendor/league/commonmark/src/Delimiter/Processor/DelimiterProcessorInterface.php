@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，分隔符，处理器，分隔符处理器接口
- */
 
 declare(strict_types=1);
 
@@ -27,13 +24,11 @@ use League\CommonMark\Node\Inline\AbstractStringContainer;
 
 /**
  * Interface for a delimiter processor
- * 分隔符处理器的接口
  */
 interface DelimiterProcessorInterface
 {
     /**
      * Returns the character that marks the beginning of a delimited node.
-	 * 返回标记分隔节点开始的字符。
      *
      * This must not clash with any other processors being added to the environment.
      */
@@ -41,7 +36,6 @@ interface DelimiterProcessorInterface
 
     /**
      * Returns the character that marks the ending of a delimited node.
-	 * 返回标记分隔节点结束的字符。
      *
      * This must not clash with any other processors being added to the environment.
      *
@@ -51,7 +45,6 @@ interface DelimiterProcessorInterface
 
     /**
      * Minimum number of delimiter characters that are needed to active this.
-	 * 激活此功能所需的最小分隔符数。
      *
      * Must be at least 1.
      */
@@ -59,7 +52,6 @@ interface DelimiterProcessorInterface
 
     /**
      * Determine how many (if any) of the delimiter characters should be used.
-	 * 确定应该使用多少（如果有的话）分隔符。
      *
      * This allows implementations to decide how many characters to be used
      * based on the properties of the delimiter runs. An implementation can also

@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，类型，是否对象
- */
-
 namespace Hamcrest\Type;
 
 /*
@@ -12,14 +8,12 @@ use Hamcrest\Core\IsTypeOf;
 
 /**
  * Tests whether the value is an object.
- * 测试值是否为对象。
  */
 class IsObject extends IsTypeOf
 {
 
     /**
      * Creates a new instance of IsObject
-	 * 创建一个新的IsObject实例
      */
     public function __construct()
     {
@@ -28,7 +22,6 @@ class IsObject extends IsTypeOf
 
     /**
      * Is the value an object?
-	 * 值是一个对象吗？
      *
      * @factory anObject
      */

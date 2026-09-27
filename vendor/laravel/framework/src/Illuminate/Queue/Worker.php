@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，Worker 工作者
- */
 
 namespace Illuminate\Queue;
 
@@ -13,6 +10,7 @@ use Illuminate\Database\DetectsLostConnections;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\JobReleasedAfterException;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Carbon;
@@ -28,7 +26,6 @@ class Worker
 
     /**
      * The name of the worker.
-	 * 工作者名称
      *
      * @var string
      */
@@ -36,7 +33,6 @@ class Worker
 
     /**
      * The queue manager instance.
-	 * 队列管理器实例
      *
      * @var \Illuminate\Contracts\Queue\Factory
      */
@@ -44,7 +40,6 @@ class Worker
 
     /**
      * The event dispatcher instance.
-	 * 事件调度程序实例
      *
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
@@ -52,7 +47,6 @@ class Worker
 
     /**
      * The cache repository implementation.
-	 * 缓存存储库实现
      *
      * @var \Illuminate\Contracts\Cache\Repository
      */
@@ -60,7 +54,6 @@ class Worker
 
     /**
      * The exception handler instance.
-	 * 异常处理程序实例
      *
      * @var \Illuminate\Contracts\Debug\ExceptionHandler
      */
@@ -68,7 +61,6 @@ class Worker
 
     /**
      * The callback used to determine if the application is in maintenance mode.
-	 * 用于确定应用程序是否处于维护模式的回调
      *
      * @var callable
      */
@@ -76,7 +68,6 @@ class Worker
 
     /**
      * The callback used to reset the application's scope.
-	 * 用于重置应用程序范围的回调
      *
      * @var callable
      */
@@ -84,7 +75,6 @@ class Worker
 
     /**
      * Indicates if the worker should exit.
-	 * 指示工作线程是否应该退出
      *
      * @var bool
      */
@@ -92,7 +82,6 @@ class Worker
 
     /**
      * Indicates if the worker is paused.
-	 * 指示工作线程是否暂停
      *
      * @var bool
      */
@@ -100,7 +89,6 @@ class Worker
 
     /**
      * The callbacks used to pop jobs from queues.
-	 * 回调用于从队列弹出作业
      *
      * @var callable[]
      */
@@ -108,7 +96,6 @@ class Worker
 
     /**
      * Create a new queue worker.
-	 * 创建新的队列工作者
      *
      * @param  \Illuminate\Contracts\Queue\Factory  $manager
      * @param  \Illuminate\Contracts\Events\Dispatcher  $events
@@ -132,7 +119,6 @@ class Worker
 
     /**
      * Listen to the given queue in a loop.
-	 * 在循环中监听给定队列
      *
      * @param  string  $connectionName
      * @param  string  $queue
@@ -153,13 +139,11 @@ class Worker
             // Before reserving any jobs, we will make sure this queue is not paused and
             // if it is we will just pause this worker for a given amount of time and
             // make sure we do not need to kill this worker process off completely.
-			// 在保留任何作业之前，我们将确保这个队列没有暂停。
-			// 如果是，我们就暂停这个工作者一段时间。
             if (! $this->daemonShouldRun($options, $connectionName, $queue)) {
                 $status = $this->pauseWorker($options, $lastRestart);
 
                 if (! is_null($status)) {
-                    return $this->stop($status);
+                    return $this->stop($status, $options);
                 }
 
                 continue;
@@ -172,7 +156,6 @@ class Worker
             // First, we will attempt to get the next job off of the queue. We will also
             // register the timeout handler and reset the alarm for this job so it is
             // not stuck in a frozen state forever. Then, we can fire off this job.
-			// 首先，我们将尝试从队列中获取下一个作业。
             $job = $this->getNextJob(
                 $this->manager->connection($connectionName), $queue
             );
@@ -184,7 +167,6 @@ class Worker
             // If the daemon should run (not in maintenance mode, etc.), then we can run
             // fire off this job for processing. Otherwise, we will need to sleep the
             // worker so no more jobs are processed until they should be processed.
-			// 如果守护进程应该运行(不是在维护模式，等等)，然后我们能将此工作停止处理。
             if ($job) {
                 $jobsProcessed++;
 
@@ -204,20 +186,18 @@ class Worker
             // Finally, we will check to see if we have exceeded our memory limits or if
             // the queue should restart based on other indications. If so, we'll stop
             // this worker and let whatever is "monitoring" it restart the process.
-			// 最后，我们将检查是否超出了内存限制。
             $status = $this->stopIfNecessary(
                 $options, $lastRestart, $startTime, $jobsProcessed, $job
             );
 
             if (! is_null($status)) {
-                return $this->stop($status);
+                return $this->stop($status, $options);
             }
         }
     }
 
     /**
      * Register the worker timeout handler.
-	 * 注册工作超时处理程序
      *
      * @param  \Illuminate\Contracts\Queue\Job|null  $job
      * @param  \Illuminate\Queue\WorkerOptions  $options
@@ -228,7 +208,6 @@ class Worker
         // We will register a signal handler for the alarm signal so that we can kill this
         // process if it is running too long because it has frozen. This uses the async
         // signals supported in recent versions of PHP to accomplish it conveniently.
-		// 我们将为报警信号注册一个信号处理程序。
         pcntl_signal(SIGALRM, function () use ($job, $options) {
             if ($job) {
                 $this->markJobAsFailedIfWillExceedMaxAttempts(
@@ -244,8 +223,8 @@ class Worker
                 );
             }
 
-            $this->kill(static::EXIT_ERROR);
-        });
+            $this->kill(static::EXIT_ERROR, $options);
+        }, true);
 
         pcntl_alarm(
             max($this->timeoutForJob($job, $options), 0)
@@ -254,7 +233,6 @@ class Worker
 
     /**
      * Reset the worker timeout handler.
-	 * 重置工作超时处理程序
      *
      * @return void
      */
@@ -265,7 +243,6 @@ class Worker
 
     /**
      * Get the appropriate timeout for the given job.
-	 * 得到给定作业的适当超时
      *
      * @param  \Illuminate\Contracts\Queue\Job|null  $job
      * @param  \Illuminate\Queue\WorkerOptions  $options
@@ -278,7 +255,6 @@ class Worker
 
     /**
      * Determine if the daemon should process on this iteration.
-	 * 确定守护进程是否应该在此迭代中进行处理
      *
      * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  string  $connectionName
@@ -294,7 +270,6 @@ class Worker
 
     /**
      * Pause the worker for the current loop.
-	 * 为当前循环暂停工作线程
      *
      * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  int  $lastRestart
@@ -309,7 +284,6 @@ class Worker
 
     /**
      * Determine the exit code to stop the process if necessary.
-	 * 确定退出代码以在必要时停止进程
      *
      * @param  \Illuminate\Queue\WorkerOptions  $options
      * @param  int  $lastRestart
@@ -320,24 +294,19 @@ class Worker
      */
     protected function stopIfNecessary(WorkerOptions $options, $lastRestart, $startTime = 0, $jobsProcessed = 0, $job = null)
     {
-        if ($this->shouldQuit) {
-            return static::EXIT_SUCCESS;
-        } elseif ($this->memoryExceeded($options->memory)) {
-            return static::EXIT_MEMORY_LIMIT;
-        } elseif ($this->queueShouldRestart($lastRestart)) {
-            return static::EXIT_SUCCESS;
-        } elseif ($options->stopWhenEmpty && is_null($job)) {
-            return static::EXIT_SUCCESS;
-        } elseif ($options->maxTime && hrtime(true) / 1e9 - $startTime >= $options->maxTime) {
-            return static::EXIT_SUCCESS;
-        } elseif ($options->maxJobs && $jobsProcessed >= $options->maxJobs) {
-            return static::EXIT_SUCCESS;
-        }
+        return match (true) {
+            $this->shouldQuit => static::EXIT_SUCCESS,
+            $this->memoryExceeded($options->memory) => static::EXIT_MEMORY_LIMIT,
+            $this->queueShouldRestart($lastRestart) => static::EXIT_SUCCESS,
+            $options->stopWhenEmpty && is_null($job) => static::EXIT_SUCCESS,
+            $options->maxTime && hrtime(true) / 1e9 - $startTime >= $options->maxTime => static::EXIT_SUCCESS,
+            $options->maxJobs && $jobsProcessed >= $options->maxJobs => static::EXIT_SUCCESS,
+            default => null
+        };
     }
 
     /**
      * Process the next job on the queue.
-	 * 处理队列上的下一个作业
      *
      * @param  string  $connectionName
      * @param  string  $queue
@@ -353,7 +322,6 @@ class Worker
         // If we're able to pull a job off of the stack, we will process it and then return
         // from this method. If there is no job on the queue, we will "sleep" the worker
         // for the specified number of seconds, then keep processing jobs after sleep.
-		// 如果我们能够从堆栈中取出一个作业，我们将处理它，然后从方法中返回。
         if ($job) {
             return $this->runJob($job, $connectionName, $options);
         }
@@ -363,7 +331,6 @@ class Worker
 
     /**
      * Get the next job from the queue connection.
-	 * 从队列连接中获取下一个作业
      *
      * @param  \Illuminate\Contracts\Queue\Queue  $connection
      * @param  string  $queue
@@ -396,7 +363,6 @@ class Worker
 
     /**
      * Process the given job.
-	 * 处理给定的作业
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  string  $connectionName
@@ -416,7 +382,6 @@ class Worker
 
     /**
      * Stop the worker if we have lost connection to a database.
-	 * 如果我们失去了与数据库的连接，则停止工作者。
      *
      * @param  \Throwable  $e
      * @return void
@@ -430,7 +395,6 @@ class Worker
 
     /**
      * Process the given job from the queue.
-	 * 从队列中处理给定的作业
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -442,10 +406,9 @@ class Worker
     public function process($connectionName, $job, WorkerOptions $options)
     {
         try {
-            // First we will raise the before job event and determine if the job has already ran
+            // First we will raise the before job event and determine if the job has already run
             // over its maximum attempt limits, which could primarily happen when this job is
             // continually timing out and not actually throwing any exceptions from itself.
-			// 首先，我们将引发在事件之前并确定是否作业已经超过了最大尝试限制。
             $this->raiseBeforeJobEvent($connectionName, $job);
 
             $this->markJobAsFailedIfAlreadyExceedsMaxAttempts(
@@ -456,10 +419,9 @@ class Worker
                 return $this->raiseAfterJobEvent($connectionName, $job);
             }
 
-            // Here we will fire off the job and let it process. We will catch any exceptions so
-            // they can be reported to the developers logs, etc. Once the job is finished the
-            // proper events will be fired to let any listeners know this job has finished.
-			// 在这里，我们将停止工作并让它进行处理。
+            // Here we will fire off the job and let it process. We will catch any exceptions, so
+            // they can be reported to the developer's logs, etc. Once the job is finished the
+            // proper events will be fired to let any listeners know this job has completed.
             $job->fire();
 
             $this->raiseAfterJobEvent($connectionName, $job);
@@ -470,7 +432,6 @@ class Worker
 
     /**
      * Handle an exception that occurred while the job was running.
-	 * 处理作业运行时发生的异常
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -486,7 +447,6 @@ class Worker
             // First, we will go ahead and mark the job as failed if it will exceed the maximum
             // attempts it is allowed to run the next time we process it. If so we will just
             // go ahead and mark it as failed now so we do not have to release this again.
-			// 首先，如果超过最大值，我们将继续并将作业标记为失败。
             if (! $job->hasFailed()) {
                 $this->markJobAsFailedIfWillExceedMaxAttempts(
                     $connectionName, $job, (int) $options->maxTries, $e
@@ -504,9 +464,12 @@ class Worker
             // If we catch an exception, we will attempt to release the job back onto the queue
             // so it is not lost entirely. This'll let the job be retried at a later time by
             // another listener (or this same one). We will re-throw this exception after.
-			// 如果我们捕捉到异常，我们将尝试将作业释放回队列。
             if (! $job->isDeleted() && ! $job->isReleased() && ! $job->hasFailed()) {
                 $job->release($this->calculateBackoff($job, $options));
+
+                $this->events->dispatch(new JobReleasedAfterException(
+                    $connectionName, $job
+                ));
             }
         }
 
@@ -515,10 +478,8 @@ class Worker
 
     /**
      * Mark the given job as failed if it has exceeded the maximum allowed attempts.
-	 * 如果给定的作业超过了允许的最大尝试次数，则将其标记为失败。
      *
      * This will likely be because the job previously exceeded a timeout.
-	 * 这可能是因为作业之前超过了超时时间。
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -548,7 +509,6 @@ class Worker
 
     /**
      * Mark the given job as failed if it has exceeded the maximum allowed attempts.
-	 * 如果给定的作业超过了允许的最大尝试次数，则将其标记为失败。
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -571,7 +531,6 @@ class Worker
 
     /**
      * Mark the given job as failed if it has exceeded the maximum allowed attempts.
-	 * 如果给定的作业超过了允许的最大尝试次数，则将其标记为失败。
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -598,7 +557,6 @@ class Worker
 
     /**
      * Mark the given job as failed if it should fail on timeouts.
-	 * 如果给定的作业在超时时失败，则将其标记为失败。
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -614,7 +572,6 @@ class Worker
 
     /**
      * Mark the given job as failed and raise the relevant event.
-	 * 将给定的作业标记为失败，并引发相关事件。
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  \Throwable  $e
@@ -622,12 +579,11 @@ class Worker
      */
     protected function failJob($job, Throwable $e)
     {
-        return $job->fail($e);
+        $job->fail($e);
     }
 
     /**
      * Calculate the backoff for the given job.
-	 * 计算给定工作的退量
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  \Illuminate\Queue\WorkerOptions  $options
@@ -647,7 +603,6 @@ class Worker
 
     /**
      * Raise the before queue job event.
-	 * 引发before队列作业事件
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -662,7 +617,6 @@ class Worker
 
     /**
      * Raise the after queue job event.
-	 * 引发队列后作业事件
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -677,7 +631,6 @@ class Worker
 
     /**
      * Raise the exception occurred queue job event.
-	 * 引发异常发生的队列作业事件
      *
      * @param  string  $connectionName
      * @param  \Illuminate\Contracts\Queue\Job  $job
@@ -693,7 +646,6 @@ class Worker
 
     /**
      * Determine if the queue worker should restart.
-	 * 确定队列工作线程是否应该重新启动
      *
      * @param  int|null  $lastRestart
      * @return bool
@@ -705,7 +657,6 @@ class Worker
 
     /**
      * Get the last queue restart timestamp, or null.
-	 * 获取最后一次队列重启时间戳，或null。
      *
      * @return int|null
      */
@@ -718,7 +669,6 @@ class Worker
 
     /**
      * Enable async signals for the process.
-	 * 为进程启用异步信号
      *
      * @return void
      */
@@ -726,22 +676,14 @@ class Worker
     {
         pcntl_async_signals(true);
 
-        pcntl_signal(SIGTERM, function () {
-            $this->shouldQuit = true;
-        });
-
-        pcntl_signal(SIGUSR2, function () {
-            $this->paused = true;
-        });
-
-        pcntl_signal(SIGCONT, function () {
-            $this->paused = false;
-        });
+        pcntl_signal(SIGQUIT, fn () => $this->shouldQuit = true);
+        pcntl_signal(SIGTERM, fn () => $this->shouldQuit = true);
+        pcntl_signal(SIGUSR2, fn () => $this->paused = true);
+        pcntl_signal(SIGCONT, fn () => $this->paused = false);
     }
 
     /**
      * Determine if "async" signals are supported.
-	 * 确定是否支持"async"信号
      *
      * @return bool
      */
@@ -752,7 +694,6 @@ class Worker
 
     /**
      * Determine if the memory limit has been exceeded.
-	 * 确定是否已超过内存限制
      *
      * @param  int  $memoryLimit
      * @return bool
@@ -764,28 +705,28 @@ class Worker
 
     /**
      * Stop listening and bail out of the script.
-	 * 别再听了，跳出剧本。
      *
      * @param  int  $status
+     * @param  WorkerOptions|null  $options
      * @return int
      */
-    public function stop($status = 0)
+    public function stop($status = 0, $options = null)
     {
-        $this->events->dispatch(new WorkerStopping($status));
+        $this->events->dispatch(new WorkerStopping($status, $options));
 
         return $status;
     }
 
     /**
      * Kill the process.
-	 * 结束进程
      *
      * @param  int  $status
+     * @param  \Illuminate\Queue\WorkerOptions|null  $options
      * @return never
      */
-    public function kill($status = 0)
+    public function kill($status = 0, $options = null)
     {
-        $this->events->dispatch(new WorkerStopping($status));
+        $this->events->dispatch(new WorkerStopping($status, $options));
 
         if (extension_loaded('posix')) {
             posix_kill(getmypid(), SIGKILL);
@@ -796,7 +737,6 @@ class Worker
 
     /**
      * Create an instance of MaxAttemptsExceededException.
-	 * 创建MaxAttemptsExceededException实例
      *
      * @param  \Illuminate\Contracts\Queue\Job  $job
      * @return \Illuminate\Queue\MaxAttemptsExceededException
@@ -810,7 +750,6 @@ class Worker
 
     /**
      * Sleep the script for a given number of seconds.
-	 * 让脚本休眠给定的秒数
      *
      * @param  int|float  $seconds
      * @return void
@@ -826,7 +765,6 @@ class Worker
 
     /**
      * Set the cache repository implementation.
-	 * 设置缓存存储库实现
      *
      * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @return $this
@@ -840,7 +778,6 @@ class Worker
 
     /**
      * Set the name of the worker.
-	 * 设置工作者的名称
      *
      * @param  string  $name
      * @return $this
@@ -854,7 +791,6 @@ class Worker
 
     /**
      * Register a callback to be executed to pick jobs.
-	 * 注册一个要执行的回调函数来选择作业
      *
      * @param  string  $workerName
      * @param  callable  $callback
@@ -871,9 +807,8 @@ class Worker
 
     /**
      * Get the queue manager instance.
-	 * 得到队列管理器实例
      *
-     * @return \Illuminate\Queue\QueueManager
+     * @return \Illuminate\Contracts\Queue\Factory
      */
     public function getManager()
     {
@@ -882,7 +817,6 @@ class Worker
 
     /**
      * Set the queue manager instance.
-	 * 设置队列管理器实例
      *
      * @param  \Illuminate\Contracts\Queue\Factory  $manager
      * @return void

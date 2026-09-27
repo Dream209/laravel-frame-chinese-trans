@@ -1,9 +1,4 @@
 <?php declare(strict_types=1);
-
-/**
- * SebastianBergmann，CodeCoverage，静态分析，文件分析器
- */
-
 /*
  * This file is part of phpunit/php-code-coverage.
  *

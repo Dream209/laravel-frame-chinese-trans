@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，类型，是否字符串
- */
-
 namespace Hamcrest\Type;
 
 /*
@@ -12,14 +8,12 @@ use Hamcrest\Core\IsTypeOf;
 
 /**
  * Tests whether the value is a string.
- * 测试值是否为字符串。
  */
 class IsString extends IsTypeOf
 {
 
     /**
      * Creates a new instance of IsString
-	 * 创建一个新的IsString实例
      */
     public function __construct()
     {
@@ -28,7 +22,6 @@ class IsString extends IsTypeOf
 
     /**
      * Is the value a string?
-	 * 值是字符串吗？
      *
      * @factory
      */

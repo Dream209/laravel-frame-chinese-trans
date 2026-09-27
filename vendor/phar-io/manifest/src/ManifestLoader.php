@@ -1,9 +1,4 @@
 <?php declare(strict_types = 1);
-
-/**
- * PharIo，Manifest，ManifestLoader
- */
-
 /*
  * This file is part of PharIo\Manifest.
  *

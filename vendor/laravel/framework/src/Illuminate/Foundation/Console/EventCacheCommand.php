@@ -1,26 +1,34 @@
 <?php
-/**
- * Illuminate，基础，控制台，event:cache 事件缓存命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'event:cache')]
 class EventCacheCommand extends Command
 {
     /**
      * The name and signature of the console command.
-	 * 控制台命令的名称和签名 event:cache
      *
      * @var string
      */
     protected $signature = 'event:cache';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'event:cache';
+
+    /**
      * The console command description.
-	 * 控制台命令描述 
      *
      * @var string
      */
@@ -28,25 +36,23 @@ class EventCacheCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return mixed
      */
     public function handle()
     {
-        $this->call('event:clear');
+        $this->callSilent('event:clear');
 
         file_put_contents(
             $this->laravel->getCachedEventsPath(),
             '<?php return '.var_export($this->getEvents(), true).';'
         );
 
-        $this->info('Events cached successfully!');
+        $this->components->info('Events cached successfully.');
     }
 
     /**
      * Get all of the events and listeners configured for the application.
-	 * 获取为应用程序配置的所有事件和监听器
      *
      * @return array
      */

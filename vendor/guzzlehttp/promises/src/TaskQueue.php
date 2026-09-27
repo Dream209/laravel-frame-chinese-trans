@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，许诺，任务队列
- */
 
 declare(strict_types=1);
 
@@ -9,7 +6,6 @@ namespace GuzzleHttp\Promise;
 
 /**
  * A task queue that executes tasks in a FIFO order.
- * 在FIFO顺序中执行任务的任务队列。
  *
  * This task queue class is used to settle promises asynchronously and
  * maintains a constant stack size. You can use the task queue asynchronously
@@ -60,7 +56,6 @@ class TaskQueue implements TaskQueueInterface
     /**
      * The task queue will be run and exhausted by default when the process
      * exits IFF the exit is not the result of a PHP E_ERROR error.
-	 * 默认情况下，当进程退出时，任务队列将被运行并耗尽，前提是退出不是由 PHP 的 E_ERROR 错误引起的。
      *
      * You can disable running the automatic shutdown of the queue by calling
      * this function. If you disable the task queue shutdown process, then you

@@ -1,8 +1,4 @@
 <?php
-/**
- * League，MimeTypeDetection，扩展查找
- */
-
 declare(strict_types=1);
 
 namespace League\MimeTypeDetection;

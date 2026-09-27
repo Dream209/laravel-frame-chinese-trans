@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，VarDumper，Caster，Args 存根
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,13 +15,12 @@ use Symfony\Component\VarDumper\Cloner\Stub;
 
 /**
  * Represents a list of function arguments.
- * 表示函数参数列表。
  *
  * @author Nicolas Grekas <p@tchwork.com>
  */
 class ArgsStub extends EnumStub
 {
-    private static $parameters = [];
+    private static array $parameters = [];
 
     public function __construct(array $args, string $function, ?string $class)
     {
@@ -61,7 +57,7 @@ class ArgsStub extends EnumStub
 
         try {
             $r = null !== $class ? new \ReflectionMethod($class, $function) : new \ReflectionFunction($function);
-        } catch (\ReflectionException $e) {
+        } catch (\ReflectionException) {
             return [null, null];
         }
 

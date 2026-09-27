@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，适配器，Php单元，定时器
- */
 
 declare(strict_types=1);
 
@@ -19,7 +16,6 @@ final class Timer
 
     /**
      * Timer constructor.
-	 * 计时器的构造函数
      */
     private function __construct(float $start)
     {
@@ -28,7 +24,6 @@ final class Timer
 
     /**
      * Starts the timer.
-	 * 启动计时器
      */
     public static function start(): Timer
     {
@@ -37,7 +32,6 @@ final class Timer
 
     /**
      * Returns the elapsed time in microseconds.
-	 * 在微秒中返回运行时间
      */
     public function result(): float
     {

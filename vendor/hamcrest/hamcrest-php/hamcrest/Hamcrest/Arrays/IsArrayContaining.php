@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，数组，是否数组容器
- */
-
 namespace Hamcrest\Arrays;
 
 /*
@@ -15,7 +11,6 @@ use Hamcrest\Util;
 
 /**
  * Matches if an array contains an item satisfying a nested matcher.
- * 如果数组包含满足嵌套匹配器的项，则匹配。
  */
 class IsArrayContaining extends TypeSafeMatcher
 {
@@ -55,7 +50,6 @@ class IsArrayContaining extends TypeSafeMatcher
 
     /**
      * Evaluates to true if any item in an array satisfies the given matcher.
-	 * 如果数组中的任何项满足给定匹配器，则求值为true。
      *
      * @param mixed $item as a {@link Hamcrest\Matcher} or a value.
      *

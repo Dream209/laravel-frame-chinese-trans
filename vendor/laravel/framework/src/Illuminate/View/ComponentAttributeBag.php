@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use IteratorAggregate;
+use Traversable;
 
 class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 {
@@ -29,7 +30,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Create a new component attribute bag instance.
-	 * 创建一个新的组件属性包实例
      *
      * @param  array  $attributes
      * @return void
@@ -41,7 +41,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Get the first attribute's value.
-	 * 获取第一个属性的值
      *
      * @param  mixed  $default
      * @return mixed
@@ -53,7 +52,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Get a given attribute from the attribute array.
-	 * 从属性数组中获取给定的属性
      *
      * @param  string  $key
      * @param  mixed  $default
@@ -66,7 +64,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Determine if a given attribute exists in the attribute array.
-	 * 确定给定属性是否存在于属性数组中
      *
      * @param  string  $key
      * @return bool
@@ -77,8 +74,18 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
     }
 
     /**
+     * Determine if a given attribute is missing from the attribute array.
+     *
+     * @param  string  $key
+     * @return bool
+     */
+    public function missing($key)
+    {
+        return ! $this->has($key, $this->attributes);
+    }
+
+    /**
      * Only include the given attribute from the attribute array.
-	 * 只包含属性数组中的给定属性
      *
      * @param  mixed  $keys
      * @return static
@@ -98,7 +105,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Exclude the given attribute from the attribute array.
-	 * 从属性数组中排除给定的属性
      *
      * @param  mixed|array  $keys
      * @return static
@@ -118,7 +124,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Filter the attributes, returning a bag of attributes that pass the filter.
-	 * 筛选属性，返回通过筛选的属性包。
      *
      * @param  callable  $callback
      * @return static
@@ -130,7 +135,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Return a bag of attributes that have keys starting with the given value / pattern.
-	 * 返回一个属性包，这些属性的键以给定的值/模式开始。
      *
      * @param  string|string[]  $needles
      * @return static
@@ -144,7 +148,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Return a bag of attributes with keys that do not start with the given value / pattern.
-	 * 返回一个属性包，其中的键不是以给定的值/模式开始的。
      *
      * @param  string|string[]  $needles
      * @return static
@@ -158,7 +161,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Return a bag of attributes that have keys starting with the given value / pattern.
-	 * 返回一个属性包，这些属性的键以给定的值/模式开始。
      *
      * @param  string|string[]  $needles
      * @return static
@@ -169,13 +171,34 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
     }
 
     /**
+     * Only include the given attribute from the attribute array.
+     *
+     * @param  mixed|array  $keys
+     * @return static
+     */
+    public function onlyProps($keys)
+    {
+        return $this->only($this->extractPropNames($keys));
+    }
+
+    /**
      * Exclude the given attribute from the attribute array.
-	 * 从属性数组中排除给定的属性
      *
      * @param  mixed|array  $keys
      * @return static
      */
     public function exceptProps($keys)
+    {
+        return $this->except($this->extractPropNames($keys));
+    }
+
+    /**
+     * Extract prop names from given keys.
+     *
+     * @param  mixed|array  $keys
+     * @return array
+     */
+    protected function extractPropNames($keys)
     {
         $props = [];
 
@@ -186,12 +209,11 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
             $props[] = Str::kebab($key);
         }
 
-        return $this->except($props);
+        return $props;
     }
 
     /**
      * Conditionally merge classes into the attribute bag.
-	 * 有条件地将类合并到属性包中
      *
      * @param  mixed|array  $classList
      * @return static
@@ -204,8 +226,20 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
     }
 
     /**
+     * Conditionally merge styles into the attribute bag.
+     *
+     * @param  mixed|array  $styleList
+     * @return static
+     */
+    public function style($styleList)
+    {
+        $styleList = Arr::wrap($styleList);
+
+        return $this->merge(['style' => Arr::toCssStyles($styleList)]);
+    }
+
+    /**
      * Merge additional attributes / values into the attribute bag.
-	 * 将其他属性/值合并到属性包中
      *
      * @param  array  $attributeDefaults
      * @param  bool  $escape
@@ -221,15 +255,20 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
         [$appendableAttributes, $nonAppendableAttributes] = collect($this->attributes)
                     ->partition(function ($value, $key) use ($attributeDefaults) {
-                        return $key === 'class' ||
-                               (isset($attributeDefaults[$key]) &&
-                                $attributeDefaults[$key] instanceof AppendableAttributeValue);
+                        return $key === 'class' || $key === 'style' || (
+                            isset($attributeDefaults[$key]) &&
+                            $attributeDefaults[$key] instanceof AppendableAttributeValue
+                        );
                     });
 
         $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape) {
             $defaultsValue = isset($attributeDefaults[$key]) && $attributeDefaults[$key] instanceof AppendableAttributeValue
                         ? $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape)
                         : ($attributeDefaults[$key] ?? '');
+
+            if ($key === 'style') {
+                $value = Str::finish($value, ';');
+            }
 
             return [$key => implode(' ', array_unique(array_filter([$defaultsValue, $value])))];
         })->merge($nonAppendableAttributes)->all();
@@ -239,7 +278,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Determine if the specific attribute value should be escaped.
-	 * 确定是否应该转义特定的属性值
      *
      * @param  bool  $escape
      * @param  mixed  $value
@@ -258,7 +296,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Create a new appendable attribute value.
-	 * 创建一个新的可追加属性值
      *
      * @param  mixed  $value
      * @return \Illuminate\View\AppendableAttributeValue
@@ -270,7 +307,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Resolve an appendable attribute value default value.
-	 * 解析可附加属性值默认值
      *
      * @param  array  $attributeDefaults
      * @param  string  $key
@@ -288,7 +324,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Get all of the raw attributes.
-	 * 获取所有原始属性
      *
      * @return array
      */
@@ -299,7 +334,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Set the underlying attributes.
-	 * 设置基础属性
      *
      * @param  array  $attributes
      * @return void
@@ -320,7 +354,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Get content as a string of HTML.
-	 * 获取HTML字符串形式的内容
      *
      * @return string
      */
@@ -331,7 +364,6 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Merge additional attributes / values into the attribute bag.
-	 * 将其他属性/值合并到属性包中
      *
      * @param  array  $attributeDefaults
      * @return \Illuminate\Support\HtmlString
@@ -343,72 +375,61 @@ class ComponentAttributeBag implements ArrayAccess, Htmlable, IteratorAggregate
 
     /**
      * Determine if the given offset exists.
-	 * 确定给定的偏移量是否存在
      *
      * @param  string  $offset
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->attributes[$offset]);
     }
 
     /**
      * Get the value at the given offset.
-	 * 获取给定偏移量处的值
      *
      * @param  string  $offset
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->get($offset);
     }
 
     /**
      * Set the value at a given offset.
-	 * 在给定的偏移量处设置值
      *
      * @param  string  $offset
      * @param  mixed  $value
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         $this->attributes[$offset] = $value;
     }
 
     /**
      * Remove the value at the given offset.
-	 * 移除给定偏移量处的值
      *
      * @param  string  $offset
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->attributes[$offset]);
     }
 
     /**
      * Get an iterator for the items.
-	 * 获取项的迭代器
      *
      * @return \ArrayIterator
      */
-    #[\ReturnTypeWillChange]
-    public function getIterator()
+    public function getIterator(): Traversable
     {
         return new ArrayIterator($this->attributes);
     }
 
     /**
      * Implode the attributes into a single HTML ready string.
-	 * 将这些属性内爆为单个HTML就绪字符串
      *
      * @return string
      */

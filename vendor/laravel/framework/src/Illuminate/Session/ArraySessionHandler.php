@@ -14,7 +14,6 @@ class ArraySessionHandler implements SessionHandlerInterface
 
     /**
      * The array of stored values.
-	 * 存储值的数组
      *
      * @var array
      */
@@ -22,7 +21,6 @@ class ArraySessionHandler implements SessionHandlerInterface
 
     /**
      * The number of minutes the session should be valid.
-	 * 会话有效的分钟数
      *
      * @var int
      */
@@ -30,7 +28,6 @@ class ArraySessionHandler implements SessionHandlerInterface
 
     /**
      * Create a new array driven handler instance.
-	 * 创建一个新的数组驱动处理程序实例
      *
      * @param  int  $minutes
      * @return void
@@ -45,8 +42,7 @@ class ArraySessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function open($savePath, $sessionName)
+    public function open($savePath, $sessionName): bool
     {
         return true;
     }
@@ -56,8 +52,7 @@ class ArraySessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function close()
+    public function close(): bool
     {
         return true;
     }
@@ -67,8 +62,7 @@ class ArraySessionHandler implements SessionHandlerInterface
      *
      * @return string|false
      */
-    #[\ReturnTypeWillChange]
-    public function read($sessionId)
+    public function read($sessionId): string|false
     {
         if (! isset($this->storage[$sessionId])) {
             return '';
@@ -90,8 +84,7 @@ class ArraySessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function write($sessionId, $data)
+    public function write($sessionId, $data): bool
     {
         $this->storage[$sessionId] = [
             'data' => $data,
@@ -106,8 +99,7 @@ class ArraySessionHandler implements SessionHandlerInterface
      *
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function destroy($sessionId)
+    public function destroy($sessionId): bool
     {
         if (isset($this->storage[$sessionId])) {
             unset($this->storage[$sessionId]);
@@ -119,25 +111,26 @@ class ArraySessionHandler implements SessionHandlerInterface
     /**
      * {@inheritdoc}
      *
-     * @return int|false
+     * @return int
      */
-    #[\ReturnTypeWillChange]
-    public function gc($lifetime)
+    public function gc($lifetime): int
     {
         $expiration = $this->calculateExpiration($lifetime);
+
+        $deletedSessions = 0;
 
         foreach ($this->storage as $sessionId => $session) {
             if ($session['time'] < $expiration) {
                 unset($this->storage[$sessionId]);
+                $deletedSessions++;
             }
         }
 
-        return true;
+        return $deletedSessions;
     }
 
     /**
      * Get the expiration time of the session.
-	 * 获取会话的过期时间
      *
      * @param  int  $seconds
      * @return int

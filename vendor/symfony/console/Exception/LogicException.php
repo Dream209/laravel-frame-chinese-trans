@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，异常，逻辑异常
- */
 
 /*
  * This file is part of the Symfony package.

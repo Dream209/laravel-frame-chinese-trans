@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，目录，节点，表内容
- */
 
 declare(strict_types=1);
 

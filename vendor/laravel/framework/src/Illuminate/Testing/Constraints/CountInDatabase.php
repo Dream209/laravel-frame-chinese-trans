@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，约束，数据库中的计数
- */
 
 namespace Illuminate\Testing\Constraints;
 
@@ -13,7 +10,6 @@ class CountInDatabase extends Constraint
 {
     /**
      * The database connection.
-	 * 数据库连接
      *
      * @var \Illuminate\Database\Connection
      */
@@ -21,7 +17,6 @@ class CountInDatabase extends Constraint
 
     /**
      * The expected table entries count that will be checked against the actual count.
-	 * 预期的表项计数将根据实际计数进行检查
      *
      * @var int
      */
@@ -29,7 +24,6 @@ class CountInDatabase extends Constraint
 
     /**
      * The actual table entries count that will be checked against the expected count.
-	 * 将根据预期计数检查实际表项计数
      *
      * @var int
      */
@@ -37,7 +31,6 @@ class CountInDatabase extends Constraint
 
     /**
      * Create a new constraint instance.
-	 * 创建新的约束实例
      *
      * @param  \Illuminate\Database\Connection  $database
      * @param  int  $expectedCount
@@ -52,7 +45,6 @@ class CountInDatabase extends Constraint
 
     /**
      * Check if the expected and actual count are equal.
-	 * 检查期望计数和实际计数是否相等
      *
      * @param  string  $table
      * @return bool
@@ -66,7 +58,6 @@ class CountInDatabase extends Constraint
 
     /**
      * Get the description of the failure.
-	 * 获取故障的描述
      *
      * @param  string  $table
      * @return string
@@ -81,7 +72,6 @@ class CountInDatabase extends Constraint
 
     /**
      * Get a string representation of the object.
-	 * 获取对象的字符串表示形式
      *
      * @param  int  $options
      * @return string

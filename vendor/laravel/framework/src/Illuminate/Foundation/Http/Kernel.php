@@ -1,25 +1,30 @@
 <?php
 /**
- * Illuminate，基础，Http，内核
+ * Illuminate, 基础, Http, 内核
  */
 
 namespace Illuminate\Foundation\Http;
 
+use Carbon\CarbonInterval;
+use DateTimeInterface;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Http\Kernel as KernelContract;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Routing\Pipeline;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\InteractsWithTime;
 use InvalidArgumentException;
 use Throwable;
 
 class Kernel implements KernelContract
 {
+    use InteractsWithTime;
+
     /**
      * The application implementation.
-	 * 应用实现
      *
      * @var \Illuminate\Contracts\Foundation\Application
      */
@@ -27,7 +32,6 @@ class Kernel implements KernelContract
 
     /**
      * The router instance.
-	 * 路由器实例
      *
      * @var \Illuminate\Routing\Router
      */
@@ -35,7 +39,6 @@ class Kernel implements KernelContract
 
     /**
      * The bootstrap classes for the application.
-	 * 应用的引导类
      *
      * @var string[]
      */
@@ -50,52 +53,61 @@ class Kernel implements KernelContract
 
     /**
      * The application's middleware stack.
-	 * 应用程序的中间件堆栈
      *
-     * @var array
+     * @var array<int, class-string|string>
      */
     protected $middleware = [];
 
     /**
      * The application's route middleware groups.
-	 * 应用程序的路由中间件组
      *
-     * @var array
+     * @var array<string, array<int, class-string|string>>
      */
     protected $middlewareGroups = [];
 
     /**
      * The application's route middleware.
-	 * 应用的路由中间件
      *
-     * @var array
+     * @var array<string, class-string|string>
      */
     protected $routeMiddleware = [];
 
     /**
+     * All of the registered request duration handlers.
+     *
+     * @var array
+     */
+    protected $requestLifecycleDurationHandlers = [];
+
+    /**
+     * When the kernel starting handling the current request.
+     *
+     * @var \Illuminate\Support\Carbon|null
+     */
+    protected $requestStartedAt;
+
+    /**
      * The priority-sorted list of middleware.
-	 * 中间件的优先级排序列表
      *
      * Forces non-global middleware to always be in the given order.
-	 * 强制非全局中间件始终按照给定的顺序排列
      *
      * @var string[]
      */
     protected $middlewarePriority = [
+        \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
         \Illuminate\Cookie\Middleware\EncryptCookies::class,
         \Illuminate\Session\Middleware\StartSession::class,
         \Illuminate\View\Middleware\ShareErrorsFromSession::class,
         \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
         \Illuminate\Routing\Middleware\ThrottleRequests::class,
         \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
-        \Illuminate\Session\Middleware\AuthenticateSession::class,
+        \Illuminate\Contracts\Session\Middleware\AuthenticatesSessions::class,
         \Illuminate\Routing\Middleware\SubstituteBindings::class,
         \Illuminate\Auth\Middleware\Authorize::class,
     ];
 
     /**
      * Create a new HTTP kernel instance.
-	 * 创建新的HTTP内核实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @param  \Illuminate\Routing\Router  $router
@@ -111,13 +123,14 @@ class Kernel implements KernelContract
 
     /**
      * Handle an incoming HTTP request.
-	 * 处理传入HTTP请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function handle($request)
     {
+        $this->requestStartedAt = Carbon::now();
+
         try {
             $request->enableHttpMethodParameterOverride();
 
@@ -137,7 +150,6 @@ class Kernel implements KernelContract
 
     /**
      * Send the given request through the middleware / router.
-	 * 通过中间件/路由器发送给定的请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -158,7 +170,6 @@ class Kernel implements KernelContract
 
     /**
      * Bootstrap the application for HTTP requests.
-	 * 为HTTP请求引导应用程序
      *
      * @return void
      */
@@ -171,7 +182,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the route dispatcher callback.
-	 * 获取路由调度回调
      *
      * @return \Closure
      */
@@ -186,7 +196,6 @@ class Kernel implements KernelContract
 
     /**
      * Call the terminate method on any terminable middleware.
-	 * 在任何可终止的中间件上调用terminate方法
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Http\Response  $response
@@ -197,11 +206,20 @@ class Kernel implements KernelContract
         $this->terminateMiddleware($request, $response);
 
         $this->app->terminate();
+
+        foreach ($this->requestLifecycleDurationHandlers as ['threshold' => $threshold, 'handler' => $handler]) {
+            $end ??= Carbon::now();
+
+            if ($this->requestStartedAt->diffInMilliseconds($end) > $threshold) {
+                $handler($this->requestStartedAt, $request, $response);
+            }
+        }
+
+        $this->requestStartedAt = null;
     }
 
     /**
      * Call the terminate method on any terminable middleware.
-	 * 在任何可终止的中间件上调用terminate方法
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Http\Response  $response
@@ -230,8 +248,40 @@ class Kernel implements KernelContract
     }
 
     /**
+     * Register a callback to be invoked when the requests lifecycle duration exceeds a given amount of time.
+     *
+     * @param  \DateTimeInterface|\Carbon\CarbonInterval|float|int  $threshold
+     * @param  callable  $handler
+     * @return void
+     */
+    public function whenRequestLifecycleIsLongerThan($threshold, $handler)
+    {
+        $threshold = $threshold instanceof DateTimeInterface
+            ? $this->secondsUntil($threshold) * 1000
+            : $threshold;
+
+        $threshold = $threshold instanceof CarbonInterval
+            ? $threshold->totalMilliseconds
+            : $threshold;
+
+        $this->requestLifecycleDurationHandlers[] = [
+            'threshold' => $threshold,
+            'handler' => $handler,
+        ];
+    }
+
+    /**
+     * When the request being handled started.
+     *
+     * @return \Illuminate\Support\Carbon|null
+     */
+    public function requestStartedAt()
+    {
+        return $this->requestStartedAt;
+    }
+
+    /**
      * Gather the route middleware for the given request.
-	 * 收集给定请求的路由中间件
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array
@@ -247,7 +297,6 @@ class Kernel implements KernelContract
 
     /**
      * Parse a middleware string to get the name and parameters.
-	 * 解析中间件字符串以获取名称和参数
      *
      * @param  string  $middleware
      * @return array
@@ -265,7 +314,6 @@ class Kernel implements KernelContract
 
     /**
      * Determine if the kernel has a given middleware.
-	 * 确定是否内核有给定中间件
      *
      * @param  string  $middleware
      * @return bool
@@ -277,7 +325,6 @@ class Kernel implements KernelContract
 
     /**
      * Add a new middleware to the beginning of the stack if it does not already exist.
-	 * 如果新的中间件不存在，则在堆栈的开头添加它。
      *
      * @param  string  $middleware
      * @return $this
@@ -293,7 +340,6 @@ class Kernel implements KernelContract
 
     /**
      * Add a new middleware to end of the stack if it does not already exist.
-	 * 在堆栈的末尾添加一个新的中间件（如果它还不存在）
      *
      * @param  string  $middleware
      * @return $this
@@ -309,7 +355,6 @@ class Kernel implements KernelContract
 
     /**
      * Prepend the given middleware to the given middleware group.
-	 * 将给定的中间件添加到给定的中间件组
      *
      * @param  string  $group
      * @param  string  $middleware
@@ -334,7 +379,6 @@ class Kernel implements KernelContract
 
     /**
      * Append the given middleware to the given middleware group.
-	 * 将给定的中间件附加到给定的中间件组
      *
      * @param  string  $group
      * @param  string  $middleware
@@ -359,7 +403,6 @@ class Kernel implements KernelContract
 
     /**
      * Prepend the given middleware to the middleware priority list.
-	 * 将给定的中间件添加到中间件优先级列表中
      *
      * @param  string  $middleware
      * @return $this
@@ -377,7 +420,6 @@ class Kernel implements KernelContract
 
     /**
      * Append the given middleware to the middleware priority list.
-	 * 将给定的中间件附加到中间件优先级列表中
      *
      * @param  string  $middleware
      * @return $this
@@ -395,7 +437,6 @@ class Kernel implements KernelContract
 
     /**
      * Sync the current state of the middleware to the router.
-	 * 将中间件的当前状态同步到路由器
      *
      * @return void
      */
@@ -414,7 +455,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the priority-sorted list of middleware.
-	 * 获取中间件的优先级排序列表
      *
      * @return array
      */
@@ -425,7 +465,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the bootstrap classes for the application.
-	 * 获取应用程序的引导类
      *
      * @return array
      */
@@ -436,7 +475,6 @@ class Kernel implements KernelContract
 
     /**
      * Report the exception to the exception handler.
-	 * 向异常处理程序报告异常
      *
      * @param  \Throwable  $e
      * @return void
@@ -448,7 +486,6 @@ class Kernel implements KernelContract
 
     /**
      * Render the exception to a response.
-	 * 呈现响应异常
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Throwable  $e
@@ -461,7 +498,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the application's route middleware groups.
-	 * 获取应用程序的路由中间件组
      *
      * @return array
      */
@@ -472,7 +508,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the application's route middleware.
-	 * 得到应用中由中间件
      *
      * @return array
      */
@@ -483,7 +518,6 @@ class Kernel implements KernelContract
 
     /**
      * Get the Laravel application instance.
-	 * 得到应用实例
      *
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -494,7 +528,6 @@ class Kernel implements KernelContract
 
     /**
      * Set the Laravel application instance.
-	 * 设置应用实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return $this

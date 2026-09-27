@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，Exception，意外的编码异常
- */
 
 declare(strict_types=1);
 

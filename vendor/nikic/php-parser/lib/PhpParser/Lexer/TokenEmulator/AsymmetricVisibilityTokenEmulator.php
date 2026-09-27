@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * PhpParser，词法分析程序，令牌模拟器，非对称可见令牌仿真器
- */
-
 namespace PhpParser\Lexer\TokenEmulator;
 
 use PhpParser\PhpVersion;

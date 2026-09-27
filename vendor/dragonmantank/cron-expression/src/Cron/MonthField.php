@@ -1,7 +1,4 @@
 <?php
-/**
- * Cron，月字段
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ use DateTimeInterface;
 
 /**
  * Month field.  Allows: * , / -.
- * 月字段
  */
 class MonthField extends AbstractField
 {

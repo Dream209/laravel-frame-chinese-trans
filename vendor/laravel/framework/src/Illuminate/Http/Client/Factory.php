@@ -15,44 +15,7 @@ use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\Assert as PHPUnit;
 
 /**
- * @method \Illuminate\Http\Client\PendingRequest accept(string $contentType)
- * @method \Illuminate\Http\Client\PendingRequest acceptJson()
- * @method \Illuminate\Http\Client\PendingRequest asForm()
- * @method \Illuminate\Http\Client\PendingRequest asJson()
- * @method \Illuminate\Http\Client\PendingRequest asMultipart()
- * @method \Illuminate\Http\Client\PendingRequest async()
- * @method \Illuminate\Http\Client\PendingRequest attach(string|array $name, string|resource $contents = '', string|null $filename = null, array $headers = [])
- * @method \Illuminate\Http\Client\PendingRequest baseUrl(string $url)
- * @method \Illuminate\Http\Client\PendingRequest beforeSending(callable $callback)
- * @method \Illuminate\Http\Client\PendingRequest bodyFormat(string $format)
- * @method \Illuminate\Http\Client\PendingRequest contentType(string $contentType)
- * @method \Illuminate\Http\Client\PendingRequest dd()
- * @method \Illuminate\Http\Client\PendingRequest dump()
- * @method \Illuminate\Http\Client\PendingRequest retry(int $times, int $sleep = 0, ?callable $when = null)
- * @method \Illuminate\Http\Client\PendingRequest sink(string|resource $to)
- * @method \Illuminate\Http\Client\PendingRequest stub(callable $callback)
- * @method \Illuminate\Http\Client\PendingRequest timeout(int $seconds)
- * @method \Illuminate\Http\Client\PendingRequest withBasicAuth(string $username, string $password)
- * @method \Illuminate\Http\Client\PendingRequest withBody(resource|string $content, string $contentType)
- * @method \Illuminate\Http\Client\PendingRequest withCookies(array $cookies, string $domain)
- * @method \Illuminate\Http\Client\PendingRequest withDigestAuth(string $username, string $password)
- * @method \Illuminate\Http\Client\PendingRequest withHeaders(array $headers)
- * @method \Illuminate\Http\Client\PendingRequest withMiddleware(callable $middleware)
- * @method \Illuminate\Http\Client\PendingRequest withOptions(array $options)
- * @method \Illuminate\Http\Client\PendingRequest withToken(string $token, string $type = 'Bearer')
- * @method \Illuminate\Http\Client\PendingRequest withUserAgent(string $userAgent)
- * @method \Illuminate\Http\Client\PendingRequest withoutRedirecting()
- * @method \Illuminate\Http\Client\PendingRequest withoutVerifying()
- * @method array pool(callable $callback)
- * @method \Illuminate\Http\Client\Response delete(string $url, array $data = [])
- * @method \Illuminate\Http\Client\Response get(string $url, array|string|null $query = null)
- * @method \Illuminate\Http\Client\Response head(string $url, array|string|null $query = null)
- * @method \Illuminate\Http\Client\Response patch(string $url, array $data = [])
- * @method \Illuminate\Http\Client\Response post(string $url, array $data = [])
- * @method \Illuminate\Http\Client\Response put(string $url, array $data = [])
- * @method \Illuminate\Http\Client\Response send(string $method, string $url, array $options = [])
- *
- * @see \Illuminate\Http\Client\PendingRequest
+ * @mixin \Illuminate\Http\Client\PendingRequest
  */
 class Factory
 {
@@ -62,7 +25,6 @@ class Factory
 
     /**
      * The event dispatcher implementation.
-	 * 事件分派器实现
      *
      * @var \Illuminate\Contracts\Events\Dispatcher|null
      */
@@ -70,7 +32,6 @@ class Factory
 
     /**
      * The stub callables that will handle requests.
-	 * 处理请求的存根可调用对象
      *
      * @var \Illuminate\Support\Collection
      */
@@ -78,7 +39,6 @@ class Factory
 
     /**
      * Indicates if the factory is recording requests and responses.
-	 * 指示工厂是否正在记录请求和响应
      *
      * @var bool
      */
@@ -86,7 +46,6 @@ class Factory
 
     /**
      * The recorded response array.
-	 * 记录的响应数组
      *
      * @var array
      */
@@ -94,15 +53,20 @@ class Factory
 
     /**
      * All created response sequences.
-	 * 所有创建的响应序列
      *
      * @var array
      */
     protected $responseSequences = [];
 
     /**
+     * Indicates that an exception should be thrown if any request is not faked.
+     *
+     * @var bool
+     */
+    protected $preventStrayRequests = false;
+
+    /**
      * Create a new factory instance.
-	 * 创建一个新的工厂实例
      *
      * @param  \Illuminate\Contracts\Events\Dispatcher|null  $dispatcher
      * @return void
@@ -116,9 +80,8 @@ class Factory
 
     /**
      * Create a new response instance for use during stubbing.
-	 * 创建一个新的响应实例，以便在存根期间使用。
      *
-     * @param  array|string  $body
+     * @param  array|string|null  $body
      * @param  int  $status
      * @param  array  $headers
      * @return \GuzzleHttp\Promise\PromiseInterface
@@ -140,7 +103,6 @@ class Factory
 
     /**
      * Get an invokable object that returns a sequence of responses in order for use during stubbing.
-	 * 获取一个可调用对象，该对象返回一系列响应，以便在存根期间使用。
      *
      * @param  array  $responses
      * @return \Illuminate\Http\Client\ResponseSequence
@@ -152,9 +114,8 @@ class Factory
 
     /**
      * Register a stub callable that will intercept requests and be able to return stub responses.
-	 * 注册一个可调用的存根，它将拦截请求并能够返回存根响应。
      *
-     * @param  callable|array  $callback
+     * @param  callable|array|null  $callback
      * @return $this
      */
     public function fake($callback = null)
@@ -199,7 +160,6 @@ class Factory
 
     /**
      * Register a response sequence for the given URL pattern.
-	 * 为给定的URL模式注册响应序列
      *
      * @param  string  $url
      * @return \Illuminate\Http\Client\ResponseSequence
@@ -213,7 +173,6 @@ class Factory
 
     /**
      * Stub the given URL using the given callback.
-	 * 使用给定的回调存根给定的URL
      *
      * @param  string  $url
      * @param  \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface|callable  $callback
@@ -233,8 +192,30 @@ class Factory
     }
 
     /**
+     * Indicate that an exception should be thrown if any request is not faked.
+     *
+     * @param  bool  $prevent
+     * @return $this
+     */
+    public function preventStrayRequests($prevent = true)
+    {
+        $this->preventStrayRequests = $prevent;
+
+        return $this;
+    }
+
+    /**
+     * Indicate that an exception should not be thrown if any request is not faked.
+     *
+     * @return $this
+     */
+    public function allowStrayRequests()
+    {
+        return $this->preventStrayRequests(false);
+    }
+
+    /**
      * Begin recording request / response pairs.
-	 * 开始记录请求/响应对
      *
      * @return $this
      */
@@ -247,7 +228,6 @@ class Factory
 
     /**
      * Record a request response pair.
-	 * 记录一个请求响应对
      *
      * @param  \Illuminate\Http\Client\Request  $request
      * @param  \Illuminate\Http\Client\Response  $response
@@ -262,7 +242,6 @@ class Factory
 
     /**
      * Assert that a request / response pair was recorded matching a given truth test.
-	 * 断言记录了与给定真值测试匹配的请求/响应对
      *
      * @param  callable  $callback
      * @return void
@@ -277,7 +256,6 @@ class Factory
 
     /**
      * Assert that the given request was sent in the given order.
-	 * 断言给定请求是按给定顺序发送的
      *
      * @param  array  $callbacks
      * @return void
@@ -300,7 +278,6 @@ class Factory
 
     /**
      * Assert that a request / response pair was not recorded matching a given truth test.
-	 * 断言记录的请求/响应对与给定的真值测试不匹配
      *
      * @param  callable  $callback
      * @return void
@@ -315,7 +292,6 @@ class Factory
 
     /**
      * Assert that no request / response pair was recorded.
-	 * 断言没有记录请求/响应对
      *
      * @return void
      */
@@ -329,7 +305,6 @@ class Factory
 
     /**
      * Assert how many requests have been recorded.
-	 * 断言已经记录了多少请求
      *
      * @param  int  $count
      * @return void
@@ -341,7 +316,6 @@ class Factory
 
     /**
      * Assert that every created response sequence is empty.
-	 * 断言每个创建的响应序列都为空
      *
      * @return void
      */
@@ -357,7 +331,6 @@ class Factory
 
     /**
      * Get a collection of the request / response pairs matching the given truth test.
-	 * 获取与给定真值测试匹配的请求/响应对的集合
      *
      * @param  callable  $callback
      * @return \Illuminate\Support\Collection
@@ -379,7 +352,6 @@ class Factory
 
     /**
      * Create a new pending request instance for this factory.
-	 * 为此工厂创建一个新的挂起请求实例
      *
      * @return \Illuminate\Http\Client\PendingRequest
      */
@@ -390,7 +362,6 @@ class Factory
 
     /**
      * Get the current event dispatcher implementation.
-	 * 获取当前事件调度程序实现
      *
      * @return \Illuminate\Contracts\Events\Dispatcher|null
      */
@@ -401,7 +372,6 @@ class Factory
 
     /**
      * Execute a method against a new pending request instance.
-	 * 针对新的挂起请求实例执行方法
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -414,7 +384,7 @@ class Factory
         }
 
         return tap($this->newPendingRequest(), function ($request) {
-            $request->stub($this->stubCallbacks);
+            $request->stub($this->stubCallbacks)->preventStrayRequests($this->preventStrayRequests);
         })->{$method}(...$parameters);
     }
 }

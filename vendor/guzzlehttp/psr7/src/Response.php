@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，Psr7，响应
- */
 
 declare(strict_types=1);
 
@@ -12,7 +9,6 @@ use Psr\Http\Message\StreamInterface;
 
 /**
  * PSR-7 response implementation.
- * PSR-7 响应实现
  */
 class Response implements ResponseInterface
 {

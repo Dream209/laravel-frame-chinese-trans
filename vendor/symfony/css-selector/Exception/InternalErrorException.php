@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，CssSelector，异常，内部错误异常
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,7 +13,6 @@ namespace Symfony\Component\CssSelector\Exception;
 
 /**
  * ParseException is thrown when a CSS selector syntax is not valid.
- * 当CSS选择器语法无效时抛出ParseException。
  *
  * This component is a port of the Python cssselect library,
  * which is copyright Ian Bicking, @see https://github.com/SimonSapin/cssselect.

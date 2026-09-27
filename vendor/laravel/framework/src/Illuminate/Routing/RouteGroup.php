@@ -11,7 +11,7 @@ class RouteGroup
 {
     /**
      * Merge route groups into a new array.
-	 * 合并路由组合到一个新的数组中
+	 * 将路由组合并到一个新的数组中
      *
      * @param  array  $new
      * @param  array  $old
@@ -41,7 +41,6 @@ class RouteGroup
 
     /**
      * Format the namespace for the new group attributes.
-	 * 为新组属性格式化命名空间
      *
      * @param  array  $new
      * @param  array  $old
@@ -50,7 +49,7 @@ class RouteGroup
     protected static function formatNamespace($new, $old)
     {
         if (isset($new['namespace'])) {
-            return isset($old['namespace']) && strpos($new['namespace'], '\\') !== 0
+            return isset($old['namespace']) && ! str_starts_with($new['namespace'], '\\')
                     ? trim($old['namespace'], '\\').'\\'.trim($new['namespace'], '\\')
                     : trim($new['namespace'], '\\');
         }
@@ -60,7 +59,6 @@ class RouteGroup
 
     /**
      * Format the prefix for the new group attributes.
-	 * 格式化新组属性的前缀
      *
      * @param  array  $new
      * @param  array  $old
@@ -80,7 +78,6 @@ class RouteGroup
 
     /**
      * Format the "wheres" for the new group attributes.
-	 * 为新组属性设置"where"的格式
      *
      * @param  array  $new
      * @param  array  $old

@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，事件监听器，现场环境感知器
- */
 
 /*
  * This file is part of the Symfony package.
@@ -23,14 +20,13 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
  * Pass the current locale to the provided services.
- * 将当前语言环境传递给提供的服务。
  *
  * @author Pierre Bobiet <pierrebobiet@gmail.com>
  */
 class LocaleAwareListener implements EventSubscriberInterface
 {
-    private $localeAwareServices;
-    private $requestStack;
+    private iterable $localeAwareServices;
+    private RequestStack $requestStack;
 
     /**
      * @param iterable<mixed, LocaleAwareInterface> $localeAwareServices
@@ -59,7 +55,7 @@ class LocaleAwareListener implements EventSubscriberInterface
         $this->setLocale($parentRequest->getLocale(), $parentRequest->getDefaultLocale());
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             // must be registered after the Locale listener
@@ -73,7 +69,7 @@ class LocaleAwareListener implements EventSubscriberInterface
         foreach ($this->localeAwareServices as $service) {
             try {
                 $service->setLocale($locale);
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $service->setLocale($defaultLocale);
             }
         }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，测试，并行测试
+ * Illuminate, 测试, 并行测试
  */
 
 namespace Illuminate\Testing;
@@ -20,7 +20,6 @@ class ParallelTesting
 
     /**
      * The options resolver callback.
-	 * 选项解析器回调
      *
      * @var \Closure|null
      */
@@ -28,7 +27,6 @@ class ParallelTesting
 
     /**
      * The token resolver callback.
-	 * 令牌解析器回调
      *
      * @var \Closure|null
      */
@@ -36,7 +34,6 @@ class ParallelTesting
 
     /**
      * All of the registered "setUp" process callbacks.
-	 * 所有注册的"setUp"处理回调
      *
      * @var array
      */
@@ -44,7 +41,6 @@ class ParallelTesting
 
     /**
      * All of the registered "setUp" test case callbacks.
-	 * 所有注册的"setUp"测试用例回调
      *
      * @var array
      */
@@ -52,7 +48,6 @@ class ParallelTesting
 
     /**
      * All of the registered "setUp" test database callbacks.
-	 * 所有注册的"setUp"测试数据库回调
      *
      * @var array
      */
@@ -60,7 +55,6 @@ class ParallelTesting
 
     /**
      * All of the registered "tearDown" process callbacks.
-	 * 所有注册的"tearDown"进程回调
      *
      * @var array
      */
@@ -68,7 +62,6 @@ class ParallelTesting
 
     /**
      * All of the registered "tearDown" test case callbacks.
-	 * 所有注册的"tearDown"测试用例回调
      *
      * @var array
      */
@@ -76,7 +69,6 @@ class ParallelTesting
 
     /**
      * Create a new parallel testing instance.
-	 * 创建新的行测试实例
      *
      * @param  \Illuminate\Contracts\Container\Container  $container
      * @return void
@@ -88,9 +80,8 @@ class ParallelTesting
 
     /**
      * Set a callback that should be used when resolving options.
-	 * 设置一个在解析选项时应该使用的回调
      *
-     * @param  \Closure|null  $callback
+     * @param  \Closure|null  $resolver
      * @return void
      */
     public function resolveOptionsUsing($resolver)
@@ -100,9 +91,8 @@ class ParallelTesting
 
     /**
      * Set a callback that should be used when resolving the unique process token.
-	 * 设置一个在解析唯一进程令牌时应该使用的回调
      *
-     * @param  \Closure|null  $callback
+     * @param  \Closure|null  $resolver
      * @return void
      */
     public function resolveTokenUsing($resolver)
@@ -112,7 +102,6 @@ class ParallelTesting
 
     /**
      * Register a "setUp" process callback.
-	 * 注册一个"setUp"进程回调
      *
      * @param  callable  $callback
      * @return void
@@ -124,7 +113,6 @@ class ParallelTesting
 
     /**
      * Register a "setUp" test case callback.
-	 * 注册一个"setUp"测试用例回调
      *
      * @param  callable  $callback
      * @return void
@@ -136,7 +124,6 @@ class ParallelTesting
 
     /**
      * Register a "setUp" test database callback.
-	 * 注册一个"setUp"测试数据库回调
      *
      * @param  callable  $callback
      * @return void
@@ -148,7 +135,6 @@ class ParallelTesting
 
     /**
      * Register a "tearDown" process callback.
-	 * 注册一个"tearDown"进程回调
      *
      * @param  callable  $callback
      * @return void
@@ -160,7 +146,6 @@ class ParallelTesting
 
     /**
      * Register a "tearDown" test case callback.
-	 * 注册一个"tearDown"测试用例回调
      *
      * @param  callable  $callback
      * @return void
@@ -172,7 +157,6 @@ class ParallelTesting
 
     /**
      * Call all of the "setUp" process callbacks.
-	 * 调用所有的"setUp"进程回调
      *
      * @return void
      */
@@ -189,7 +173,6 @@ class ParallelTesting
 
     /**
      * Call all of the "setUp" test case callbacks.
-	 * 调用所有的"setUp"测试用例回调
      *
      * @param  \Illuminate\Foundation\Testing\TestCase  $testCase
      * @return void
@@ -208,7 +191,6 @@ class ParallelTesting
 
     /**
      * Call all of the "setUp" test database callbacks.
-	 * 调用所有的"setUp"测试数据库回调
      *
      * @param  string  $database
      * @return void
@@ -227,7 +209,6 @@ class ParallelTesting
 
     /**
      * Call all of the "tearDown" process callbacks.
-	 * 调用所有的"tearDown"流程回调
      *
      * @return void
      */
@@ -244,7 +225,6 @@ class ParallelTesting
 
     /**
      * Call all of the "tearDown" test case callbacks.
-	 * 调用所有的"tearDown"测试用例回调
      *
      * @param  \Illuminate\Foundation\Testing\TestCase  $testCase
      * @return void
@@ -263,7 +243,6 @@ class ParallelTesting
 
     /**
      * Get a parallel testing option.
-	 * 获得并行测试选项
      *
      * @param  string  $option
      * @return mixed
@@ -276,25 +255,23 @@ class ParallelTesting
             return $_SERVER[$option] ?? false;
         };
 
-        return call_user_func($optionsResolver, $option);
+        return $optionsResolver($option);
     }
 
     /**
      * Gets a unique test token.
-	 * 获取唯一的测试令牌
      *
      * @return string|false
      */
     public function token()
     {
-        return $token = $this->tokenResolver
+        return $this->tokenResolver
             ? call_user_func($this->tokenResolver)
             : ($_SERVER['TEST_TOKEN'] ?? false);
     }
 
     /**
      * Apply the callback if tests are running in parallel.
-	 * 如果测试并行运行，则应用回调。
      *
      * @param  callable  $callback
      * @return void
@@ -308,7 +285,6 @@ class ParallelTesting
 
     /**
      * Indicates if the current tests are been run in parallel.
-	 * 指明当前测试是否并行运行
      *
      * @return bool
      */

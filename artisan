@@ -1,21 +1,17 @@
 #!/usr/bin/env php
 <?php
-/**
- * 工匠
- */
 
 define('LARAVEL_START', microtime(true));
 
 /*
 |--------------------------------------------------------------------------
-| Register The Auto Loader	注册自动加载程序
+| Register The Auto Loader
 |--------------------------------------------------------------------------
 |
 | Composer provides a convenient, automatically generated class loader
 | for our application. We just need to utilize it! We'll require it
 | into the script here so that we do not have to worry about the
 | loading of any of our classes manually. It's great to relax.
-| Composer 提供了一个便捷的、自动生成的类加载器用于我们的应用程序。
 |
 */
 
@@ -25,14 +21,12 @@ $app = require_once __DIR__.'/bootstrap/app.php';
 
 /*
 |--------------------------------------------------------------------------
-| Run The Artisan Application	运行Artisan应用程序
+| Run The Artisan Application
 |--------------------------------------------------------------------------
 |
 | When we run the console application, the current CLI command will be
 | executed in this console and the response sent back to a terminal
 | or another output device for the developers. Here goes nothing!
-| 当我们运行控制台应用程序时，当前的命令行界面（CLI）命令将在该控制台中执行，
-| 并将响应发送回终端或其他输出设备，供开发者查看。一切就绪！
 |
 */
 
@@ -45,14 +39,12 @@ $status = $kernel->handle(
 
 /*
 |--------------------------------------------------------------------------
-| Shutdown The Application	关闭应用程序
+| Shutdown The Application
 |--------------------------------------------------------------------------
 |
 | Once Artisan has finished running, we will fire off the shutdown events
 | so that any final work may be done by the application before we shut
 | down the process. This is the last thing to happen to the request.
-| 一旦 Artisan 完成运行，我们将触发关闭事件，以便应用程序在我们关闭进程前完成任何最后的工作。
-| 这是请求的最后一个处理步骤。
 |
 */
 

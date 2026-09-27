@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，总线，等待链
+ * Illuminate，基础，总线，等待中链
  */
 
 namespace Illuminate\Foundation\Bus;
@@ -8,13 +8,12 @@ namespace Illuminate\Foundation\Bus;
 use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Queue\CallQueuedClosure;
-use Illuminate\Queue\SerializableClosureFactory;
+use Laravel\SerializableClosure\SerializableClosure;
 
 class PendingChain
 {
     /**
      * The class name of the job being dispatched.
-	 * 正在分派的作业的类名
      *
      * @var mixed
      */
@@ -22,7 +21,6 @@ class PendingChain
 
     /**
      * The jobs to be chained.
-	 * 这些工作将被捆绑起来
      *
      * @var array
      */
@@ -30,7 +28,6 @@ class PendingChain
 
     /**
      * The name of the connection the chain should be sent to.
-	 * 应该被发送的链连接名称
      *
      * @var string|null
      */
@@ -38,7 +35,6 @@ class PendingChain
 
     /**
      * The name of the queue the chain should be sent to.
-	 * 应该被发送到的链队列名称
      *
      * @var string|null
      */
@@ -46,7 +42,6 @@ class PendingChain
 
     /**
      * The number of seconds before the chain should be made available.
-	 * 在链可用之前的秒数
      *
      * @var \DateTimeInterface|\DateInterval|int|null
      */
@@ -54,7 +49,6 @@ class PendingChain
 
     /**
      * The callbacks to be executed on failure.
-	 * 失败时要执行的回调
      *
      * @var array
      */
@@ -62,7 +56,6 @@ class PendingChain
 
     /**
      * Create a new PendingChain instance.
-	 * 创建一个新的PendingChain实例
      *
      * @param  mixed  $job
      * @param  array  $chain
@@ -76,7 +69,6 @@ class PendingChain
 
     /**
      * Set the desired connection for the job.
-	 * 为作业设置所需的连接
      *
      * @param  string|null  $connection
      * @return $this
@@ -90,7 +82,6 @@ class PendingChain
 
     /**
      * Set the desired queue for the job.
-	 * 为作业设置所需的队列
      *
      * @param  string|null  $queue
      * @return $this
@@ -103,8 +94,7 @@ class PendingChain
     }
 
     /**
-     * Set the desired delay for the chain.
-	 * 为链设置所需的延迟
+     * Set the desired delay in seconds for the chain.
      *
      * @param  \DateTimeInterface|\DateInterval|int|null  $delay
      * @return $this
@@ -118,7 +108,6 @@ class PendingChain
 
     /**
      * Add a callback to be executed on job failure.
-	 * 添加一个在作业失败时执行的回调
      *
      * @param  callable  $callback
      * @return $this
@@ -126,7 +115,7 @@ class PendingChain
     public function catch($callback)
     {
         $this->catchCallbacks[] = $callback instanceof Closure
-                        ? SerializableClosureFactory::make($callback)
+                        ? new SerializableClosure($callback)
                         : $callback;
 
         return $this;
@@ -134,7 +123,6 @@ class PendingChain
 
     /**
      * Get the "catch" callbacks that have been registered.
-	 * 获取已注册的"catch"回调
      *
      * @return array
      */
@@ -145,7 +133,6 @@ class PendingChain
 
     /**
      * Dispatch the job with the given arguments.
-	 * 使用给定的参数调度任务
      *
      * @return \Illuminate\Foundation\Bus\PendingDispatch
      */

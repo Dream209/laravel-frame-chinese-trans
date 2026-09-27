@@ -1,7 +1,4 @@
 <?php
-/**
- * Brick，Math，内部，计算器
- */
 
 declare(strict_types=1);
 
@@ -12,11 +9,9 @@ use Brick\Math\RoundingMode;
 
 /**
  * Performs basic operations on arbitrary size integers.
- * 对任意大小的整数执行基本操作。
  *
  * Unless otherwise specified, all parameters must be validated as non-empty strings of digits,
  * without leading zero, and with an optional leading minus sign if the number is not zero.
- * 除非另有说明，所有参数都必须验证为非空的数字字符串，不得以零开头，且如果数值不为零，则可选择以负号开头。
  *
  * Any other parameter format will lead to undefined behaviour.
  * All methods must return strings respecting this format, unless specified otherwise.
@@ -29,34 +24,25 @@ abstract class Calculator
 {
     /**
      * The maximum exponent value allowed for the pow() method.
-	 * pow()方法的最大指数值
      */
     public const MAX_POWER = 1000000;
 
     /**
      * The alphabet for converting from and to base 2 to 36, lowercase.
-	 * 字母表从2到36,小写。
      */
     public const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 
     /**
      * The Calculator instance in use.
-	 * 使用的计算器实例
-     *
-     * @var Calculator|null
      */
-    private static $instance;
+    private static ?Calculator $instance = null;
 
     /**
      * Sets the Calculator instance to use.
-	 * 设置使用的计算器实例。
      *
      * An instance is typically set only in unit tests: the autodetect is usually the best option.
-	 * 实例通常只在单元测试中设置：自动检测通常是最好的选择。
      *
      * @param Calculator|null $calculator The calculator instance, or NULL to revert to autodetect.
-     *
-     * @return void
      */
     final public static function set(?Calculator $calculator) : void
     {
@@ -65,12 +51,8 @@ abstract class Calculator
 
     /**
      * Returns the Calculator instance to use.
-	 * 返回计算器实例使用
      *
      * If none has been explicitly set, the fastest available implementation will be returned.
-	 * 如果没有显式设置，则返回最快的可用实现。
-     *
-     * @return Calculator
      *
      * @psalm-pure
      * @psalm-suppress ImpureStaticProperty
@@ -87,11 +69,8 @@ abstract class Calculator
 
     /**
      * Returns the fastest available Calculator implementation.
-	 * 返回最快的可用的计算器实现
      *
      * @codeCoverageIgnore
-     *
-     * @return Calculator
      */
     private static function detect() : Calculator
     {
@@ -108,10 +87,6 @@ abstract class Calculator
 
     /**
      * Extracts the sign & digits of the operands.
-	 * 提取操作数的符号和数字
-     *
-     * @param string $a The first operand.
-     * @param string $b The second operand.
      *
      * @return array{bool, bool, string, string} Whether $a and $b are negative, followed by their digits.
      */
@@ -128,11 +103,6 @@ abstract class Calculator
 
     /**
      * Returns the absolute value of a number.
-	 * 返回一个数字的绝对值
-     *
-     * @param string $n The number.
-     *
-     * @return string The absolute value.
      */
     final public function abs(string $n) : string
     {
@@ -141,11 +111,6 @@ abstract class Calculator
 
     /**
      * Negates a number.
-	 * 否定一个数字
-     *
-     * @param string $n The number.
-     *
-     * @return string The negated value.
      */
     final public function neg(string $n) : string
     {
@@ -162,10 +127,6 @@ abstract class Calculator
 
     /**
      * Compares two numbers.
-	 * 比较两个数字
-     *
-     * @param string $a The first number.
-     * @param string $b The second number.
      *
      * @return int [-1, 0, 1] If the first number is less than, equal to, or greater than the second number.
      */
@@ -197,40 +158,21 @@ abstract class Calculator
 
     /**
      * Adds two numbers.
-	 * 两个数相加
-     *
-     * @param string $a The augend.
-     * @param string $b The addend.
-     *
-     * @return string The sum.
      */
     abstract public function add(string $a, string $b) : string;
 
     /**
      * Subtracts two numbers.
-	 * 减去两个数
-     *
-     * @param string $a The minuend.
-     * @param string $b The subtrahend.
-     *
-     * @return string The difference.
      */
     abstract public function sub(string $a, string $b) : string;
 
     /**
      * Multiplies two numbers.
-	 * 两个数相乘
-     *
-     * @param string $a The multiplicand.
-     * @param string $b The multiplier.
-     *
-     * @return string The product.
      */
     abstract public function mul(string $a, string $b) : string;
 
     /**
      * Returns the quotient of the division of two numbers.
-	 * 返回两个数字的除法
      *
      * @param string $a The dividend.
      * @param string $b The divisor, must not be zero.
@@ -241,7 +183,6 @@ abstract class Calculator
 
     /**
      * Returns the remainder of the division of two numbers.
-	 * 返回两个数字的其余部分
      *
      * @param string $a The dividend.
      * @param string $b The divisor, must not be zero.
@@ -252,18 +193,16 @@ abstract class Calculator
 
     /**
      * Returns the quotient and remainder of the division of two numbers.
-	 * 返回两个数字的除法和除法
      *
      * @param string $a The dividend.
      * @param string $b The divisor, must not be zero.
      *
-     * @return string[] An array containing the quotient and remainder.
+     * @return array{string, string} An array containing the quotient and remainder.
      */
     abstract public function divQR(string $a, string $b) : array;
 
     /**
      * Exponentiates a number.
-	 * 取一个数字
      *
      * @param string $a The base number.
      * @param int    $e The exponent, validated as an integer between 0 and MAX_POWER.
@@ -273,10 +212,7 @@ abstract class Calculator
     abstract public function pow(string $a, int $e) : string;
 
     /**
-     * @param string $a
      * @param string $b The modulus; must not be zero.
-     *
-     * @return string
      */
     public function mod(string $a, string $b) : string
     {
@@ -285,18 +221,12 @@ abstract class Calculator
 
     /**
      * Returns the modular multiplicative inverse of $x modulo $m.
-	 * 返回模块化乘法逆的x $ m。
      *
      * If $x has no multiplicative inverse mod m, this method must return null.
-	 * 如果$x没有对m取模的乘法逆，则此方法必须返回null。
      *
      * This method can be overridden by the concrete implementation if the underlying library has built-in support.
-	 * 如果底层库具有内置支持，则可以通过具体实现重写此方法。
      *
-     * @param string $x
      * @param string $m The modulus; must not be negative or zero.
-     *
-     * @return string|null
      */
     public function modInverse(string $x, string $m) : ?string
     {
@@ -310,9 +240,7 @@ abstract class Calculator
             $modVal = $this->mod($x, $m);
         }
 
-        $x = '0';
-        $y = '0';
-        $g = $this->gcdExtended($modVal, $m, $x, $y);
+        [$g, $x] = $this->gcdExtended($modVal, $m);
 
         if ($g !== '1') {
             return null;
@@ -323,26 +251,18 @@ abstract class Calculator
 
     /**
      * Raises a number into power with modulo.
-	 * 用模块化提高了一个数字
      *
      * @param string $base The base number; must be positive or zero.
      * @param string $exp  The exponent; must be positive or zero.
      * @param string $mod  The modulus; must be strictly positive.
-     *
-     * @return string The power.
      */
     abstract public function modPow(string $base, string $exp, string $mod) : string;
 
     /**
      * Returns the greatest common divisor of the two numbers.
-	 * 返回两个数字中最大的公共除数。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for GCD calculations.
-	 * 如果底层库已内置对GCD计算的支持，此方法可由具体实现进行覆盖。
-     *
-     * @param string $a The first number.
-     * @param string $b The second number.
      *
      * @return string The GCD, always positive, or zero if both arguments are zero.
      */
@@ -359,42 +279,33 @@ abstract class Calculator
         return $this->gcd($b, $this->divR($a, $b));
     }
 
-    private function gcdExtended(string $a, string $b, string &$x, string &$y) : string
+    /**
+     * @return array{string, string, string} GCD, X, Y
+     */
+    private function gcdExtended(string $a, string $b) : array
     {
         if ($a === '0') {
-            $x = '0';
-            $y = '1';
-
-            return $b;
+            return [$b, '0', '1'];
         }
 
-        $x1 = '0';
-        $y1 = '0';
-
-        $gcd = $this->gcdExtended($this->mod($b, $a), $a, $x1, $y1);
+        [$gcd, $x1, $y1] = $this->gcdExtended($this->mod($b, $a), $a);
 
         $x = $this->sub($y1, $this->mul($this->divQ($b, $a), $x1));
         $y = $x1;
 
-        return $gcd;
+        return [$gcd, $x, $y];
     }
 
     /**
      * Returns the square root of the given number, rounded down.
-	 * 返回给定数的平方根,向下。
      *
      * The result is the largest x such that x² ≤ n.
      * The input MUST NOT be negative.
-     *
-     * @param string $n The number.
-     *
-     * @return string The square root.
      */
     abstract public function sqrt(string $n) : string;
 
     /**
      * Converts a number from an arbitrary base.
-	 * 从任意进制转换数字。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for base conversion.
@@ -411,11 +322,9 @@ abstract class Calculator
 
     /**
      * Converts a number to an arbitrary base.
-	 * 将数字转换为任意进制。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for base conversion.
-	 * 如果底层库已内置基数转换支持，此方法可由具体实现进行覆盖。
      *
      * @param string $number The number to convert, following the Calculator conventions.
      * @param int    $base   The base to convert to, validated from 2 to 36.
@@ -441,7 +350,6 @@ abstract class Calculator
 
     /**
      * Converts a non-negative number in an arbitrary base using a custom alphabet, to base 10.
-	 * 使用自定义字母表将非负数转换为基本10
      *
      * @param string $number   The number to convert, validated as a non-empty string,
      *                         containing only chars in the given alphabet/base.
@@ -489,7 +397,6 @@ abstract class Calculator
 
     /**
      * Converts a non-negative number to an arbitrary base using a custom alphabet.
-	 * 使用自定义字母表将非负数转换为任意的基础
      *
      * @param string $number   The number to convert, positive or zero, following the Calculator conventions.
      * @param string $alphabet The alphabet that contains every digit, validated as 2 chars minimum.
@@ -518,19 +425,17 @@ abstract class Calculator
 
     /**
      * Performs a rounded division.
-	 * 执行一个圆形的除法。
      *
      * Rounding is performed when the remainder of the division is not zero.
-	 * 当除法的余数不为零时执行舍入。
      *
      * @param string $a            The dividend.
      * @param string $b            The divisor, must not be zero.
      * @param int    $roundingMode The rounding mode.
      *
-     * @return string
-     *
      * @throws \InvalidArgumentException  If the rounding mode is invalid.
      * @throws RoundingNecessaryException If RoundingMode::UNNECESSARY is provided but rounding is necessary.
+     *
+     * @psalm-suppress ImpureFunctionCall
      */
     final public function divRound(string $a, string $b, int $roundingMode) : string
     {
@@ -605,16 +510,9 @@ abstract class Calculator
 
     /**
      * Calculates bitwise AND of two numbers.
-	 * 计算位和两个数字。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
-	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
-     *
-     * @param string $a
-     * @param string $b
-     *
-     * @return string
      */
     public function and(string $a, string $b) : string
     {
@@ -623,16 +521,9 @@ abstract class Calculator
 
     /**
      * Calculates bitwise OR of two numbers.
-	 * 计算位或两个数字。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
-	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
-     *
-     * @param string $a
-     * @param string $b
-     *
-     * @return string
      */
     public function or(string $a, string $b) : string
     {
@@ -641,16 +532,9 @@ abstract class Calculator
 
     /**
      * Calculates bitwise XOR of two numbers.
-	 * 计算位x或2个数。
      *
      * This method can be overridden by the concrete implementation if the underlying library
      * has built-in support for bitwise operations.
-	 * 如果底层库已内置位运算支持，此方法可由具体实现进行覆盖。
-     *
-     * @param string $a
-     * @param string $b
-     *
-     * @return string
      */
     public function xor(string $a, string $b) : string
     {
@@ -659,13 +543,10 @@ abstract class Calculator
 
     /**
      * Performs a bitwise operation on a decimal number.
-	 * 对十进制数执行按位运算
      *
-     * @param string $operator The operator to use, must be "and", "or" or "xor".
-     * @param string $a        The left operand.
-     * @param string $b        The right operand.
-     *
-     * @return string
+     * @param 'and'|'or'|'xor' $operator The operator to use.
+     * @param string           $a        The left operand.
+     * @param string           $b        The right operand.
      */
     private function bitwise(string $operator, string $a, string $b) : string
     {
@@ -723,8 +604,6 @@ abstract class Calculator
 
     /**
      * @param string $number A positive, binary number.
-     *
-     * @return string
      */
     private function twosComplement(string $number) : string
     {
@@ -752,11 +631,8 @@ abstract class Calculator
 
     /**
      * Converts a decimal number to a binary string.
-	 * 将十进制数字转换为二进制字符串
      *
      * @param string $number The number to convert, positive or zero, only digits.
-     *
-     * @return string
      */
     private function toBinary(string $number) : string
     {
@@ -772,11 +648,8 @@ abstract class Calculator
 
     /**
      * Returns the positive decimal representation of a binary number.
-	 * 返回二进制数的正十进制表示
      *
      * @param string $bytes The bytes representing the number.
-     *
-     * @return string
      */
     private function toDecimal(string $bytes) : string
     {

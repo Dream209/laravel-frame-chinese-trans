@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，支持，测试，假装，挂起假批处理
- */
 
 namespace Illuminate\Support\Testing\Fakes;
 
@@ -12,7 +9,6 @@ class PendingBatchFake extends PendingBatch
 {
     /**
      * The fake bus instance.
-	 * 假总线实例
      *
      * @var \Illuminate\Support\Testing\Fakes\BusFake
      */
@@ -20,7 +16,6 @@ class PendingBatchFake extends PendingBatch
 
     /**
      * Create a new pending batch instance.
-	 * 创建一个新的挂起批处理实例
      *
      * @param  \Illuminate\Support\Testing\Fakes\BusFake  $bus
      * @param  \Illuminate\Support\Collection  $jobs
@@ -34,11 +29,20 @@ class PendingBatchFake extends PendingBatch
 
     /**
      * Dispatch the batch.
-	 * 调度批次
      *
      * @return \Illuminate\Bus\Batch
      */
     public function dispatch()
+    {
+        return $this->bus->recordPendingBatch($this);
+    }
+
+    /**
+     * Dispatch the batch after the response is sent to the browser.
+     *
+     * @return \Illuminate\Bus\Batch
+     */
+    public function dispatchAfterResponse()
     {
         return $this->bus->recordPendingBatch($this);
     }

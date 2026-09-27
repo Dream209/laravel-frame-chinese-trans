@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，客户特质
- */
 
 namespace GuzzleHttp;
 
@@ -12,13 +9,11 @@ use Psr\Http\Message\UriInterface;
 
 /**
  * Client interface for sending HTTP requests.
- * 发送HTTP请求的客户端接口。
  */
 trait ClientTrait
 {
     /**
      * Create and send an HTTP request.
-	 * 创建并发送HTTP请求
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -34,7 +29,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP GET request.
-	 * 创建并发送一个HTTP GET请求
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -52,7 +46,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP HEAD request.
-	 * 创建并发送一个HTTP HEAD请求
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -70,7 +63,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP PUT request.
-	 * 创建并发送一个HTTP PUT请求
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -88,7 +80,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP POST request.
-	 * 创建并发送一个HTTP POST请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -106,7 +97,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP PATCH request.
-	 * 创建并发送一个HTTP补丁请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -124,7 +114,6 @@ trait ClientTrait
 
     /**
      * Create and send an HTTP DELETE request.
-	 * 创建并发送一个HTTP DELETE请求
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -142,7 +131,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP request.
-	 * 创建并发送一个异步HTTP请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -157,7 +145,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP GET request.
-	 * 创建并发送一个异步HTTP GET请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -174,7 +161,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP HEAD request.
-	 * 创建并发送一个异步的HTTP HEAD请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -191,7 +177,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP PUT request.
-	 * 创建并发送一个异步HTTP PUT请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -208,7 +193,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP POST request.
-	 * 创建并发送一个异步HTTP POST请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -225,7 +209,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP PATCH request.
-	 * 创建并发送一个异步HTTP补丁请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can
@@ -242,7 +225,6 @@ trait ClientTrait
 
     /**
      * Create and send an asynchronous HTTP DELETE request.
-	 * 创建并发送一个异步HTTP DELETE请求。
      *
      * Use an absolute path to override the base path of the client, or a
      * relative path to append to the base path of the client. The URL can

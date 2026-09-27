@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，助手，格式化程序助手
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,7 +15,6 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**
  * The Formatter class provides helpers to format messages.
- * 格式化程序类提供帮助来格式化消息。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
@@ -26,24 +22,16 @@ class FormatterHelper extends Helper
 {
     /**
      * Formats a message within a section.
-	 * 在一个部分中格式化一个消息
-     *
-     * @return string
      */
-    public function formatSection(string $section, string $message, string $style = 'info')
+    public function formatSection(string $section, string $message, string $style = 'info'): string
     {
-        return sprintf('<%s>[%s]</%s> %s', $style, $section, $style, $message);
+        return \sprintf('<%s>[%s]</%s> %s', $style, $section, $style, $message);
     }
 
     /**
      * Formats a message as a block of text.
-	 * 将消息格式化为文本块
-     *
-     * @param string|array $messages The message to write in the block
-     *
-     * @return string
      */
-    public function formatBlock($messages, string $style, bool $large = false)
+    public function formatBlock(string|array $messages, string $style, bool $large = false): string
     {
         if (!\is_array($messages)) {
             $messages = [$messages];
@@ -53,7 +41,7 @@ class FormatterHelper extends Helper
         $lines = [];
         foreach ($messages as $message) {
             $message = OutputFormatter::escape($message);
-            $lines[] = sprintf($large ? '  %s  ' : ' %s ', $message);
+            $lines[] = \sprintf($large ? '  %s  ' : ' %s ', $message);
             $len = max(self::width($message) + ($large ? 4 : 2), $len);
         }
 
@@ -66,7 +54,7 @@ class FormatterHelper extends Helper
         }
 
         for ($i = 0; isset($messages[$i]); ++$i) {
-            $messages[$i] = sprintf('<%s>%s</%s>', $style, $messages[$i], $style);
+            $messages[$i] = \sprintf('<%s>%s</%s>', $style, $messages[$i], $style);
         }
 
         return implode("\n", $messages);
@@ -74,11 +62,8 @@ class FormatterHelper extends Helper
 
     /**
      * Truncates a message to the given length.
-	 * 将消息截断为给定长度
-     *
-     * @return string
      */
-    public function truncate(string $message, int $length, string $suffix = '...')
+    public function truncate(string $message, int $length, string $suffix = '...'): string
     {
         $computedLength = $length - self::width($suffix);
 
@@ -89,10 +74,7 @@ class FormatterHelper extends Helper
         return self::substr($message, 0, $length).$suffix;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getName()
+    public function getName(): string
     {
         return 'formatter';
     }

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，工具，Html 元素
- */
 
 declare(strict_types=1);
 
@@ -107,7 +104,6 @@ final class HtmlElement implements \Stringable
 
     /**
      * Sets the inner contents of the tag (must be pre-escaped if needed)
-	 * 设置标签的内部内容（如果需要，必须进行预转义）
      *
      * @param \Stringable|\Stringable[]|string $contents
      *

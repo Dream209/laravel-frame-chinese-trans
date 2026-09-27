@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，异常，确认接口
- */
 
 declare(strict_types=1);
 

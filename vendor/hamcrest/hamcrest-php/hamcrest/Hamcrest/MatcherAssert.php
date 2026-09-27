@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，匹配程序断言
- */
-
 namespace Hamcrest;
 
 /*
@@ -14,7 +10,6 @@ class MatcherAssert
 
     /**
      * Number of assertions performed.
-	 * 执行断言的数量。
      *
      * @var int
      */
@@ -76,7 +71,6 @@ class MatcherAssert
 
     /**
      * Returns the number of assertions performed.
-	 * 返回所执行的断言数
      *
      * @return int
      */

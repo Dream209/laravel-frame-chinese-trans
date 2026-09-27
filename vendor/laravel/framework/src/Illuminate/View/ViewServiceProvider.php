@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，视图，视图服务提供者
+ * Illuminate，视图，视图服务提供程序
  */
 
 namespace Illuminate\View;
@@ -16,7 +16,7 @@ class ViewServiceProvider extends ServiceProvider
 {
     /**
      * Register the service provider.
-	 * 注册服务提供者
+	 * 注册服务提供程序
      *
      * @return void
      */
@@ -26,6 +26,10 @@ class ViewServiceProvider extends ServiceProvider
         $this->registerViewFinder();
         $this->registerBladeCompiler();
         $this->registerEngineResolver();
+
+        $this->app->terminating(static function () {
+            Component::flushCache();
+        });
     }
 
     /**
@@ -40,7 +44,6 @@ class ViewServiceProvider extends ServiceProvider
             // Next we need to grab the engine resolver instance that will be used by the
             // environment. The resolver will be used by an environment to get each of
             // the various engine implementations such as plain PHP or Blade engine.
-			// 接下来，我们需要获取引擎解析器实例，该实例将被环境使用。
             $resolver = $app['view.engine.resolver'];
 
             $finder = $app['view.finder'];
@@ -50,10 +53,13 @@ class ViewServiceProvider extends ServiceProvider
             // We will also set the container instance on this view environment since the
             // view composers may be classes registered in the container, which allows
             // for great testable, flexible composers for the application developer.
-			// 我们还将在这个视图环境中设置容器实例。
             $factory->setContainer($app);
 
             $factory->share('app', $app);
+
+            $app->terminating(static function () {
+                Component::forgetFactory();
+            });
 
             return $factory;
         });
@@ -61,7 +67,7 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Create a new Factory Instance.
-	 * 创建一个新的工厂实例
+	 * 创建新的工厂实例
      *
      * @param  \Illuminate\View\Engines\EngineResolver  $resolver
      * @param  \Illuminate\View\ViewFinderInterface  $finder
@@ -75,7 +81,6 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the view finder implementation.
-	 * 注册取景器实现
      *
      * @return void
      */
@@ -88,14 +93,19 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the Blade compiler implementation.
-	 * 注册Blade编译器实现
      *
      * @return void
      */
     public function registerBladeCompiler()
     {
         $this->app->singleton('blade.compiler', function ($app) {
-            return tap(new BladeCompiler($app['files'], $app['config']['view.compiled']), function ($blade) {
+            return tap(new BladeCompiler(
+                $app['files'],
+                $app['config']['view.compiled'],
+                $app['config']->get('view.relative_hash', false) ? $app->basePath() : '',
+                $app['config']->get('view.cache', true),
+                $app['config']->get('view.compiled_extension', 'php'),
+            ), function ($blade) {
                 $blade->component('dynamic-component', DynamicComponent::class);
             });
         });
@@ -103,7 +113,6 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the engine resolver instance.
-	 * 注册引擎解析程序实例
      *
      * @return void
      */
@@ -115,7 +124,6 @@ class ViewServiceProvider extends ServiceProvider
             // Next, we will register the various view engines with the resolver so that the
             // environment will resolve the engines needed for various views based on the
             // extension of view file. We call a method for each of the view's engines.
-			// 接下来，我们将向解析器注册各种视图引擎。
             foreach (['file', 'php', 'blade'] as $engine) {
                 $this->{'register'.ucfirst($engine).'Engine'}($resolver);
             }
@@ -126,7 +134,6 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the file engine implementation.
-	 * 注册文件引擎实现
      *
      * @param  \Illuminate\View\Engines\EngineResolver  $resolver
      * @return void
@@ -140,7 +147,6 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the PHP engine implementation.
-	 * 注册PHP引擎实现
      *
      * @param  \Illuminate\View\Engines\EngineResolver  $resolver
      * @return void
@@ -154,7 +160,6 @@ class ViewServiceProvider extends ServiceProvider
 
     /**
      * Register the Blade engine implementation.
-	 * 注册Blade引擎实现
      *
      * @param  \Illuminate\View\Engines\EngineResolver  $resolver
      * @return void
@@ -162,7 +167,13 @@ class ViewServiceProvider extends ServiceProvider
     public function registerBladeEngine($resolver)
     {
         $resolver->register('blade', function () {
-            return new CompilerEngine($this->app['blade.compiler'], $this->app['files']);
+            $compiler = new CompilerEngine($this->app['blade.compiler'], $this->app['files']);
+
+            $this->app->terminating(static function () use ($compiler) {
+                $compiler->forgetCompiledOrNotExpired();
+            });
+
+            return $compiler;
         });
     }
 }

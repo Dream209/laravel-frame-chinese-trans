@@ -1,7 +1,4 @@
 <?php
-/**
- * Carbon，异常，不良比较单元异常
- */
 
 /**
  * This file is part of the Carbon package.
@@ -20,7 +17,6 @@ class BadComparisonUnitException extends UnitException
 {
     /**
      * The unit.
-	 * 单元
      *
      * @var string
      */
@@ -28,7 +24,6 @@ class BadComparisonUnitException extends UnitException
 
     /**
      * Constructor.
-	 * 构造方法
      *
      * @param string         $unit
      * @param int            $code
@@ -43,7 +38,6 @@ class BadComparisonUnitException extends UnitException
 
     /**
      * Get the unit.
-	 * 得到单元
      *
      * @return string
      */

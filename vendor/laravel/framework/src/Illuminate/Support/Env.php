@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，支持，环境变量
+ * Illuminate, 支持, 环境变量
  */
 
 namespace Illuminate\Support;
@@ -21,7 +21,6 @@ class Env
 
     /**
      * The environment repository instance.
-	 * 环境存储库实例
      *
      * @var \Dotenv\Repository\RepositoryInterface|null
      */
@@ -29,7 +28,6 @@ class Env
 
     /**
      * Enable the putenv adapter.
-	 * 启用putenv适配器
      *
      * @return void
      */
@@ -41,7 +39,6 @@ class Env
 
     /**
      * Disable the putenv adapter.
-	 * 禁用putenv适配器
      *
      * @return void
      */
@@ -53,7 +50,6 @@ class Env
 
     /**
      * Get the environment repository instance.
-	 * 获取环境存储库实例
      *
      * @return \Dotenv\Repository\RepositoryInterface
      */
@@ -74,7 +70,6 @@ class Env
 
     /**
      * Gets the value of an environment variable.
-	 * 获取环境变量的值
      *
      * @param  string  $key
      * @param  mixed  $default
@@ -105,8 +100,6 @@ class Env
 
                 return $value;
             })
-            ->getOrCall(function () use ($default) {
-                return value($default);
-            });
+            ->getOrCall(fn () => value($default));
     }
 }

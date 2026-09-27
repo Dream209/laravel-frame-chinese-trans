@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，Redis，连接，Php Redis 集群连接
- */
 
 namespace Illuminate\Redis\Connections;
 
@@ -9,7 +6,6 @@ class PhpRedisClusterConnection extends PhpRedisConnection
 {
     /**
      * Flush the selected Redis database on all master nodes.
-	 * 在所有主节点上刷新所选Redis数据库
      *
      * @return mixed
      */

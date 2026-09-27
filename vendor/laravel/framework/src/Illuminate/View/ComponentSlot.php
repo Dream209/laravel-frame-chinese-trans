@@ -19,7 +19,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * The slot contents.
-	 * 插槽内容
      *
      * @var string
      */
@@ -27,7 +26,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Create a new slot instance.
-	 * 创建一个新的槽实例
      *
      * @param  string  $contents
      * @param  array  $attributes
@@ -42,7 +40,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Set the extra attributes that the slot should make available.
-	 * 设置插槽应该提供的额外属性
      *
      * @param  array  $attributes
      * @return $this
@@ -56,7 +53,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Get the slot's HTML string.
-	 * 获取插槽的HTML字符串
      *
      * @return string
      */
@@ -67,7 +63,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Determine if the slot is empty.
-	 * 确定槽位是否为空
      *
      * @return bool
      */
@@ -78,7 +73,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Determine if the slot is not empty.
-	 * 确定槽位是否为空
      *
      * @return bool
      */
@@ -89,7 +83,6 @@ class ComponentSlot implements Htmlable
 
     /**
      * Get the slot's HTML string.
-	 * 获取插槽的HTML字符串
      *
      * @return string
      */

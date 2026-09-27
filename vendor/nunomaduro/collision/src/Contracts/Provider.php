@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，契约，提供者
- */
 
 declare(strict_types=1);
 
@@ -14,7 +11,6 @@ interface Provider
 {
     /**
      * Registers the current Handler as Error Handler.
-	 * 将当前处理程序注册为错误处理程序
      *
      * @return \NunoMaduro\Collision\Contracts\Provider
      */
@@ -22,7 +18,6 @@ interface Provider
 
     /**
      * Returns the handler.
-	 * 返回处理程序
      *
      * @return \NunoMaduro\Collision\Contracts\Handler
      */

@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，适配器，Php单元，测试结果
- */
 
 declare(strict_types=1);
 
@@ -16,13 +13,19 @@ use Throwable;
  */
 final class TestResult
 {
-    public const FAIL       = 'failed';
-    public const SKIPPED    = 'skipped';
-    public const INCOMPLETE = 'incompleted';
-    public const RISKY      = 'risked';
-    public const WARN       = 'warnings';
-    public const RUNS       = 'pending';
-    public const PASS       = 'passed';
+    public const FAIL = 'failed';
+
+    public const SKIPPED = 'skipped';
+
+    public const INCOMPLETE = 'incomplete';
+
+    public const RISKY = 'risky';
+
+    public const WARN = 'warnings';
+
+    public const RUNS = 'pending';
+
+    public const PASS = 'passed';
 
     /**
      * @readonly
@@ -79,11 +82,11 @@ final class TestResult
     private function __construct(string $testCaseName, string $description, string $type, string $icon, string $color, Throwable $throwable = null)
     {
         $this->testCaseName = $testCaseName;
-        $this->description  = $description;
-        $this->type         = $type;
-        $this->icon         = $icon;
-        $this->color        = $color;
-        $this->throwable    = $throwable;
+        $this->description = $description;
+        $this->type = $type;
+        $this->icon = $icon;
+        $this->color = $color;
+        $this->throwable = $throwable;
 
         $asWarning = $this->type === TestResult::WARN
              || $this->type === TestResult::RISKY
@@ -91,13 +94,12 @@ final class TestResult
              || $this->type === TestResult::INCOMPLETE;
 
         if ($throwable instanceof Throwable && $asWarning) {
-            $this->warning     = trim((string) preg_replace("/\r|\n/", ' ', $throwable->getMessage()));
+            $this->warning = trim((string) preg_replace("/\r|\n/", ' ', $throwable->getMessage()));
         }
     }
 
     /**
      * Creates a new test from the given test case.
-	 * 从给定的测试用例创建一个新的测试
      */
     public static function fromTestCase(TestCase $testCase, string $type, Throwable $throwable = null): self
     {
@@ -114,7 +116,6 @@ final class TestResult
 
     /**
      * Get the test case description.
-	 * 获取测试用例描述
      */
     public static function makeDescription(TestCase $testCase): string
     {
@@ -153,7 +154,6 @@ final class TestResult
 
     /**
      * Get the test case icon.
-	 * 获取测试用例图标
      */
     public static function makeIcon(string $type): string
     {
@@ -177,7 +177,6 @@ final class TestResult
 
     /**
      * Get the test case color.
-	 * 获取测试用例的颜色
      */
     public static function makeColor(string $type): string
     {

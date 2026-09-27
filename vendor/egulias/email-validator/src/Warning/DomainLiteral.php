@@ -1,13 +1,10 @@
 <?php
-/**
- * Egulias，EmailValidator，警告，域的文字
- */
 
 namespace Egulias\EmailValidator\Warning;
 
 class DomainLiteral extends Warning
 {
-    const CODE = 70;
+    public const CODE = 70;
 
     public function __construct()
     {

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，前物质，监听器，前端渲染侦听器
- */
 
 /*
  * This file is part of the league/commonmark package.

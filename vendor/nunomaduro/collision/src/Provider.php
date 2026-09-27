@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，提供者
- */
 
 declare(strict_types=1);
 
@@ -21,7 +18,6 @@ final class Provider implements ProviderContract
 {
     /**
      * Holds an instance of the Run.
-	 * 保存Run的实例
      *
      * @var \Whoops\RunInterface
      */
@@ -29,7 +25,6 @@ final class Provider implements ProviderContract
 
     /**
      * Holds an instance of the handler.
-	 * 保存处理程序的实例
      *
      * @var \NunoMaduro\Collision\Contracts\Handler
      */
@@ -37,11 +32,10 @@ final class Provider implements ProviderContract
 
     /**
      * Creates a new instance of the Provider.
-	 * 创建提供程序的新实例
      */
     public function __construct(RunInterface $run = null, HandlerContract $handler = null)
     {
-        $this->run     = $run ?: new Run();
+        $this->run = $run ?: new Run();
         $this->handler = $handler ?: new Handler();
     }
 

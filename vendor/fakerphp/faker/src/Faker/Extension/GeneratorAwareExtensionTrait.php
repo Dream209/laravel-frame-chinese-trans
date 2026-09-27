@@ -1,7 +1,4 @@
 <?php
-/**
- * Faker，扩展，生成器意识延伸特性
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ use Faker\Generator;
 
 /**
  * A helper trait to be used with GeneratorAwareExtension.
- * 与GeneratorAwareExtension一起使用的助手特性。
  */
 trait GeneratorAwareExtensionTrait
 {

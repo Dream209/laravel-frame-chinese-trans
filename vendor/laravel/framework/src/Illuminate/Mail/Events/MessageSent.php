@@ -5,21 +5,23 @@
 
 namespace Illuminate\Mail\Events;
 
-use Swift_Attachment;
+use Exception;
+use Illuminate\Mail\SentMessage;
 
+/**
+ * @property \Symfony\Component\Mime\Email $message
+ */
 class MessageSent
 {
     /**
-     * The Swift message instance.
-	 * Swift消息实例
+     * The message that was sent.
      *
-     * @var \Swift_Message
+     * @var \Illuminate\Mail\SentMessage
      */
-    public $message;
+    public $sent;
 
     /**
      * The message data.
-	 * 消息数据
      *
      * @var array
      */
@@ -27,36 +29,32 @@ class MessageSent
 
     /**
      * Create a new event instance.
-	 * 创建新的事件实例
      *
-     * @param  \Swift_Message  $message
+     * @param  \Illuminate\Mail\SentMessage  $message
      * @param  array  $data
      * @return void
      */
-    public function __construct($message, $data = [])
+    public function __construct(SentMessage $message, array $data = [])
     {
+        $this->sent = $message;
         $this->data = $data;
-        $this->message = $message;
     }
 
     /**
      * Get the serializable representation of the object.
-	 * 获取对象的可序列化表示形式
      *
      * @return array
      */
     public function __serialize()
     {
-        $hasAttachments = collect($this->message->getChildren())
-                                ->whereInstanceOf(Swift_Attachment::class)
-                                ->isNotEmpty();
+        $hasAttachments = collect($this->message->getAttachments())->isNotEmpty();
 
         return $hasAttachments ? [
-            'message' => base64_encode(serialize($this->message)),
+            'sent' => base64_encode(serialize($this->sent)),
             'data' => base64_encode(serialize($this->data)),
             'hasAttachments' => true,
         ] : [
-            'message' => $this->message,
+            'sent' => $this->sent,
             'data' => $this->data,
             'hasAttachments' => false,
         ];
@@ -64,7 +62,6 @@ class MessageSent
 
     /**
      * Marshal the object from its serialized data.
-	 * 从对象的序列化数据封送对象
      *
      * @param  array  $data
      * @return void
@@ -72,11 +69,28 @@ class MessageSent
     public function __unserialize(array $data)
     {
         if (isset($data['hasAttachments']) && $data['hasAttachments'] === true) {
-            $this->message = unserialize(base64_decode($data['message']));
+            $this->sent = unserialize(base64_decode($data['sent']));
             $this->data = unserialize(base64_decode($data['data']));
         } else {
-            $this->message = $data['message'];
+            $this->sent = $data['sent'];
             $this->data = $data['data'];
         }
+    }
+
+    /**
+     * Dynamically get the original message.
+     *
+     * @param  string  $key
+     * @return mixed
+     *
+     * @throws \Exception
+     */
+    public function __get($key)
+    {
+        if ($key === 'message') {
+            return $this->sent->getOriginalMessage();
+        }
+
+        throw new Exception('Unable to access undefined property on '.__CLASS__.': '.$key);
     }
 }

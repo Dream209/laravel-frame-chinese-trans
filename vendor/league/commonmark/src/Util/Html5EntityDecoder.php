@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，工具，Html5 实体解码器
- */
 
 declare(strict_types=1);
 

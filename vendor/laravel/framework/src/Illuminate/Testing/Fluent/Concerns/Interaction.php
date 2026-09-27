@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，流畅的，问题，交互
- */
 
 namespace Illuminate\Testing\Fluent\Concerns;
 
@@ -12,7 +9,6 @@ trait Interaction
 {
     /**
      * The list of interacted properties.
-	 * 交互属性列表
      *
      * @var array
      */
@@ -20,7 +16,6 @@ trait Interaction
 
     /**
      * Marks the property as interacted.
-	 * 将属性标记为交互
      *
      * @param  string  $key
      * @return void
@@ -36,7 +31,6 @@ trait Interaction
 
     /**
      * Asserts that all properties have been interacted with.
-	 * 断言已与所有属性进行了交互
      *
      * @return void
      */
@@ -53,7 +47,6 @@ trait Interaction
 
     /**
      * Disables the interaction check.
-	 * 禁用交互检查
      *
      * @return $this
      */
@@ -66,7 +59,6 @@ trait Interaction
 
     /**
      * Retrieve a prop within the current scope using "dot" notation.
-	 * 使用"点"表示法检索当前作用域中的道具
      *
      * @param  string|null  $key
      * @return mixed

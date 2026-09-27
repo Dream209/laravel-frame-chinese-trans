@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，引用，内存有限参考映射
- */
 
 declare(strict_types=1);
 

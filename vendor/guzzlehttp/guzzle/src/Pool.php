@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，Pool
- */
 
 namespace GuzzleHttp;
 
@@ -13,7 +10,6 @@ use Psr\Http\Message\RequestInterface;
 
 /**
  * Sends an iterator of requests concurrently using a capped pool size.
- * 同时使用有上限的池大小发送一个迭代器。
  *
  * The pool will read from an iterator until it is cancelled or until the
  * iterator is consumed. When a request is yielded, the request is sent after
@@ -82,7 +78,6 @@ class Pool implements PromisorInterface
     /**
      * Sends multiple requests concurrently and returns an array of responses
      * and exceptions that uses the same ordering as the provided requests.
-	 * 同时发送多个请求，并返回一个包含响应和异常的数组，其顺序与提供的请求相同。
      *
      * IMPORTANT: This method keeps every request and response in memory, and
      * as such, is NOT recommended when sending a large number or an
@@ -91,7 +86,7 @@ class Pool implements PromisorInterface
      * @param ClientInterface $client   Client used to send the requests
      * @param array|\Iterator $requests Requests to send concurrently.
      * @param array           $options  Passes through the options available in
-     *                                  {@see \GuzzleHttp\Pool::__construct}
+     *                                  {@see Pool::__construct}
      *
      * @return array Returns an array containing the response or an exception
      *               in the same order that the requests were sent.
@@ -112,7 +107,6 @@ class Pool implements PromisorInterface
 
     /**
      * Execute callback(s)
-	 * 执行回调
      */
     private static function cmpCallback(array &$options, string $name, array &$results): void
     {

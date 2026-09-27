@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，测试，流畅的，问题，排除故障
- */
 
 namespace Illuminate\Testing\Fluent\Concerns;
 
@@ -9,7 +6,6 @@ trait Debugging
 {
     /**
      * Dumps the given props.
-	 * 转储给定的道具
      *
      * @param  string|null  $prop
      * @return $this
@@ -23,10 +19,9 @@ trait Debugging
 
     /**
      * Dumps the given props and exits.
-	 * 转储给定的道具并退出
      *
      * @param  string|null  $prop
-     * @return void
+     * @return never
      */
     public function dd(string $prop = null): void
     {
@@ -35,7 +30,6 @@ trait Debugging
 
     /**
      * Retrieve a prop within the current scope using "dot" notation.
-	 * 使用"点"表示法检索当前作用域中的道具
      *
      * @param  string|null  $key
      * @return mixed

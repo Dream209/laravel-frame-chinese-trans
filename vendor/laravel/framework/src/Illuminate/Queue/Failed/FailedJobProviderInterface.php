@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，失败，失败的作业提供者接口
- */
 
 namespace Illuminate\Queue\Failed;
 
@@ -9,7 +6,6 @@ interface FailedJobProviderInterface
 {
     /**
      * Log a failed job into storage.
-	 * 将失败的作业记录到存储中
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -21,7 +17,6 @@ interface FailedJobProviderInterface
 
     /**
      * Get a list of all of the failed jobs.
-	 * 得到所有失败任务的列表
      *
      * @return array
      */
@@ -29,7 +24,6 @@ interface FailedJobProviderInterface
 
     /**
      * Get a single failed job.
-	 * 得到单个失败的作业
      *
      * @param  mixed  $id
      * @return object|null
@@ -38,7 +32,6 @@ interface FailedJobProviderInterface
 
     /**
      * Delete a single failed job from storage.
-	 * 从存储中删除单个失败的作业
      *
      * @param  mixed  $id
      * @return bool
@@ -47,9 +40,9 @@ interface FailedJobProviderInterface
 
     /**
      * Flush all of the failed jobs from storage.
-	 * 从存储中清除所有失败的作业
      *
+     * @param  int|null  $hours
      * @return void
      */
-    public function flush();
+    public function flush($hours = null);
 }

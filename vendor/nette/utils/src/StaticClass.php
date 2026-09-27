@@ -1,7 +1,4 @@
 <?php
-/**
- * Nette，静态类
- */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -15,27 +12,22 @@ namespace Nette;
 
 /**
  * Static class.
- * 静态类。
  */
 trait StaticClass
 {
 	/**
-	 * @return never
-	 * @throws \Error
+	 * Class is static and cannot be instantiated.
 	 */
-	final public function __construct()
+	private function __construct()
 	{
-		throw new \Error('Class ' . static::class . ' is static and cannot be instantiated.');
 	}
 
 
 	/**
 	 * Call to undefined static method.
-	 * 调用未定义的静态方法
-	 * @return void
 	 * @throws MemberAccessException
 	 */
-	public static function __callStatic(string $name, array $args)
+	public static function __callStatic(string $name, array $args): mixed
 	{
 		Utils\ObjectHelpers::strictStaticCall(static::class, $name);
 	}

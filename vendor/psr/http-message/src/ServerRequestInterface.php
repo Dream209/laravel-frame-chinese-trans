@@ -1,13 +1,9 @@
 <?php
-/**
- * Psr，Http，消息，服务请求接口
- */
 
 namespace Psr\Http\Message;
 
 /**
  * Representation of an incoming, server-side HTTP request.
- * 表示传入的服务器端HTTP请求。
  *
  * Per the HTTP specification, this interface includes properties for
  * each of the following:
@@ -48,7 +44,6 @@ interface ServerRequestInterface extends RequestInterface
 {
     /**
      * Retrieve server parameters.
-	 * 检索服务器参数。
      *
      * Retrieves data related to the incoming request environment,
      * typically derived from PHP's $_SERVER superglobal. The data IS NOT
@@ -60,7 +55,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Retrieve cookies.
-	 * 检索cookie。
      *
      * Retrieves cookies sent by the client to the server.
      *
@@ -73,7 +67,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Return an instance with the specified cookies.
-	 * 返回具有指定cookie的实例。
      *
      * The data IS NOT REQUIRED to come from the $_COOKIE superglobal, but MUST
      * be compatible with the structure of $_COOKIE. Typically, this data will
@@ -93,7 +86,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Retrieve query string arguments.
-	 * 检索查询字符串参数。
      *
      * Retrieves the deserialized query string arguments, if any.
      *
@@ -108,7 +100,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Return an instance with the specified query string arguments.
-	 * 返回具有指定查询字符串参数的实例。
      *
      * These values SHOULD remain immutable over the course of the incoming
      * request. They MAY be injected during instantiation, such as from PHP's
@@ -133,7 +124,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Retrieve normalized file upload data.
-	 * 检索规范化的文件上传数据。
      *
      * This method returns upload metadata in a normalized tree, with each leaf
      * an instance of Psr\Http\Message\UploadedFileInterface.
@@ -238,7 +228,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Return an instance with the specified derived request attribute.
-	 * 返回具有指定派生请求属性的实例。
      *
      * This method allows setting a single derived request attribute as
      * described in getAttributes().
@@ -256,7 +245,6 @@ interface ServerRequestInterface extends RequestInterface
 
     /**
      * Return an instance that removes the specified derived request attribute.
-	 * 返回一个实例，该实例删除指定的派生请求属性。
      *
      * This method allows removing a single derived request attribute as
      * described in getAttributes().

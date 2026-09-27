@@ -20,7 +20,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * The controller namespace for the application.
-	 * 应用控制器命名空间
      *
      * @var string|null
      */
@@ -28,7 +27,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * The callback that should be used to load the application's routes.
-	 * 应该用来加载应用程序路由的回调函数
      *
      * @var \Closure|null
      */
@@ -36,7 +34,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Register any application services.
-	 * 注册任何应用服务
      *
      * @return void
      */
@@ -60,7 +57,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
-	 * 引导任何应用程序服务
      *
      * @return void
      */
@@ -71,7 +67,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Register the callback that will be used to load the application's routes.
-	 * 注册将用于加载应用程序路由的回调函数
      *
      * @param  \Closure  $routesCallback
      * @return $this
@@ -85,7 +80,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Set the root controller namespace for the application.
-	 * 为应用程序设置根控制器命名空间
      *
      * @return void
      */
@@ -98,7 +92,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Determine if the application routes are cached.
-	 * 确定是否缓存了应用程序路由
      *
      * @return bool
      */
@@ -109,7 +102,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Load the cached routes for the application.
-	 * 为应用程序加载缓存的路由
      *
      * @return void
      */
@@ -122,7 +114,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Load the application routes.
-	 * 加载应用路由
      *
      * @return void
      */
@@ -137,7 +128,6 @@ class RouteServiceProvider extends ServiceProvider
 
     /**
      * Pass dynamic methods onto the router instance.
-	 * 将动态方法传递给路由器实例
      *
      * @param  string  $method
      * @param  array  $parameters

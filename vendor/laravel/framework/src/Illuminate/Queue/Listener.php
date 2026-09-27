@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，监听器
- */
 
 namespace Illuminate\Queue;
 
@@ -13,7 +10,6 @@ class Listener
 {
     /**
      * The command working path.
-	 * 命令工作路径
      *
      * @var string
      */
@@ -21,7 +17,6 @@ class Listener
 
     /**
      * The environment the workers should run under.
-	 * 工作者工作的环境
      *
      * @var string
      */
@@ -29,15 +24,13 @@ class Listener
 
     /**
      * The amount of seconds to wait before polling the queue.
-	 * 轮询队列之前等待的秒数
      *
      * @var int
      */
     protected $sleep = 3;
 
     /**
-     * The amount of times to try a job before logging it failed.
-	 * 在记录作业失败之前尝试该作业的次数
+     * The number of times to try a job before logging it failed.
      *
      * @var int
      */
@@ -45,7 +38,6 @@ class Listener
 
     /**
      * The output handler callback.
-	 * 输出处理程序回调
      *
      * @var \Closure|null
      */
@@ -53,7 +45,6 @@ class Listener
 
     /**
      * Create a new queue listener.
-	 * 创建一个新的队列监听器
      *
      * @param  string  $commandPath
      * @return void
@@ -65,7 +56,6 @@ class Listener
 
     /**
      * Get the PHP binary.
-	 * 得到PHP二进制文件
      *
      * @return string
      */
@@ -76,7 +66,6 @@ class Listener
 
     /**
      * Get the Artisan binary.
-	 * 得到Artisan二进制文件
      *
      * @return string
      */
@@ -87,7 +76,6 @@ class Listener
 
     /**
      * Listen to the given queue connection.
-	 * 监听给定的队列连接
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -100,12 +88,15 @@ class Listener
 
         while (true) {
             $this->runProcess($process, $options->memory);
+
+            if ($options->rest) {
+                sleep($options->rest);
+            }
         }
     }
 
     /**
      * Create a new Symfony process for the worker.
-	 * 为工作者创建一个新的Symfony进程
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -123,7 +114,6 @@ class Listener
         // If the environment is set, we will append it to the command array so the
         // workers will run under the specified environment. Otherwise, they will
         // just run under the production environment which is not always right.
-		// 如果设置了环境，我们将把它附加到命令数组中，这样工作者将在指定的环境下运行。
         if (isset($options->environment)) {
             $command = $this->addEnvironment($command, $options);
         }
@@ -139,7 +129,6 @@ class Listener
 
     /**
      * Add the environment option to the given command.
-	 * 将环境选项添加到给定命令中
      *
      * @param  array  $command
      * @param  \Illuminate\Queue\ListenerOptions  $options
@@ -152,7 +141,6 @@ class Listener
 
     /**
      * Create the command with the listener options.
-	 * 使用监听器选项创建命令
      *
      * @param  string  $connection
      * @param  string  $queue
@@ -173,6 +161,7 @@ class Listener
             "--memory={$options->memory}",
             "--sleep={$options->sleep}",
             "--tries={$options->maxTries}",
+            $options->force ? '--force' : null,
         ], function ($value) {
             return ! is_null($value);
         });
@@ -180,7 +169,6 @@ class Listener
 
     /**
      * Run the given process.
-	 * 运行给定的进程
      *
      * @param  \Symfony\Component\Process\Process  $process
      * @param  int  $memory
@@ -195,7 +183,6 @@ class Listener
         // Once we have run the job we'll go check if the memory limit has been exceeded
         // for the script. If it has, we will kill this script so the process manager
         // will restart this with a clean slate of memory automatically on exiting.
-		// 一旦我们运行了作业，我们将检查内存限制是否已超过脚本。
         if ($this->memoryExceeded($memory)) {
             $this->stop();
         }
@@ -203,7 +190,6 @@ class Listener
 
     /**
      * Handle output from the worker process.
-	 * 处理工作进程的输出
      *
      * @param  int  $type
      * @param  string  $line
@@ -218,7 +204,6 @@ class Listener
 
     /**
      * Determine if the memory limit has been exceeded.
-	 * 确定是否已超过内存限制
      *
      * @param  int  $memoryLimit
      * @return bool
@@ -230,7 +215,6 @@ class Listener
 
     /**
      * Stop listening and bail out of the script.
-	 * 别再听了，跳出剧本。
      *
      * @return void
      */
@@ -241,7 +225,6 @@ class Listener
 
     /**
      * Set the output handler callback.
-	 * 设置输出处理程序回调
      *
      * @param  \Closure  $outputHandler
      * @return void

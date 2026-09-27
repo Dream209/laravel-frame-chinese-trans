@@ -1,25 +1,33 @@
 <?php
-/**
- * Illuminate，基础，控制台，clear-compiled 清除编译命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'clear-compiled')]
 class ClearCompiledCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'clear-compiled';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'clear-compiled';
+
+    /**
      * The console command description.
-	 * 控制台命令描述 
      *
      * @var string
      */
@@ -27,7 +35,6 @@ class ClearCompiledCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
@@ -41,6 +48,6 @@ class ClearCompiledCommand extends Command
             @unlink($packagesPath);
         }
 
-        $this->info('Compiled services and packages files removed!');
+        $this->components->info('Compiled services and packages files removed successfully.');
     }
 }

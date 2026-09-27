@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpKernel，依赖注入，延迟加载片段处理程序
- */
 
 /*
  * This file is part of the Symfony package.
@@ -16,22 +13,22 @@ namespace Symfony\Component\HttpKernel\DependencyInjection;
 
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 
 /**
  * Lazily loads fragment renderers from the dependency injection container.
- * 从依赖注入容器中惰性加载片段渲染器。
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
 class LazyLoadingFragmentHandler extends FragmentHandler
 {
-    private $container;
+    private ContainerInterface $container;
 
     /**
      * @var array<string, bool>
      */
-    private $initialized = [];
+    private array $initialized = [];
 
     public function __construct(ContainerInterface $container, RequestStack $requestStack, bool $debug = false)
     {
@@ -40,10 +37,7 @@ class LazyLoadingFragmentHandler extends FragmentHandler
         parent::__construct($requestStack, [], $debug);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function render($uri, string $renderer = 'inline', array $options = [])
+    public function render(string|ControllerReference $uri, string $renderer = 'inline', array $options = []): ?string
     {
         if (!isset($this->initialized[$renderer]) && $this->container->has($renderer)) {
             $this->addRenderer($this->container->get($renderer));

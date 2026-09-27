@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，控制台
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }} extends Command
 {
     /**
      * The name and signature of the console command.
-	 * console命令的名称和签名
      *
      * @var string
      */
@@ -19,31 +15,18 @@ class {{ class }} extends Command
 
     /**
      * The console command description.
-	 * 控制台命令说明
      *
      * @var string
      */
     protected $description = 'Command description';
 
     /**
-     * Create a new command instance.
-	 * 创建新的命令实例
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return int
      */
     public function handle()
     {
-        return 0;
+        return Command::SUCCESS;
     }
 }

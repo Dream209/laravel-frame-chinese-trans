@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，共用标志，解析器，块，主题中断分析器
- */
 
 declare(strict_types=1);
 

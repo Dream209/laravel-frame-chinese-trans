@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，测试，并行控制台输出
+ * Illuminate, 测试, 并行控制台输出
  */
 
 namespace Illuminate\Testing;
@@ -12,7 +12,6 @@ class ParallelConsoleOutput extends ConsoleOutput
 {
     /**
      * The original output instance.
-	 * 原始输出实例
      *
      * @var \Symfony\Component\Console\Output\OutputInterface
      */
@@ -20,7 +19,6 @@ class ParallelConsoleOutput extends ConsoleOutput
 
     /**
      * The output that should be ignored.
-	 * 应该忽略的输出
      *
      * @var array
      */
@@ -31,7 +29,6 @@ class ParallelConsoleOutput extends ConsoleOutput
 
     /**
      * Create a new Parallel ConsoleOutput instance.
-	 * 创建一个新的Parallel ConsoleOutput实例
      *
      * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      * @return void
@@ -49,7 +46,6 @@ class ParallelConsoleOutput extends ConsoleOutput
 
     /**
      * Writes a message to the output.
-	 * 将消息写入输出
      *
      * @param  string|iterable  $messages
      * @param  bool  $newline

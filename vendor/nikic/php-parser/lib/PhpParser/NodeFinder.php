@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * PhpParser，节点查找器
- */
-
 namespace PhpParser;
 
 use PhpParser\NodeVisitor\FindingVisitor;
@@ -12,7 +8,6 @@ use PhpParser\NodeVisitor\FirstFindingVisitor;
 class NodeFinder {
     /**
      * Find all nodes satisfying a filter callback.
-	 * 发现所有满足过滤器回调的节点
      *
      * @param Node|Node[] $nodes Single node or array of nodes to search in
      * @param callable $filter Filter callback: function(Node $node) : bool
@@ -38,7 +33,6 @@ class NodeFinder {
 
     /**
      * Find all nodes that are instances of a certain class.
-	 * 查找作为某个类实例的所有节点
 
      * @template TNode as Node
      *
@@ -55,7 +49,6 @@ class NodeFinder {
 
     /**
      * Find first node satisfying a filter callback.
-	 * 查找满足过滤器回调的第一个节点
      *
      * @param Node|Node[] $nodes Single node or array of nodes to search in
      * @param callable $filter Filter callback: function(Node $node) : bool
@@ -81,7 +74,6 @@ class NodeFinder {
 
     /**
      * Find first node that is an instance of a certain class.
-	 * 找到第一个节点，它是某个类的实例。
      *
      * @template TNode as Node
      *

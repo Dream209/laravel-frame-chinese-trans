@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，渲染器，块，文件渲染器
- */
 
 declare(strict_types=1);
 

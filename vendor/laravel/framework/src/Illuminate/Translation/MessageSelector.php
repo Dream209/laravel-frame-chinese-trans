@@ -1,17 +1,14 @@
 <?php
 /**
- * Illuminate，翻译，消息选择器
+ * Illuminate, 翻译, 消息选择器
  */
 
 namespace Illuminate\Translation;
-
-use Illuminate\Support\Str;
 
 class MessageSelector
 {
     /**
      * Select a proper translation string based on the given number.
-	 * 根据给定的数字选择合适的翻译字符串
      *
      * @param  string  $line
      * @param  int  $number
@@ -39,7 +36,6 @@ class MessageSelector
 
     /**
      * Extract a translation string using inline conditions.
-	 * 使用内联条件提取翻译字符串
      *
      * @param  array  $segments
      * @param  int  $number
@@ -56,7 +52,6 @@ class MessageSelector
 
     /**
      * Get the translation string if the condition matches.
-	 * 如果条件匹配，则获取翻译字符串。
      *
      * @param  string  $part
      * @param  int  $number
@@ -74,7 +69,7 @@ class MessageSelector
 
         $value = $matches[2];
 
-        if (Str::contains($condition, ',')) {
+        if (str_contains($condition, ',')) {
             [$from, $to] = explode(',', $condition, 2);
 
             if ($to === '*' && $number >= $from) {
@@ -91,21 +86,19 @@ class MessageSelector
 
     /**
      * Strip the inline conditions from each segment, just leaving the text.
-	 * 从每个段中去掉内联条件，只留下文本。
      *
      * @param  array  $segments
      * @return array
      */
     private function stripConditions($segments)
     {
-        return collect($segments)->map(function ($part) {
-            return preg_replace('/^[\{\[]([^\[\]\{\}]*)[\}\]]/', '', $part);
-        })->all();
+        return collect($segments)
+            ->map(fn ($part) => preg_replace('/^[\{\[]([^\[\]\{\}]*)[\}\]]/', '', $part))
+            ->all();
     }
 
     /**
      * Get the index to use for pluralization.
-	 * 获取用于复数形式的索引
      *
      * The plural rules are derived from code of the Zend Framework (2010-09-25), which
      * is subject to the new BSD license (https://framework.zend.com/license)

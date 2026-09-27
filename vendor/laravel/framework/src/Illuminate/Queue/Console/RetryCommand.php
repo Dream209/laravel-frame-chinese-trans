@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，控制台，queue:retry 重试命令
- */
 
 namespace Illuminate\Queue\Console;
 
@@ -10,14 +7,14 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Queue\Events\JobRetryRequested;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'queue:retry')]
 class RetryCommand extends Command
 {
     /**
      * The console command signature.
-	 * 控制台命令签名
      *
      * @var string
      */
@@ -27,8 +24,18 @@ class RetryCommand extends Command
                             {--range=* : Range of job IDs (numeric) to be retried}';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'queue:retry';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -36,32 +43,36 @@ class RetryCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
     public function handle()
     {
-        foreach ($this->getJobIds() as $id) {
+        $jobsFound = count($ids = $this->getJobIds()) > 0;
+
+        if ($jobsFound) {
+            $this->components->info('Pushing failed queue jobs back onto the queue.');
+        }
+
+        foreach ($ids as $id) {
             $job = $this->laravel['queue.failer']->find($id);
 
             if (is_null($job)) {
-                $this->error("Unable to find failed job with ID [{$id}].");
+                $this->components->error("Unable to find failed job with ID [{$id}].");
             } else {
                 $this->laravel['events']->dispatch(new JobRetryRequested($job));
 
-                $this->retryJob($job);
-
-                $this->info("The failed job [{$id}] has been pushed back onto the queue!");
+                $this->components->task($id, fn () => $this->retryJob($job));
 
                 $this->laravel['queue.failer']->forget($id);
             }
         }
+
+        $jobsFound ? $this->newLine() : $this->components->info('No retryable jobs found.');
     }
 
     /**
      * Get the job IDs to be retried.
-	 * 得到要重试的作业id
      *
      * @return array
      */
@@ -86,7 +97,6 @@ class RetryCommand extends Command
 
     /**
      * Get the job IDs by queue, if applicable.
-	 * 如果适用，按队列获取作业id。
      *
      * @param  string  $queue
      * @return array
@@ -99,7 +109,7 @@ class RetryCommand extends Command
                         ->toArray();
 
         if (count($ids) === 0) {
-            $this->error("Unable to find failed jobs for queue [{$queue}].");
+            $this->components->error("Unable to find failed jobs for queue [{$queue}].");
         }
 
         return $ids;
@@ -107,7 +117,6 @@ class RetryCommand extends Command
 
     /**
      * Get the job IDs ranges, if applicable.
-	 * 如果适用，获取作业id范围
      *
      * @param  array  $ranges
      * @return array
@@ -127,7 +136,6 @@ class RetryCommand extends Command
 
     /**
      * Retry the queue job.
-	 * 重试队列作业
      *
      * @param  \stdClass  $job
      * @return void
@@ -141,7 +149,6 @@ class RetryCommand extends Command
 
     /**
      * Reset the payload attempts.
-	 * 重置负载尝试
      *
      * Applicable to Redis and other jobs which store attempts in their payload.
      *
@@ -161,7 +168,6 @@ class RetryCommand extends Command
 
     /**
      * Refresh the "retry until" timestamp for the job.
-	 * 刷新作业的"retry until"时间戳
      *
      * @param  string  $payload
      * @return string
@@ -176,7 +182,7 @@ class RetryCommand extends Command
             return json_encode($payload);
         }
 
-        if (Str::startsWith($payload['data']['command'], 'O:')) {
+        if (str_starts_with($payload['data']['command'], 'O:')) {
             $instance = unserialize($payload['data']['command']);
         } elseif ($this->laravel->bound(Encrypter::class)) {
             $instance = unserialize($this->laravel->make(Encrypter::class)->decrypt($payload['data']['command']));

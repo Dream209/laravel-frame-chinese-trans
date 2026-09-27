@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，工具，Url 编码器
- */
 
 declare(strict_types=1);
 

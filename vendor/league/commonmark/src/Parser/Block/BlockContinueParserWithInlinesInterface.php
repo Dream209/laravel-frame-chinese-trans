@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，解析器，块，块继续解析器使用内联接口
- */
 
 declare(strict_types=1);
 
@@ -22,7 +19,6 @@ interface BlockContinueParserWithInlinesInterface extends BlockContinueParserInt
 {
     /**
      * Parse any inlines inside of the current block
-	 * 解析当前块中的任何内线
      */
     public function parseInlines(InlineParserEngineInterface $inlineParser): void;
 }

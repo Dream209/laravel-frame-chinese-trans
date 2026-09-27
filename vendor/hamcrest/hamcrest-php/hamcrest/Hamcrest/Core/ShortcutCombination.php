@@ -1,8 +1,4 @@
 <?php
-/**
- * Hamcrest，核心，设置快捷键组合
- */
-
 namespace Hamcrest\Core;
 
 /*

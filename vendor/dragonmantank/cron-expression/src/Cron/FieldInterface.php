@@ -1,7 +1,4 @@
 <?php
-/**
- * Cron，字段接口
- */
 
 declare(strict_types=1);
 
@@ -11,13 +8,11 @@ use DateTimeInterface;
 
 /**
  * CRON field interface.
- * CRON 字段接口。
  */
 interface FieldInterface
 {
     /**
      * Check if the respective value of a DateTime field satisfies a CRON exp.
-	 * 检查DateTime字段的相应值是否满足CRON exp。
      *
      * @internal
      * @param DateTimeInterface $date  DateTime object to check
@@ -42,7 +37,6 @@ interface FieldInterface
 
     /**
      * Validates a CRON expression for a given field.
-	 * 验证给定字段的CRON表达式
      *
      * @param string $value CRON expression value to validate
      *

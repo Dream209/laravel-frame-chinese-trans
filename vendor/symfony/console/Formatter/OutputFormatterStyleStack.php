@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Console，格式化程序，输出格式化程序样式栈
- */
 
 /*
  * This file is part of the Symfony package.
@@ -25,9 +22,9 @@ class OutputFormatterStyleStack implements ResetInterface
     /**
      * @var OutputFormatterStyleInterface[]
      */
-    private $styles;
+    private array $styles = [];
 
-    private $emptyStyle;
+    private OutputFormatterStyleInterface $emptyStyle;
 
     public function __construct(?OutputFormatterStyleInterface $emptyStyle = null)
     {
@@ -37,7 +34,8 @@ class OutputFormatterStyleStack implements ResetInterface
 
     /**
      * Resets stack (ie. empty internal arrays).
-	 * 重新设置堆栈(ie)。空内部数组)。
+     *
+     * @return void
      */
     public function reset()
     {
@@ -46,7 +44,8 @@ class OutputFormatterStyleStack implements ResetInterface
 
     /**
      * Pushes a style in the stack.
-	 * 在堆栈中推一个样式
+     *
+     * @return void
      */
     public function push(OutputFormatterStyleInterface $style)
     {
@@ -55,15 +54,12 @@ class OutputFormatterStyleStack implements ResetInterface
 
     /**
      * Pops a style from the stack.
-	 * 从堆栈中弹出一个样式
-     *
-     * @return OutputFormatterStyleInterface
      *
      * @throws InvalidArgumentException When style tags incorrectly nested
      */
-    public function pop(?OutputFormatterStyleInterface $style = null)
+    public function pop(?OutputFormatterStyleInterface $style = null): OutputFormatterStyleInterface
     {
-        if (empty($this->styles)) {
+        if (!$this->styles) {
             return $this->emptyStyle;
         }
 
@@ -84,13 +80,10 @@ class OutputFormatterStyleStack implements ResetInterface
 
     /**
      * Computes current style with stacks top codes.
-     * 用栈码计算当前样式
-	 * 
-     * @return OutputFormatterStyle
      */
-    public function getCurrent()
+    public function getCurrent(): OutputFormatterStyleInterface
     {
-        if (empty($this->styles)) {
+        if (!$this->styles) {
             return $this->emptyStyle;
         }
 
@@ -100,17 +93,14 @@ class OutputFormatterStyleStack implements ResetInterface
     /**
      * @return $this
      */
-    public function setEmptyStyle(OutputFormatterStyleInterface $emptyStyle)
+    public function setEmptyStyle(OutputFormatterStyleInterface $emptyStyle): static
     {
         $this->emptyStyle = $emptyStyle;
 
         return $this;
     }
 
-    /**
-     * @return OutputFormatterStyleInterface
-     */
-    public function getEmptyStyle()
+    public function getEmptyStyle(): OutputFormatterStyleInterface
     {
         return $this->emptyStyle;
     }

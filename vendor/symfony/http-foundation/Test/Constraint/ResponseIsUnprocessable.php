@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，HttpFoundation，测试，约束，响应无法处理
- */
 
 /*
  * This file is part of the Symfony package.
@@ -19,9 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ResponseIsUnprocessable extends Constraint
 {
-    /**
-     * {@inheritdoc}
-     */
     public function toString(): string
     {
         return 'is unprocessable';
@@ -29,8 +23,6 @@ final class ResponseIsUnprocessable extends Constraint
 
     /**
      * @param Response $other
-     *
-     * {@inheritdoc}
      */
     protected function matches($other): bool
     {
@@ -39,8 +31,6 @@ final class ResponseIsUnprocessable extends Constraint
 
     /**
      * @param Response $other
-     *
-     * {@inheritdoc}
      */
     protected function failureDescription($other): string
     {
@@ -49,8 +39,6 @@ final class ResponseIsUnprocessable extends Constraint
 
     /**
      * @param Response $other
-     *
-     * {@inheritdoc}
      */
     protected function additionalFailureDescription($other): string
     {

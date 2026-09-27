@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Translation，环境识别接口
- */
 
 /*
  * This file is part of the Symfony package.
@@ -18,9 +15,8 @@ interface LocaleAwareInterface
 {
     /**
      * Sets the current locale.
-	 * 设置当前区域
      *
-     * @param string $locale The locale
+     * @return void
      *
      * @throws \InvalidArgumentException If the locale contains invalid characters
      */
@@ -28,9 +24,6 @@ interface LocaleAwareInterface
 
     /**
      * Returns the current locale.
-	 * 返回当前区域
-     *
-     * @return string
      */
-    public function getLocale();
+    public function getLocale(): string;
 }

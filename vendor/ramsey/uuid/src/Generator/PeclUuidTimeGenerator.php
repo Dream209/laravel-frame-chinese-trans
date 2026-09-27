@@ -1,11 +1,7 @@
 <?php
-/**
- * Ramsey，Uuid，生成器，pecl uuid时间生成器
- */
 
 /**
  * This file is part of the ramsey/uuid library
- * 这个文件是ramsey/uuid库的一部分
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
@@ -24,8 +20,7 @@ use function uuid_parse;
 use const UUID_TYPE_TIME;
 
 /**
- * PeclUuidTimeGenerator generates strings of binary data for time-base UUIDs,
- * using ext-uuid
+ * PeclUuidTimeGenerator generates strings of binary data for time-base UUIDs, using ext-uuid
  *
  * @link https://pecl.php.net/package/uuid ext-uuid
  */
@@ -38,6 +33,6 @@ class PeclUuidTimeGenerator implements TimeGeneratorInterface
     {
         $uuid = uuid_create(UUID_TYPE_TIME);
 
-        return uuid_parse($uuid);
+        return (string) uuid_parse($uuid);
     }
 }

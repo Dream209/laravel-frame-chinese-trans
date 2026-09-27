@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，引用，引用解析器
- */
 
 declare(strict_types=1);
 
@@ -259,7 +256,6 @@ final class ReferenceParser
         } else {
             $this->finishReference();
             // There might be another reference instead, try that for the same character.
-			// 可能会有另一个引用，尝试相同的字符。
             $this->state = self::START_DEFINITION;
         }
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，Http，请求
+ * Illuminate, Http, 请求
  */
 
 namespace Illuminate\Http;
@@ -8,12 +8,15 @@ namespace Illuminate\Http;
 use ArrayAccess;
 use Closure;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Session\SymfonySessionDecorator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\ParameterBag;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
  * @method array validate(array $rules, ...$params)
@@ -22,14 +25,14 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
  */
 class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 {
-    use Concerns\InteractsWithContentTypes,
+    use Concerns\CanBePrecognitive,
+        Concerns\InteractsWithContentTypes,
         Concerns\InteractsWithFlashData,
         Concerns\InteractsWithInput,
         Macroable;
 
     /**
      * The decoded JSON content for the request.
-	 * 请求的解码JSON内容
      *
      * @var \Symfony\Component\HttpFoundation\ParameterBag|null
      */
@@ -37,7 +40,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * All of the converted files for the request.
-	 * 为请求转换的所有文件
      *
      * @var array
      */
@@ -45,7 +47,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * The user resolver callback.
-	 * 用户解析器回调
      *
      * @var \Closure
      */
@@ -53,7 +54,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * The route resolver callback.
-	 * 路由解析器回调
      *
      * @var \Closure
      */
@@ -61,7 +61,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Create a new Illuminate HTTP request from server variables.
-	 * 从服务器变量创建一个新的点亮HTTP请求
      *
      * @return static
      */
@@ -74,7 +73,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Return the Request instance.
-	 * 返回请求实例
      *
      * @return $this
      */
@@ -85,7 +83,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the request method.
-	 * 获取请求方法
      *
      * @return string
      */
@@ -96,7 +93,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the root URL for the application.
-	 * 获取应用程序的根URL
      *
      * @return string
      */
@@ -107,7 +103,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the URL (no query string) for the request.
-	 * 获取请求的URL（无查询字符串）
      *
      * @return string
      */
@@ -118,7 +113,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the full URL for the request.
-	 * 获取请求的完整URL
      *
      * @return string
      */
@@ -133,7 +127,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the full URL for the request with the added query string parameters.
-	 * 获取带有添加的查询字符串参数的请求的完整URL
      *
      * @param  array  $query
      * @return string
@@ -149,9 +142,8 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the full URL for the request without the given query string parameters.
-	 * 获取不含给定查询字符串参数的请求的完整URL
      *
-     * @param  array|string  $query
+     * @param  array|string  $keys
      * @return string
      */
     public function fullUrlWithoutQuery($keys)
@@ -167,7 +159,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the current path info for the request.
-	 * 获取请求的当前路径信息
      *
      * @return string
      */
@@ -180,7 +171,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the current decoded path info for the request.
-	 * 获取请求的当前已解码路径信息
      *
      * @return string
      */
@@ -191,7 +181,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get a segment from the URI (1 based index).
-	 * 从URI（基于1的索引）获取一个段
      *
      * @param  int  $index
      * @param  string|null  $default
@@ -204,7 +193,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get all of the segments for the request path.
-	 * 获取请求路径的所有段
      *
      * @return array
      */
@@ -219,7 +207,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Determine if the current request URI matches a pattern.
-	 * 确定当前请求URI是否与模式匹配
      *
      * @param  mixed  ...$patterns
      * @return bool
@@ -228,18 +215,11 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     {
         $path = $this->decodedPath();
 
-        foreach ($patterns as $pattern) {
-            if (Str::is($pattern, $path)) {
-                return true;
-            }
-        }
-
-        return false;
+        return collect($patterns)->contains(fn ($pattern) => Str::is($pattern, $path));
     }
 
     /**
      * Determine if the route name matches a given pattern.
-	 * 确定路由名是否与给定模式匹配
      *
      * @param  mixed  ...$patterns
      * @return bool
@@ -251,7 +231,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Determine if the current request URL and query string match a pattern.
-	 * 确定当前请求URL和查询字符串是否与模式匹配
      *
      * @param  mixed  ...$patterns
      * @return bool
@@ -260,18 +239,41 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     {
         $url = $this->fullUrl();
 
-        foreach ($patterns as $pattern) {
-            if (Str::is($pattern, $url)) {
-                return true;
-            }
-        }
+        return collect($patterns)->contains(fn ($pattern) => Str::is($pattern, $url));
+    }
 
-        return false;
+    /**
+     * Get the host name.
+     *
+     * @return string
+     */
+    public function host()
+    {
+        return $this->getHost();
+    }
+
+    /**
+     * Get the HTTP host being requested.
+     *
+     * @return string
+     */
+    public function httpHost()
+    {
+        return $this->getHttpHost();
+    }
+
+    /**
+     * Get the scheme and HTTP host.
+     *
+     * @return string
+     */
+    public function schemeAndHttpHost()
+    {
+        return $this->getSchemeAndHttpHost();
     }
 
     /**
      * Determine if the request is the result of an AJAX call.
-	 * 确定请求是否是AJAX调用的结果
      *
      * @return bool
      */
@@ -282,7 +284,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Determine if the request is the result of a PJAX call.
-	 * 确定请求是否是PJAX调用的结果
      *
      * @return bool
      */
@@ -293,7 +294,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Determine if the request is the result of a prefetch call.
-	 * 确定请求是否是预取调用的结果
      *
      * @return bool
      */
@@ -305,7 +305,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Determine if the request is over HTTPS.
-	 * 确定请求是否通过HTTPS
      *
      * @return bool
      */
@@ -316,7 +315,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the client IP address.
-	 * 获取客户端IP地址
      *
      * @return string|null
      */
@@ -327,7 +325,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the client IP addresses.
-	 * 获取客户端IP地址
      *
      * @return array
      */
@@ -338,7 +335,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the client user agent.
-	 * 获取客户端用户代理
      *
      * @return string|null
      */
@@ -349,7 +345,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Merge new input into the current request's input array.
-	 * 将新输入合并到当前请求的输入数组中
      *
      * @param  array  $input
      * @return $this
@@ -363,7 +358,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Merge new input into the request's input, but only when that key is missing from the request.
-	 * 将新输入合并到请求的输入中，但仅当请求中缺少该键时。
      *
      * @param  array  $input
      * @return $this
@@ -377,7 +371,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Replace the input for the current request.
-	 * 替换当前请求的输入
      *
      * @param  array  $input
      * @return $this
@@ -391,7 +384,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * This method belongs to Symfony HttpFoundation and is not usually needed when using Laravel.
-	 * 这个方法属于Symfony HttpFoundation，在使用Laravel时通常不需要。
      *
      * Instead, you may use the "input" method.
      *
@@ -399,14 +391,13 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      * @param  mixed  $default
      * @return mixed
      */
-    public function get(string $key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
         return parent::get($key, $default);
     }
 
     /**
      * Get the JSON payload for the request.
-	 * 获取请求的JSON有效负载
      *
      * @param  string|null  $key
      * @param  mixed  $default
@@ -415,7 +406,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     public function json($key = null, $default = null)
     {
         if (! isset($this->json)) {
-            $this->json = new ParameterBag((array) json_decode($this->getContent(), true));
+            $this->json = new InputBag((array) json_decode($this->getContent(), true));
         }
 
         if (is_null($key)) {
@@ -427,7 +418,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the input source for the request.
-	 * 获取请求的输入源
      *
      * @return \Symfony\Component\HttpFoundation\ParameterBag
      */
@@ -442,7 +432,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Create a new request instance from the given Laravel request.
-	 * 从给定的Laravel请求创建一个新的请求实例
      *
      * @param  \Illuminate\Http\Request  $from
      * @param  \Illuminate\Http\Request|null  $to
@@ -452,9 +441,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     {
         $request = $to ?: new static;
 
-        $files = $from->files->all();
-
-        $files = is_array($files) ? array_filter($files) : $files;
+        $files = array_filter($from->files->all());
 
         $request->initialize(
             $from->query->all(),
@@ -468,9 +455,13 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
         $request->headers->replace($from->headers->all());
 
+        $request->setRequestLocale($from->getLocale());
+
+        $request->setDefaultRequestLocale($from->getDefaultLocale());
+
         $request->setJson($from->json());
 
-        if ($session = $from->getSession()) {
+        if ($from->hasSession() && $session = $from->session()) {
             $request->setLaravelSession($session);
         }
 
@@ -483,7 +474,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Create an Illuminate request from a Symfony instance.
-	 * 从Symfony实例创建一个点亮请求
      *
      * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @return static
@@ -499,7 +489,9 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
         $newRequest->content = $request->content;
 
-        $newRequest->request = $newRequest->getInputSource();
+        if ($newRequest->isJson()) {
+            $newRequest->request = $newRequest->json();
+        }
 
         return $newRequest;
     }
@@ -509,14 +501,13 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      *
      * @return static
      */
-    public function duplicate(array $query = null, array $request = null, array $attributes = null, array $cookies = null, array $files = null, array $server = null)
+    public function duplicate(array $query = null, array $request = null, array $attributes = null, array $cookies = null, array $files = null, array $server = null): static
     {
         return parent::duplicate($query, $request, $attributes, $cookies, $this->filterFiles($files), $server);
     }
 
     /**
      * Filter the given array of files, removing any empty values.
-	 * 过滤给定的文件数组，删除任何空值。
      *
      * @param  mixed  $files
      * @return mixed
@@ -541,10 +532,27 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function hasSession(bool $skipIfUninitialized = false): bool
+    {
+        return ! is_null($this->session);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getSession(): SessionInterface
+    {
+        return $this->hasSession()
+                    ? new SymfonySessionDecorator($this->session())
+                    : throw new SessionNotFoundException;
+    }
+
+    /**
      * Get the session associated with the request.
-	 * 获取与请求关联的会话
      *
-     * @return \Illuminate\Session\Store
+     * @return \Illuminate\Contracts\Session\Session
      *
      * @throws \RuntimeException
      */
@@ -558,19 +566,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     }
 
     /**
-     * Get the session associated with the request.
-	 * 获取与请求关联的会话
-     *
-     * @return \Illuminate\Session\Store|null
-     */
-    public function getSession()
-    {
-        return $this->session;
-    }
-
-    /**
      * Set the session instance on the request.
-	 * 在请求上设置会话实例
      *
      * @param  \Illuminate\Contracts\Session\Session  $session
      * @return void
@@ -581,8 +577,29 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     }
 
     /**
+     * Set the locale for the request instance.
+     *
+     * @param  string  $locale
+     * @return void
+     */
+    public function setRequestLocale(string $locale)
+    {
+        $this->locale = $locale;
+    }
+
+    /**
+     * Set the default locale for the request instance.
+     *
+     * @param  string  $locale
+     * @return void
+     */
+    public function setDefaultRequestLocale(string $locale)
+    {
+        $this->defaultLocale = $locale;
+    }
+
+    /**
      * Get the user making the request.
-	 * 获取发出请求的用户
      *
      * @param  string|null  $guard
      * @return mixed
@@ -594,7 +611,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the route handling the request.
-	 * 获取处理请求的路由
      *
      * @param  string|null  $param
      * @param  mixed  $default
@@ -613,7 +629,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get a unique fingerprint for the request / route / IP address.
-	 * 获取请求/路由/ IP地址的唯一指纹
      *
      * @return string
      *
@@ -633,7 +648,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Set the JSON payload for the request.
-	 * 为请求设置JSON有效负载
      *
      * @param  \Symfony\Component\HttpFoundation\ParameterBag  $json
      * @return $this
@@ -647,7 +661,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the user resolver callback.
-	 * 获取用户解析器回调
      *
      * @return \Closure
      */
@@ -660,7 +673,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Set the user resolver callback.
-	 * 设置用户解析器回调
      *
      * @param  \Closure  $callback
      * @return $this
@@ -674,7 +686,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the route resolver callback.
-	 * 获取路由解析器回调
      *
      * @return \Closure
      */
@@ -687,7 +698,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Set the route resolver callback.
-	 * 设置路由解析器回调
      *
      * @param  \Closure  $callback
      * @return $this
@@ -701,24 +711,21 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get all of the input and files for the request.
-	 * 获取请求的所有输入和文件
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         return $this->all();
     }
 
     /**
      * Determine if the given offset exists.
-	 * 确定给定的偏移量是否存在
      *
      * @param  string  $offset
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         $route = $this->route();
 
@@ -730,47 +737,40 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get the value at the given offset.
-	 * 获取给定偏移量处的值
      *
      * @param  string  $offset
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->__get($offset);
     }
 
     /**
      * Set the value at the given offset.
-	 * 在给定的偏移量处设置值
      *
      * @param  string  $offset
      * @param  mixed  $value
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         $this->getInputSource()->set($offset, $value);
     }
 
     /**
      * Remove the value at the given offset.
-	 * 移除给定偏移量处的值
      *
      * @param  string  $offset
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         $this->getInputSource()->remove($offset);
     }
 
     /**
      * Check if an input element is set on the request.
-	 * 检查请求上是否设置了输入元素
      *
      * @param  string  $key
      * @return bool
@@ -782,15 +782,12 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get an input element from the request.
-	 * 从请求中获取输入元素
      *
      * @param  string  $key
      * @return mixed
      */
     public function __get($key)
     {
-        return Arr::get($this->all(), $key, function () use ($key) {
-            return $this->route($key);
-        });
+        return Arr::get($this->all(), $key, fn () => $this->route($key));
     }
 }

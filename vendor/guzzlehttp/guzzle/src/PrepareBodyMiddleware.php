@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，准备主体中间件
- */
 
 namespace GuzzleHttp;
 
@@ -11,7 +8,6 @@ use Psr\Http\Message\RequestInterface;
 /**
  * Prepares requests that contain a body, adding the Content-Length,
  * Content-Type, and Expect headers.
- * 准备包含一个体的请求,并添加内容长度,内容类型,以及预期的标题。
  *
  * @final
  */

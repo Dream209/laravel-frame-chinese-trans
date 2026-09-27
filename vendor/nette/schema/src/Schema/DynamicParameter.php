@@ -1,7 +1,4 @@
 <?php
-/**
- * Nette，Schema，动态参数
- */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)

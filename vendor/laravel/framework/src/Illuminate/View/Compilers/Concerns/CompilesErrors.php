@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，视图，编译，问题，编译错误
- */
 
 namespace Illuminate\View\Compilers\Concerns;
 
@@ -9,7 +6,6 @@ trait CompilesErrors
 {
     /**
      * Compile the error statements into valid PHP.
-	 * 将错误语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string
@@ -27,7 +23,6 @@ $message = $__bag->first($__errorArgs[0]); ?>';
 
     /**
      * Compile the enderror statements into valid PHP.
-	 * 将这些错误语句编译成有效的PHP
      *
      * @param  string  $expression
      * @return string

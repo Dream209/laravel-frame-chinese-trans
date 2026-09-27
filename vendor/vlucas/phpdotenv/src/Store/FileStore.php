@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，存储，文件存储
- */
 
 declare(strict_types=1);
 
@@ -14,7 +11,6 @@ final class FileStore implements StoreInterface
 {
     /**
      * The file paths.
-	 * 文件路径
      *
      * @var string[]
      */
@@ -22,7 +18,6 @@ final class FileStore implements StoreInterface
 
     /**
      * Should file loading short circuit?
-	 * 文件加载应该短路吗
      *
      * @var bool
      */
@@ -30,7 +25,6 @@ final class FileStore implements StoreInterface
 
     /**
      * The file encoding.
-	 * 文件编码
      *
      * @var string|null
      */
@@ -38,7 +32,6 @@ final class FileStore implements StoreInterface
 
     /**
      * Create a new file store instance.
-	 * 创建一个新的文件存储实例
      *
      * @param string[]    $filePaths
      * @param bool        $shortCircuit
@@ -55,7 +48,6 @@ final class FileStore implements StoreInterface
 
     /**
      * Read the content of the environment file(s).
-	 * 读取环境文件的内容
      *
      * @throws \Dotenv\Exception\InvalidEncodingException|\Dotenv\Exception\InvalidPathException
      *

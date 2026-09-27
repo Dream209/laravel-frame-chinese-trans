@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，块，抽象的块
- */
 
 declare(strict_types=1);
 
@@ -24,7 +21,6 @@ use League\CommonMark\Node\Node;
 
 /**
  * Block-level element
- * 块级元素
  *
  * @method parent() ?AbstractBlock
  */

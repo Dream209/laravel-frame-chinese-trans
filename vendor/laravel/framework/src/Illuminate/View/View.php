@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，视图，视图核心类
+ * Illuminate，视图，视图
  */
 
 namespace Illuminate\View;
@@ -27,7 +27,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * The view factory instance.
-	 * 视图工厂实例
      *
      * @var \Illuminate\View\Factory
      */
@@ -35,7 +34,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * The engine implementation.
-	 * 引擎实现
      *
      * @var \Illuminate\Contracts\View\Engine
      */
@@ -43,7 +41,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * The name of the view.
-	 * 视图名称
      *
      * @var string
      */
@@ -51,7 +48,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * The array of view data.
-	 * 视图数据的数组
      *
      * @var array
      */
@@ -59,7 +55,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * The path to the view file.
-	 * 视图文件的路径
      *
      * @var string
      */
@@ -67,7 +62,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Create a new view instance.
-	 * 创建新的视图实例
      *
      * @param  \Illuminate\View\Factory  $factory
      * @param  \Illuminate\Contracts\View\Engine  $engine
@@ -87,8 +81,63 @@ class View implements ArrayAccess, Htmlable, ViewContract
     }
 
     /**
+     * Get the evaluated contents of a given fragment.
+     *
+     * @param  string  $fragment
+     * @return string
+     */
+    public function fragment($fragment)
+    {
+        return $this->render(function () use ($fragment) {
+            return $this->factory->getFragment($fragment);
+        });
+    }
+
+    /**
+     * Get the evaluated contents for a given array of fragments.
+     *
+     * @param  array  $fragments
+     * @return string
+     */
+    public function fragments(array $fragments)
+    {
+        return collect($fragments)->map(fn ($f) => $this->fragment($f))->implode('');
+    }
+
+    /**
+     * Get the evaluated contents of a given fragment if the given condition is true.
+     *
+     * @param  bool  $boolean
+     * @param  string  $fragment
+     * @return string
+     */
+    public function fragmentIf($boolean, $fragment)
+    {
+        if (value($boolean)) {
+            return $this->fragment($fragment);
+        }
+
+        return $this->render();
+    }
+
+    /**
+     * Get the evaluated contents for a given array of fragments if the given condition is true.
+     *
+     * @param  bool  $boolean
+     * @param  array  $fragments
+     * @return string
+     */
+    public function fragmentsIf($boolean, array $fragments)
+    {
+        if (value($boolean)) {
+            return $this->fragments($fragments);
+        }
+
+        return $this->render();
+    }
+
+    /**
      * Get the string contents of the view.
-	 * 获取视图的字符串内容
      *
      * @param  callable|null  $callback
      * @return string
@@ -105,7 +154,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
             // Once we have the contents of the view, we will flush the sections if we are
             // done rendering all views so that there is nothing left hanging over when
             // another view gets rendered in the future by the application developer.
-			// 一旦我们有了视图的内容，我们将刷新区段。
             $this->factory->flushStateIfDoneRendering();
 
             return ! is_null($response) ? $response : $contents;
@@ -118,16 +166,14 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the contents of the view instance.
-	 * 获取视图实例的内容
      *
      * @return string
      */
     protected function renderContents()
     {
-        // We will keep track of the amount of views being rendered so we can flush
+        // We will keep track of the number of views being rendered so we can flush
         // the section after the complete rendering operation is done. This will
         // clear out the sections for any separate views that may be rendered.
-		// 我们将跟踪渲染视图的数量，因此我们能刷新完成呈现操作后的部分。
         $this->factory->incrementRender();
 
         $this->factory->callComposer($this);
@@ -135,9 +181,8 @@ class View implements ArrayAccess, Htmlable, ViewContract
         $contents = $this->getContents();
 
         // Once we've finished rendering the view, we'll decrement the render count
-        // so that each sections get flushed out next time a view is created and
+        // so that each section gets flushed out next time a view is created and
         // no old sections are staying around in the memory of an environment.
-		// 一旦我们完成渲染视图，我们将减少渲染计数。
         $this->factory->decrementRender();
 
         return $contents;
@@ -145,7 +190,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the evaluated contents of the view.
-	 * 获取视图的求值内容
      *
      * @return string
      */
@@ -156,7 +200,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the data bound to the view instance.
-	 * 获取绑定到视图实例的数据
      *
      * @return array
      */
@@ -175,7 +218,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the sections of the rendered view.
-	 * 获取渲染视图的部分
      *
      * @return array
      *
@@ -190,7 +232,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Add a piece of data to the view.
-	 * 向视图添加一段数据
      *
      * @param  string|array  $key
      * @param  mixed  $value
@@ -209,7 +250,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Add a view instance to the view data.
-	 * 向视图数据添加视图实例
      *
      * @param  string  $key
      * @param  string  $view
@@ -223,7 +263,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Add validation errors to the view.
-	 * 将验证错误添加到视图中
      *
      * @param  \Illuminate\Contracts\Support\MessageProvider|array  $provider
      * @param  string  $bag
@@ -238,7 +277,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Parse the given errors into an appropriate value.
-	 * 将给定的错误解析为适当的值
      *
      * @param  \Illuminate\Contracts\Support\MessageProvider|array|string  $provider
      * @return \Illuminate\Support\MessageBag
@@ -252,7 +290,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the name of the view.
-	 * 获取视图的名称
      *
      * @return string
      */
@@ -263,7 +300,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the name of the view.
-	 * 获取视图的名称
      *
      * @return string
      */
@@ -274,7 +310,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the array of view data.
-	 * 获取视图数据数组
      *
      * @return array
      */
@@ -285,7 +320,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the path to the view file.
-	 * 获取视图文件的路径
      *
      * @return string
      */
@@ -296,7 +330,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Set the path to the view.
-	 * 设置视图的路径
      *
      * @param  string  $path
      * @return void
@@ -308,7 +341,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the view factory instance.
-	 * 获取视图工厂实例
      *
      * @return \Illuminate\View\Factory
      */
@@ -319,7 +351,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the view's rendering engine.
-	 * 获取视图的渲染引擎
      *
      * @return \Illuminate\Contracts\View\Engine
      */
@@ -330,60 +361,51 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Determine if a piece of data is bound.
-	 * 确定是否绑定了一段数据
      *
      * @param  string  $key
      * @return bool
      */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($key)
+    public function offsetExists($key): bool
     {
         return array_key_exists($key, $this->data);
     }
 
     /**
      * Get a piece of bound data to the view.
-	 * 获取一段绑定到视图的数据
      *
      * @param  string  $key
      * @return mixed
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($key)
+    public function offsetGet($key): mixed
     {
         return $this->data[$key];
     }
 
     /**
      * Set a piece of data on the view.
-	 * 在视图上设置一段数据
      *
      * @param  string  $key
      * @param  mixed  $value
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($key, $value)
+    public function offsetSet($key, $value): void
     {
         $this->with($key, $value);
     }
 
     /**
      * Unset a piece of data from the view.
-	 * 从视图中取消设置一段数据
      *
      * @param  string  $key
      * @return void
      */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($key)
+    public function offsetUnset($key): void
     {
         unset($this->data[$key]);
     }
 
     /**
      * Get a piece of data from the view.
-	 * 从视图获取一段数据
      *
      * @param  string  $key
      * @return mixed
@@ -395,7 +417,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Set a piece of data on the view.
-	 * 在视图上设置一段数据
      *
      * @param  string  $key
      * @param  mixed  $value
@@ -408,7 +429,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Check if a piece of data is bound to the view.
-	 * 检查是否有数据块绑定到视图
      *
      * @param  string  $key
      * @return bool
@@ -420,7 +440,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Remove a piece of bound data from the view.
-	 * 从视图中删除一段绑定数据
      *
      * @param  string  $key
      * @return void
@@ -432,7 +451,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Dynamically bind parameters to the view.
-	 * 动态地将参数绑定到视图
      *
      * @param  string  $method
      * @param  array  $parameters
@@ -446,7 +464,7 @@ class View implements ArrayAccess, Htmlable, ViewContract
             return $this->macroCall($method, $parameters);
         }
 
-        if (! Str::startsWith($method, 'with')) {
+        if (! str_starts_with($method, 'with')) {
             throw new BadMethodCallException(sprintf(
                 'Method %s::%s does not exist.', static::class, $method
             ));
@@ -457,7 +475,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get content as a string of HTML.
-	 * 获取HTML字符串形式的内容
      *
      * @return string
      */
@@ -468,7 +485,6 @@ class View implements ArrayAccess, Htmlable, ViewContract
 
     /**
      * Get the string contents of the view.
-	 * 获取视图的字符串内容
      *
      * @return string
      *

@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，分页，分页游标
+ * Illuminate，分页，光标分页器
  */
 
 namespace Illuminate\Pagination;
@@ -26,7 +26,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Create a new paginator instance.
-	 * 创建新的分页器实例
      *
      * @param  mixed  $items
      * @param  int  $perPage
@@ -42,7 +41,7 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
             $this->{$key} = $value;
         }
 
-        $this->perPage = $perPage;
+        $this->perPage = (int) $perPage;
         $this->cursor = $cursor;
         $this->path = $this->path !== '/' ? rtrim($this->path, '/') : $this->path;
 
@@ -51,7 +50,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Set the items for the paginator.
-	 * 设置分页器的项
      *
      * @param  mixed  $items
      * @return void
@@ -71,7 +69,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Render the paginator using the given view.
-	 * 使用给定视图呈现分页器
      *
      * @param  string|null  $view
      * @param  array  $data
@@ -84,7 +81,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Render the paginator using the given view.
-	 * 使用给定视图呈现分页器
      *
      * @param  string|null  $view
      * @param  array  $data
@@ -99,7 +95,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Determine if there are more items in the data source.
-	 * 确定数据源中是否有更多项
      *
      * @return bool
      */
@@ -112,7 +107,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Determine if there are enough items to split into multiple pages.
-	 * 确定是否有足够的项目可以拆分为多个页面
      *
      * @return bool
      */
@@ -123,7 +117,6 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
 
     /**
      * Determine if the paginator is on the first page.
-	 * 确定分页器是否在第一页上
      *
      * @return bool
      */
@@ -133,8 +126,17 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
     }
 
     /**
+     * Determine if the paginator is on the last page.
+     *
+     * @return bool
+     */
+    public function onLastPage()
+    {
+        return ! $this->hasMorePages();
+    }
+
+    /**
      * Get the instance as an array.
-	 * 以数组的形式获取实例
      *
      * @return array
      */
@@ -144,26 +146,25 @@ class CursorPaginator extends AbstractCursorPaginator implements Arrayable, Arra
             'data' => $this->items->toArray(),
             'path' => $this->path(),
             'per_page' => $this->perPage(),
+            'next_cursor' => $this->nextCursor()?->encode(),
             'next_page_url' => $this->nextPageUrl(),
+            'prev_cursor' => $this->previousCursor()?->encode(),
             'prev_page_url' => $this->previousPageUrl(),
         ];
     }
 
     /**
      * Convert the object into something JSON serializable.
-	 * 将对象转换为JSON可序列化的对象
      *
      * @return array
      */
-    #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         return $this->toArray();
     }
 
     /**
      * Convert the object to its JSON representation.
-	 * 转换对象为其JSON表示形式
      *
      * @param  int  $options
      * @return string

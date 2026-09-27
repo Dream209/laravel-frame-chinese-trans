@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，路由，存根，中间件，需要根据实际修改
- */
 
 namespace {{ namespace }};
 
@@ -12,7 +9,6 @@ class {{ class }}
 {
     /**
      * Handle an incoming request.
-	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next

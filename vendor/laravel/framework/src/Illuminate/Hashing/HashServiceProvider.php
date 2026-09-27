@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，哈希，哈希服务提供者
+ * Illuminate，哈希，哈希服务提供程序
  */
 
 namespace Illuminate\Hashing;
@@ -12,7 +12,6 @@ class HashServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     /**
      * Register the service provider.
-	 * 注册服务提供者
      *
      * @return void
      */
@@ -29,7 +28,6 @@ class HashServiceProvider extends ServiceProvider implements DeferrableProvider
 
     /**
      * Get the services provided by the provider.
-	 * 获取提供者提供的服务
      *
      * @return array
      */

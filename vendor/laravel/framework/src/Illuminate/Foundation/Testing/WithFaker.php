@@ -12,7 +12,6 @@ trait WithFaker
 {
     /**
      * The Faker instance.
-	 * 伪造者实例
      *
      * @var \Faker\Generator
      */
@@ -20,7 +19,6 @@ trait WithFaker
 
     /**
      * Setup up the Faker instance.
-	 * 设置Faker实例
      *
      * @return void
      */
@@ -31,7 +29,6 @@ trait WithFaker
 
     /**
      * Get the default Faker instance for a given locale.
-	 * 获取给定语言环境的默认Faker实例
      *
      * @param  string|null  $locale
      * @return \Faker\Generator
@@ -43,19 +40,20 @@ trait WithFaker
 
     /**
      * Create a Faker instance for the given locale.
-	 * 为给定的语言环境创建一个Faker实例
      *
      * @param  string|null  $locale
      * @return \Faker\Generator
      */
     protected function makeFaker($locale = null)
     {
-        $locale = $locale ?? config('app.faker_locale', Factory::DEFAULT_LOCALE);
+        if (isset($this->app)) {
+            $locale ??= $this->app->make('config')->get('app.faker_locale', Factory::DEFAULT_LOCALE);
 
-        if (isset($this->app) && $this->app->bound(Generator::class)) {
-            return $this->app->make(Generator::class, ['locale' => $locale]);
+            if ($this->app->bound(Generator::class)) {
+                return $this->app->make(Generator::class, ['locale' => $locale]);
+            }
         }
 
-        return Factory::create($locale);
+        return Factory::create($locale ?? Factory::DEFAULT_LOCALE);
     }
 }

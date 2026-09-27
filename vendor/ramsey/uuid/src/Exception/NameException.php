@@ -1,7 +1,4 @@
 <?php
-/**
- * Ramsey，Uuid，异常，运行时异常
- */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -20,8 +17,7 @@ namespace Ramsey\Uuid\Exception;
 use RuntimeException as PhpRuntimeException;
 
 /**
- * Thrown to indicate that an error occurred while attempting to hash a
- * namespace and name
+ * Thrown to indicate that an error occurred while attempting to hash a namespace and name
  */
 class NameException extends PhpRuntimeException implements UuidExceptionInterface
 {

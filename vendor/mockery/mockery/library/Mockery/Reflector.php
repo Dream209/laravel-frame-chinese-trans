@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，反射
- */
 
 /**
  * Mockery (https://docs.mockery.io/)
@@ -42,7 +39,6 @@ class Reflector
 {
     /**
      * List of built-in types.
-	 * 内置类型列表
      *
      * @var list<string>
      */
@@ -50,7 +46,6 @@ class Reflector
 
     /**
      * List of reserved words.
-	 * 保留词的列表
      *
      * @var list<string>
      */
@@ -58,7 +53,6 @@ class Reflector
 
     /**
      * Iterable.
-	 * 可迭代的
      *
      * @var list<string>
      */
@@ -66,7 +60,6 @@ class Reflector
 
     /**
      * Traversable array.
-	 * 可移动数组
      *
      * @var list<string>
      */
@@ -74,7 +67,6 @@ class Reflector
 
     /**
      * Compute the string representation for the return type.
-	 * 计算返回类型的字符串表示
      *
      * @param bool $withoutNullable
      *
@@ -99,7 +91,6 @@ class Reflector
 
     /**
      * Compute the string representation for the simplest return type.
-	 * 计算最简单返回类型的字符串表示
      *
      * @return null|string
      */
@@ -134,7 +125,6 @@ class Reflector
 
     /**
      * Compute the string representation for the paramater type.
-	 * 计算履佩式类型的字符串表示
      *
      * @param bool $withoutNullable
      *
@@ -155,7 +145,6 @@ class Reflector
 
     /**
      * Determine if the parameter is typed as an array.
-	 * 确定参数是否被输入为数组
      *
      * @return bool
      */
@@ -168,7 +157,6 @@ class Reflector
 
     /**
      * Determine if the given type is a reserved word.
-	 * 确定给定类型是否是保留词
      */
     public static function isReservedWord(string $type): bool
     {
@@ -177,7 +165,6 @@ class Reflector
 
     /**
      * Format the given type as a nullable type.
-	 * 将给定类型格式格式化为可空类型
      */
     private static function formatNullableType(string $typeHint): string
     {
@@ -263,7 +250,6 @@ class Reflector
 
     /**
      * Get the string representation of the given type.
-	 * 获取给定类型的字符串表示
      *
      * @return list<array{typeHint:string,isPrimitive:bool}>
      */
@@ -320,7 +306,6 @@ class Reflector
         }
 
         // class names need prefixing with a slash
-		// 类名需要用斜杠前缀
         return [
             [
                 'typeHint' => sprintf('\\%s', $typeHint),

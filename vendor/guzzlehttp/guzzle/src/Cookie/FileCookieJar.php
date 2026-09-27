@@ -1,7 +1,4 @@
 <?php
-/**
- * GuzzleHttp，Cookie，文件 Cookie 压缩
- */
 
 namespace GuzzleHttp\Cookie;
 
@@ -9,7 +6,6 @@ use GuzzleHttp\Utils;
 
 /**
  * Persists non-session cookies using a JSON formatted file
- * 使用JSON格式文件持久化非会话cookie。
  */
 class FileCookieJar extends CookieJar
 {
@@ -25,7 +21,6 @@ class FileCookieJar extends CookieJar
 
     /**
      * Create a new FileCookieJar object
-	 * 创建一个新的FileCookieJar对象
      *
      * @param string $cookieFile          File to store the cookie data
      * @param bool   $storeSessionCookies Set to true to store session cookies
@@ -46,7 +41,6 @@ class FileCookieJar extends CookieJar
 
     /**
      * Saves the file when shutting down
-	 * 关闭时保存文件
      */
     public function __destruct()
     {
@@ -55,7 +49,6 @@ class FileCookieJar extends CookieJar
 
     /**
      * Saves the cookies to a file.
-	 * 将cookie保存到一个文件
      *
      * @param string $filename File to save
      *
@@ -79,10 +72,8 @@ class FileCookieJar extends CookieJar
 
     /**
      * Load cookies from a JSON formatted file.
-	 * 从JSON格式的文件中加载cookie。
      *
      * Old cookies are kept unless overwritten by newly loaded ones.
-	 * 旧的cookie将被保留，除非被新加载的cookie覆盖。
      *
      * @param string $filename Cookie file to load.
      *

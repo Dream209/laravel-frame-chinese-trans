@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，工具，数组集合
- */
 
 declare(strict_types=1);
 
@@ -18,7 +15,6 @@ namespace League\CommonMark\Util;
 
 /**
  * Array collection
- * 数组集合
  *
  * Provides a wrapper around a standard PHP array.
  *
@@ -38,7 +34,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Constructor
-	 * 初始方法
      *
      * @param array<int|string, mixed> $elements
      *
@@ -71,7 +66,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Retrieve an external iterator
-	 * 检索外部迭代器
      *
      * @return \ArrayIterator<int, mixed>
      *
@@ -85,7 +79,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Count elements of an object
-	 * 对对象的元素进行计数
      *
      * @return int The count as an integer.
      */
@@ -96,7 +89,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Whether an offset exists
-	 * 是否存在偏移量
      *
      * {@inheritDoc}
      *
@@ -109,7 +101,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Offset to retrieve
-	 * 检索
      *
      * {@inheritDoc}
      *
@@ -160,7 +151,6 @@ final class ArrayCollection implements \IteratorAggregate, \Countable, \ArrayAcc
 
     /**
      * Returns a subset of the array
-	 * 返回数组的一个子集
      *
      * @return array<int, mixed>
      *

@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，Extension，Github风格Markdown扩展
- */
 
 declare(strict_types=1);
 

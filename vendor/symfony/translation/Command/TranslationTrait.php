@@ -1,7 +1,4 @@
 <?php
-/**
- * Symfony，Component，Translation，命令，翻译特征
- */
 
 /*
  * This file is part of the Symfony package.

@@ -17,7 +17,6 @@ class AliasLoader
 
     /**
      * Indicates if a loader has been registered.
-	 * 指明加载器是否已被注册
      *
      * @var bool
      */
@@ -25,7 +24,6 @@ class AliasLoader
 
     /**
      * The namespace for all real-time facades.
-	 * 所有实时门面的命名空间
      *
      * @var string
      */
@@ -33,7 +31,6 @@ class AliasLoader
 
     /**
      * The singleton instance of the loader.
-	 * 加载器的单例实例
      *
      * @var \Illuminate\Foundation\AliasLoader
      */
@@ -41,7 +38,6 @@ class AliasLoader
 
     /**
      * Create a new AliasLoader instance.
-	 * 创建新的别名加载器实例
      *
      * @param  array  $aliases
      * @return void
@@ -53,7 +49,6 @@ class AliasLoader
 
     /**
      * Get or create the singleton alias loader instance.
-	 * 得到或创建别名加载器单例实例
      *
      * @param  array  $aliases
      * @return \Illuminate\Foundation\AliasLoader
@@ -73,14 +68,13 @@ class AliasLoader
 
     /**
      * Load a class alias if it is registered.
-	 * 如果类别名已注册，则装入该类别名。
      *
      * @param  string  $alias
      * @return bool|null
      */
     public function load($alias)
     {
-        if (static::$facadeNamespace && strpos($alias, static::$facadeNamespace) === 0) {
+        if (static::$facadeNamespace && str_starts_with($alias, static::$facadeNamespace)) {
             $this->loadFacade($alias);
 
             return true;
@@ -93,7 +87,6 @@ class AliasLoader
 
     /**
      * Load a real-time facade for the given alias.
-	 * 为给定别名加载实时facade
      *
      * @param  string  $alias
      * @return void
@@ -105,7 +98,6 @@ class AliasLoader
 
     /**
      * Ensure that the given alias has an existing real-time facade class.
-	 * 确保给定的别名具有现有的实时facade类
      *
      * @param  string  $alias
      * @return string
@@ -125,7 +117,6 @@ class AliasLoader
 
     /**
      * Format the facade stub with the proper namespace and class.
-	 * 使用适当的名称空间和类格式化facade存根
      *
      * @param  string  $alias
      * @param  string  $stub
@@ -146,7 +137,6 @@ class AliasLoader
 
     /**
      * Add an alias to the loader.
-	 * 向加载器添加别名
      *
      * @param  string  $alias
      * @param  string  $class
@@ -159,7 +149,6 @@ class AliasLoader
 
     /**
      * Register the loader on the auto-loader stack.
-	 * 在自动加载程序堆栈上注册加载程序
      *
      * @return void
      */
@@ -174,7 +163,6 @@ class AliasLoader
 
     /**
      * Prepend the load method to the auto-loader stack.
-	 * 将加载方法附加到自动加载程序堆栈中
      *
      * @return void
      */
@@ -185,7 +173,6 @@ class AliasLoader
 
     /**
      * Get the registered aliases.
-	 * 得到已注册别名
      *
      * @return array
      */
@@ -196,7 +183,6 @@ class AliasLoader
 
     /**
      * Set the registered aliases.
-	 * 设置已注册别名
      *
      * @param  array  $aliases
      * @return void
@@ -208,7 +194,6 @@ class AliasLoader
 
     /**
      * Indicates if the loader has been registered.
-	 * 指明加载程序是否已注册
      *
      * @return bool
      */
@@ -219,7 +204,6 @@ class AliasLoader
 
     /**
      * Set the "registered" state of the loader.
-	 * 设置加载器的"注册"状态
      *
      * @param  bool  $value
      * @return void
@@ -231,7 +215,6 @@ class AliasLoader
 
     /**
      * Set the real-time facade namespace.
-	 * 设置实时门面命名空间
      *
      * @param  string  $namespace
      * @return void
@@ -243,7 +226,6 @@ class AliasLoader
 
     /**
      * Set the value of the singleton alias loader.
-	 * 设置单例别名加载器的值
      *
      * @param  \Illuminate\Foundation\AliasLoader  $loader
      * @return void
@@ -255,7 +237,6 @@ class AliasLoader
 
     /**
      * Clone method.
-	 * 克隆方法
      *
      * @return void
      */

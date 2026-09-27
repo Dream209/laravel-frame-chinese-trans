@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * Monolog，Formatter，Line 格式化
- */
-
 /*
  * This file is part of the Monolog package.
  *
@@ -19,7 +15,6 @@ use Monolog\Utils;
 
 /**
  * Formats incoming records into a one-line string
- * 将传入的记录格式化为一行字符串
  *
  * This is especially useful for logging to files
  *

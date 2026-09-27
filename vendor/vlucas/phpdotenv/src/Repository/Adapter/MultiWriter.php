@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，Repository，适配器，多写入
- */
 
 declare(strict_types=1);
 
@@ -11,7 +8,6 @@ final class MultiWriter implements WriterInterface
 {
     /**
      * The set of writers to use.
-	 * 要使用的书写器的集合
      *
      * @var \Dotenv\Repository\Adapter\WriterInterface[]
      */
@@ -19,7 +15,6 @@ final class MultiWriter implements WriterInterface
 
     /**
      * Create a new multi-writer instance.
-	 * 创建一个新的多写入器实例
      *
      * @param \Dotenv\Repository\Adapter\WriterInterface[] $writers
      *
@@ -32,7 +27,6 @@ final class MultiWriter implements WriterInterface
 
     /**
      * Write to an environment variable, if possible.
-	 * 如果可能的话，写入环境变量。
      *
      * @param non-empty-string $name
      * @param string           $value
@@ -52,7 +46,6 @@ final class MultiWriter implements WriterInterface
 
     /**
      * Delete an environment variable, if possible.
-	 * 如果可能，请删除环境变量。
      *
      * @param non-empty-string $name
      *

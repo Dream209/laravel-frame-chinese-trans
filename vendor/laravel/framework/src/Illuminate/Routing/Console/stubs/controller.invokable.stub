@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，路由，存根，控制器，需要根据实际修改
- */
 
 namespace {{ namespace }};
 
@@ -12,7 +9,6 @@ class {{ class }} extends Controller
 {
     /**
      * Handle the incoming request.
-	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response

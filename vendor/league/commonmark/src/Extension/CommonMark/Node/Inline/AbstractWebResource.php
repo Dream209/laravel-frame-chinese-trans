@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，扩展，共用标志，节点，内联，摘要 Web资源
- */
 
 declare(strict_types=1);
 

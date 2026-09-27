@@ -1,7 +1,4 @@
 <?php
-/**
- * NunoMaduro，Collision，适配器，Laravel，检查员
- */
 
 declare(strict_types=1);
 

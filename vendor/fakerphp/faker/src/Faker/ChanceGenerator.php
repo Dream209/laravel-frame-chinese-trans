@@ -1,7 +1,4 @@
 <?php
-/**
- * Faker，机会生成器
- */
 
 namespace Faker;
 
@@ -10,7 +7,6 @@ use Faker\Extension\Extension;
 /**
  * This generator returns a default value for all called properties
  * and methods. It works with Faker\Generator::optional().
- * 这个生成器返回所有被称为属性和方法的默认值。
  *
  * @mixin Generator
  */
@@ -37,7 +33,6 @@ class ChanceGenerator
 
     /**
      * Catch and proxy all generator calls but return only valid values
-	 * 捕获和代理所有生成器调用,但只返回有效值
      *
      * @param string $attribute
      *

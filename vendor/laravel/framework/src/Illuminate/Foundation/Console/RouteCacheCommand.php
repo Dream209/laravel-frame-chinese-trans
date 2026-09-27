@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，route:cache 路由缓存命令
- */
 
 namespace Illuminate\Foundation\Console;
 
@@ -9,20 +6,31 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\RouteCollection;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'route:cache')]
 class RouteCacheCommand extends Command
 {
     /**
      * The console command name.
-	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'route:cache';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'route:cache';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -30,7 +38,6 @@ class RouteCacheCommand extends Command
 
     /**
      * The filesystem instance.
-	 * 文件系统实例
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
@@ -38,7 +45,6 @@ class RouteCacheCommand extends Command
 
     /**
      * Create a new route command instance.
-	 * 创建新的路由命令实例
      *
      * @param  \Illuminate\Filesystem\Filesystem  $files
      * @return void
@@ -52,18 +58,17 @@ class RouteCacheCommand extends Command
 
     /**
      * Execute the console command.
-	 * 执行控制台命令
      *
      * @return void
      */
     public function handle()
     {
-        $this->call('route:clear');
+        $this->callSilent('route:clear');
 
         $routes = $this->getFreshApplicationRoutes();
 
         if (count($routes) === 0) {
-            return $this->error("Your application doesn't have any routes.");
+            return $this->components->error("Your application doesn't have any routes.");
         }
 
         foreach ($routes as $route) {
@@ -74,12 +79,11 @@ class RouteCacheCommand extends Command
             $this->laravel->getCachedRoutesPath(), $this->buildRouteCacheFile($routes)
         );
 
-        $this->info('Routes cached successfully!');
+        $this->components->info('Routes cached successfully.');
     }
 
     /**
      * Boot a fresh copy of the application and get the routes.
-	 * 启动应用程序的新副本并获取路由
      *
      * @return \Illuminate\Routing\RouteCollection
      */
@@ -93,7 +97,6 @@ class RouteCacheCommand extends Command
 
     /**
      * Get a fresh application instance.
-	 * 获取一个新的应用程序实例
      *
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -106,7 +109,6 @@ class RouteCacheCommand extends Command
 
     /**
      * Build the route cache file.
-	 * 构建路由缓存文件
      *
      * @param  \Illuminate\Routing\RouteCollection  $routes
      * @return string

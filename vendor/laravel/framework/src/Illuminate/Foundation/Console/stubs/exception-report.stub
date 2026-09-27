@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，异常报告
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }} extends Exception
 {
     /**
      * Report the exception.
-	 * 报告异常
      *
      * @return bool|null
      */

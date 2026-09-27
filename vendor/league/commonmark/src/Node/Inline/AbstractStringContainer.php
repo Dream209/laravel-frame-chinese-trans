@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，节点，内联，抽象字符串容器
- */
 
 declare(strict_types=1);
 

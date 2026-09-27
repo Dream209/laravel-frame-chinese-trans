@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，Http，异常，维护模式异常
+ * App, 基础, Http, 中间件, 维护模式异常
  */
 
 namespace Illuminate\Foundation\Http\Exceptions;
@@ -17,7 +17,6 @@ class MaintenanceModeException extends ServiceUnavailableHttpException
 {
     /**
      * When the application was put in maintenance mode.
-	 * 当应用程序处于维护模式时
      *
      * @var \Illuminate\Support\Carbon
      */
@@ -25,7 +24,6 @@ class MaintenanceModeException extends ServiceUnavailableHttpException
 
     /**
      * The number of seconds to wait before retrying.
-	 * 重试前等待的秒数
      *
      * @var int
      */
@@ -33,7 +31,6 @@ class MaintenanceModeException extends ServiceUnavailableHttpException
 
     /**
      * When the application should next be available.
-	 * 应用程序下次可用的时间
      *
      * @var \Illuminate\Support\Carbon
      */
@@ -41,7 +38,6 @@ class MaintenanceModeException extends ServiceUnavailableHttpException
 
     /**
      * Create a new exception instance.
-	 * 创建新的异常实例
      *
      * @param  int  $time
      * @param  int|null  $retryAfter

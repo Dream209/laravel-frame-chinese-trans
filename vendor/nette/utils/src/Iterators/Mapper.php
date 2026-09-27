@@ -1,7 +1,4 @@
 <?php
-/**
- * Nette，迭代器，映射
- */
 
 /**
  * This file is part of the Nette Framework (https://nette.org)
@@ -13,9 +10,8 @@ declare(strict_types=1);
 namespace Nette\Iterators;
 
 
-
 /**
- * Applies the callback to the elements of the inner iterator.
+ * @deprecated use Nette\Utils\Iterables::map()
  */
 class Mapper extends \IteratorIterator
 {
@@ -30,8 +26,7 @@ class Mapper extends \IteratorIterator
 	}
 
 
-	#[\ReturnTypeWillChange]
-	public function current()
+	public function current(): mixed
 	{
 		return ($this->callback)(parent::current(), parent::key());
 	}

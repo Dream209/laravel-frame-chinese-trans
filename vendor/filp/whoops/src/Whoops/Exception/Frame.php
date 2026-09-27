@@ -1,9 +1,5 @@
 <?php
 /**
- * Whoops，异常，框架
- */
-
-/**
  * Whoops - php errors for cool kids
  * @author Filipe Dobreira <http://github.com/filp>
  */
@@ -56,7 +52,6 @@ class Frame implements Serializable
         // @todo: This can be made more reliable by checking if we've entered
         // eval() in a previous trace, but will need some more work on the upper
         // trace collector(s).
-		// 检查这个帧是否发生在eval（）中。
         if (preg_match('/^(.*)\((\d+)\) : (?:eval\(\)\'d|assert) code$/', $file, $matches)) {
             $file = $this->frame['file'] = $matches[1];
             $this->frame['line'] = (int) $matches[2];
@@ -109,7 +104,6 @@ class Frame implements Serializable
     /**
      * Returns the full contents of the file for this frame,
      * if it's known.
-	 * 返回该框架文件的完整内容，如果知道的话。
      * @return string|null
      */
     public function getFileContents()
@@ -136,7 +130,6 @@ class Frame implements Serializable
      * Adds a comment to this frame, that can be received and
      * used by other handlers. For example, the PrettyPage handler
      * can attach these comments under the code for each frame.
-	 * 为该框架添加一条评论，其他处理器可以接收并使用。例如，PrettyPage 处理器可以在每个框架的代码下方附加这些评论。
      *
      * An interesting use for this would be, for example, code analysis
      * & annotations.
@@ -156,7 +149,6 @@ class Frame implements Serializable
      * Returns all comments for this frame. Optionally allows
      * a filter to only retrieve comments from a specific
      * context.
-	 * 返回此框架下的所有评论。可选地允许使用过滤器，仅获取特定上下文中的评论。
      *
      * @param  string  $filter
      * @return array[]
@@ -177,7 +169,6 @@ class Frame implements Serializable
     /**
      * Returns the array containing the raw frame data from which
      * this Frame object was built
-	 * 返回包含原始框架数据的数组，建立了这个框架对象。
      *
      * @return array
      */
@@ -189,7 +180,6 @@ class Frame implements Serializable
     /**
      * Returns the contents of the file for this frame as an
      * array of lines, and optionally as a clamped range of lines.
-	 * 返回此帧文件的内容，作为一行行的数组，并可选择性地返回一个限定范围的行。
      *
      * NOTE: lines are 0-indexed
      *
@@ -288,7 +278,6 @@ class Frame implements Serializable
 
     /**
      * Compares Frame against one another
-	 * 比较框架
      * @param  Frame $frame
      * @return bool
      */
@@ -302,7 +291,6 @@ class Frame implements Serializable
 
     /**
      * Returns whether this frame belongs to the application or not.
-	 * 返回此帧是否属于应用程序
      *
      * @return boolean
      */
@@ -313,7 +301,6 @@ class Frame implements Serializable
 
     /**
      * Mark as an frame belonging to the application.
-	 * 标记为属于应用程序的框架
      *
      * @param boolean $application
      */

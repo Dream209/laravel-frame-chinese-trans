@@ -1,7 +1,4 @@
 <?php
-/**
- * League，CommonMark，事件，文档渲染事件
- */
 
 /*
  * This file is part of the league/commonmark package.

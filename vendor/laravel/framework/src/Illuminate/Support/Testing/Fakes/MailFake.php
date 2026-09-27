@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，支持，测试，假装，假邮件
- */
 
 namespace Illuminate\Support\Testing\Fakes;
 
@@ -20,7 +17,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * The mailer currently being used to send a message.
-	 * 当前用于发送邮件的邮件器
      *
      * @var string
      */
@@ -28,7 +24,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * All of the mailables that have been sent.
-	 * 所有已发送的邮件
      *
      * @var array
      */
@@ -36,7 +31,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * All of the mailables that have been queued.
-	 * 已排队的所有可邮件
      *
      * @var array
      */
@@ -44,7 +38,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert if a mailable was sent based on a truth-test callback.
-	 * 判断邮件是否基于真值测试回调发送
      *
      * @param  string|\Closure  $mailable
      * @param  callable|int|null  $callback
@@ -72,7 +65,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert if a mailable was sent a number of times.
-	 * 判断邮件是否发送了多次
      *
      * @param  string  $mailable
      * @param  int  $times
@@ -90,7 +82,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Determine if a mailable was not sent or queued to be sent based on a truth-test callback.
-	 * 根据真值测试回调确定是否未发送或排队等待发送可邮件
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -104,7 +95,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Determine if a mailable was not sent based on a truth-test callback.
-	 * 根据真值测试回调确定是否未发送可邮件
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -122,7 +112,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert that no mailables were sent or queued to be sent.
-	 * 断言没有发送邮件或排队等待发送邮件
      *
      * @return void
      */
@@ -134,22 +123,20 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert that no mailables were sent.
-	 * 断言没有发送邮件
      *
      * @return void
      */
     public function assertNothingSent()
     {
-        $mailableNames = collect($this->mailables)->map(function ($mailable) {
-            return get_class($mailable);
-        })->join(', ');
+        $mailableNames = collect($this->mailables)->map(
+            fn ($mailable) => get_class($mailable)
+        )->join(', ');
 
         PHPUnit::assertEmpty($this->mailables, 'The following mailables were sent unexpectedly: '.$mailableNames);
     }
 
     /**
      * Assert if a mailable was queued based on a truth-test callback.
-	 * 判断是否根据真值测试回调对可邮件进行了排队
      *
      * @param  string|\Closure  $mailable
      * @param  callable|int|null  $callback
@@ -171,7 +158,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert if a mailable was queued a number of times.
-	 * 判断可邮件是否排队多次
      *
      * @param  string  $mailable
      * @param  int  $times
@@ -189,7 +175,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Determine if a mailable was not queued based on a truth-test callback.
-	 * 根据真值测试回调确定可邮件是否未排队
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -207,22 +192,20 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Assert that no mailables were queued.
-	 * 断言没有可发送邮件排队
      *
      * @return void
      */
     public function assertNothingQueued()
     {
-        $mailableNames = collect($this->queuedMailables)->map(function ($mailable) {
-            return get_class($mailable);
-        })->join(', ');
+        $mailableNames = collect($this->queuedMailables)->map(
+            fn ($mailable) => get_class($mailable)
+        )->join(', ');
 
         PHPUnit::assertEmpty($this->queuedMailables, 'The following mailables were queued unexpectedly: '.$mailableNames);
     }
 
     /**
      * Get all of the mailables matching a truth-test callback.
-	 * 获取与真值测试回调匹配的所有邮件
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -236,18 +219,13 @@ class MailFake implements Factory, Mailer, MailQueue
             return collect();
         }
 
-        $callback = $callback ?: function () {
-            return true;
-        };
+        $callback = $callback ?: fn () => true;
 
-        return $this->mailablesOf($mailable)->filter(function ($mailable) use ($callback) {
-            return $callback($mailable);
-        });
+        return $this->mailablesOf($mailable)->filter(fn ($mailable) => $callback($mailable));
     }
 
     /**
      * Determine if the given mailable has been sent.
-	 * 确定给定的邮件是否已发送
      *
      * @param  string  $mailable
      * @return bool
@@ -259,7 +237,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Get all of the queued mailables matching a truth-test callback.
-	 * 获取与真值测试回调匹配的所有排队邮件
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -273,18 +250,13 @@ class MailFake implements Factory, Mailer, MailQueue
             return collect();
         }
 
-        $callback = $callback ?: function () {
-            return true;
-        };
+        $callback = $callback ?: fn () => true;
 
-        return $this->queuedMailablesOf($mailable)->filter(function ($mailable) use ($callback) {
-            return $callback($mailable);
-        });
+        return $this->queuedMailablesOf($mailable)->filter(fn ($mailable) => $callback($mailable));
     }
 
     /**
      * Determine if the given mailable has been queued.
-	 * 确定给定的可邮件是否已排队
      *
      * @param  string  $mailable
      * @return bool
@@ -296,35 +268,28 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Get all of the mailed mailables for a given type.
-	 * 获取给定类型的所有已发送邮件
      *
      * @param  string  $type
      * @return \Illuminate\Support\Collection
      */
     protected function mailablesOf($type)
     {
-        return collect($this->mailables)->filter(function ($mailable) use ($type) {
-            return $mailable instanceof $type;
-        });
+        return collect($this->mailables)->filter(fn ($mailable) => $mailable instanceof $type);
     }
 
     /**
      * Get all of the mailed mailables for a given type.
-	 * 获取给定类型的所有已发送邮件
      *
      * @param  string  $type
      * @return \Illuminate\Support\Collection
      */
     protected function queuedMailablesOf($type)
     {
-        return collect($this->queuedMailables)->filter(function ($mailable) use ($type) {
-            return $mailable instanceof $type;
-        });
+        return collect($this->queuedMailables)->filter(fn ($mailable) => $mailable instanceof $type);
     }
 
     /**
      * Get a mailer instance by name.
-	 * 按名称获取邮件实例
      *
      * @param  string|null  $name
      * @return \Illuminate\Contracts\Mail\Mailer
@@ -338,7 +303,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Begin the process of mailing a mailable class instance.
-	 * 开始邮寄可邮寄类实例的过程
      *
      * @param  mixed  $users
      * @return \Illuminate\Mail\PendingMail
@@ -350,7 +314,17 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Begin the process of mailing a mailable class instance.
-	 * 开始邮寄可邮寄类实例的过程
+     *
+     * @param  mixed  $users
+     * @return \Illuminate\Mail\PendingMail
+     */
+    public function cc($users)
+    {
+        return (new PendingMailFake($this))->cc($users);
+    }
+
+    /**
+     * Begin the process of mailing a mailable class instance.
      *
      * @param  mixed  $users
      * @return \Illuminate\Mail\PendingMail
@@ -362,7 +336,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Send a new message with only a raw text part.
-	 * 发送一个只有原始文本部分的新消息
      *
      * @param  string  $text
      * @param  \Closure|string  $callback
@@ -375,7 +348,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Send a new message using a view.
-	 * 使用视图发送新消息
      *
      * @param  \Illuminate\Contracts\Mail\Mailable|string|array  $view
      * @param  array  $data
@@ -401,7 +373,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Queue a new e-mail message for sending.
-	 * 将要发送的新电子邮件排队
      *
      * @param  \Illuminate\Contracts\Mail\Mailable|string|array  $view
      * @param  string|null  $queue
@@ -422,7 +393,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Queue a new e-mail message for sending after (n) seconds.
-	 * 等待(n)秒后发送新的电子邮件
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
      * @param  \Illuminate\Contracts\Mail\Mailable|string|array  $view
@@ -436,7 +406,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Get the array of failed recipients.
-	 * 获取失败收件人的数组
      *
      * @return array
      */
@@ -447,7 +416,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Infer mailable class using reflection if a typehinted closure is passed to assertion.
-	 * 如果将类型暗示闭包传递给断言，则使用反射推断可投递类。
      *
      * @param  string|\Closure  $mailable
      * @param  callable|null  $callback
@@ -464,7 +432,6 @@ class MailFake implements Factory, Mailer, MailQueue
 
     /**
      * Forget all of the resolved mailer instances.
-	 * 忘记所有已解析的邮件实例
      *
      * @return $this
      */

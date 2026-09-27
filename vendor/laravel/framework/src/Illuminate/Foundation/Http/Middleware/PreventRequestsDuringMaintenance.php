@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，基础，Http，中间件，维护期间的预防性请求
+ * Illuminate, 基础, Http, 中间件, 维护期间的预防性请求
  */
 
 namespace Illuminate\Foundation\Http\Middleware;
@@ -14,7 +14,6 @@ class PreventRequestsDuringMaintenance
 {
     /**
      * The application implementation.
-	 * 应用实现
      *
      * @var \Illuminate\Contracts\Foundation\Application
      */
@@ -22,15 +21,13 @@ class PreventRequestsDuringMaintenance
 
     /**
      * The URIs that should be accessible while maintenance mode is enabled.
-	 * 在启用维护模式时应该可以访问的URI
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $except = [];
 
     /**
      * Create a new middleware instance.
-	 * 创建新的中间件实例
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @return void
@@ -42,7 +39,6 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Handle an incoming request.
-	 * 处理传入请求
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
@@ -52,8 +48,8 @@ class PreventRequestsDuringMaintenance
      */
     public function handle($request, Closure $next)
     {
-        if ($this->app->isDownForMaintenance()) {
-            $data = json_decode(file_get_contents($this->app->storagePath().'/framework/down'), true);
+        if ($this->app->maintenanceMode()->active()) {
+            $data = $this->app->maintenanceMode()->data();
 
             if (isset($data['secret']) && $request->path() === $data['secret']) {
                 return $this->bypassResponse($data['secret']);
@@ -95,7 +91,6 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Determine if the incoming request has a maintenance mode bypass cookie.
-	 * 确定传入请求是否具有维护模式绕过cookie
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  array  $data
@@ -113,14 +108,13 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Determine if the request has a URI that should be accessible in maintenance mode.
-	 * 确定请求是否具有在维护模式下可访问的URI
      *
      * @param  \Illuminate\Http\Request  $request
      * @return bool
      */
     protected function inExceptArray($request)
     {
-        foreach ($this->except as $except) {
+        foreach ($this->getExcludedPaths() as $except) {
             if ($except !== '/') {
                 $except = trim($except, '/');
             }
@@ -135,7 +129,6 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Redirect the user back to the root of the application with a maintenance mode bypass cookie.
-	 * 使用维护模式旁路cookie将用户重定向到应用程序的根目录
      *
      * @param  string  $secret
      * @return \Illuminate\Http\RedirectResponse
@@ -149,7 +142,6 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Get the headers that should be sent with the response.
-	 * 获取应该随响应一起发送的标头
      *
      * @param  array  $data
      * @return array
@@ -167,7 +159,6 @@ class PreventRequestsDuringMaintenance
 
     /**
      * Get the URIs that should be accessible even when maintenance mode is enabled.
-	 * 获取即使在启用维护模式时也应该可以访问的URI
      *
      * @return array
      */

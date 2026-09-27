@@ -1,6 +1,6 @@
 <?php
 /**
- * Illuminate，路由，路由注册器
+ * Illuminate，路由，路线注册
  */
 
 namespace Illuminate\Routing;
@@ -12,29 +12,32 @@ use Illuminate\Support\Reflector;
 use InvalidArgumentException;
 
 /**
+ * @method \Illuminate\Routing\Route any(string $uri, \Closure|array|string|null $action = null)
+ * @method \Illuminate\Routing\Route delete(string $uri, \Closure|array|string|null $action = null)
  * @method \Illuminate\Routing\Route get(string $uri, \Closure|array|string|null $action = null)
+ * @method \Illuminate\Routing\Route options(string $uri, \Closure|array|string|null $action = null)
+ * @method \Illuminate\Routing\Route patch(string $uri, \Closure|array|string|null $action = null)
  * @method \Illuminate\Routing\Route post(string $uri, \Closure|array|string|null $action = null)
  * @method \Illuminate\Routing\Route put(string $uri, \Closure|array|string|null $action = null)
- * @method \Illuminate\Routing\Route delete(string $uri, \Closure|array|string|null $action = null)
- * @method \Illuminate\Routing\Route patch(string $uri, \Closure|array|string|null $action = null)
- * @method \Illuminate\Routing\Route options(string $uri, \Closure|array|string|null $action = null)
- * @method \Illuminate\Routing\Route any(string $uri, \Closure|array|string|null $action = null)
  * @method \Illuminate\Routing\RouteRegistrar as(string $value)
  * @method \Illuminate\Routing\RouteRegistrar controller(string $controller)
  * @method \Illuminate\Routing\RouteRegistrar domain(string $value)
  * @method \Illuminate\Routing\RouteRegistrar middleware(array|string|null $middleware)
  * @method \Illuminate\Routing\RouteRegistrar name(string $value)
  * @method \Illuminate\Routing\RouteRegistrar namespace(string|null $value)
- * @method \Illuminate\Routing\RouteRegistrar prefix(string  $prefix)
+ * @method \Illuminate\Routing\RouteRegistrar prefix(string $prefix)
  * @method \Illuminate\Routing\RouteRegistrar scopeBindings()
- * @method \Illuminate\Routing\RouteRegistrar where(array  $where)
- * @method \Illuminate\Routing\RouteRegistrar withoutMiddleware(array|string  $middleware)
+ * @method \Illuminate\Routing\RouteRegistrar where(array $where)
+ * @method \Illuminate\Routing\RouteRegistrar withoutMiddleware(array|string $middleware)
+ * @method \Illuminate\Routing\RouteRegistrar withoutScopedBindings()
  */
 class RouteRegistrar
 {
+    use CreatesRegularExpressionRouteConstraints;
+
     /**
      * The router instance.
-	 * 路由实例
+	 * 路由器实例
      *
      * @var \Illuminate\Routing\Router
      */
@@ -50,7 +53,6 @@ class RouteRegistrar
 
     /**
      * The methods to dynamically pass through to the router.
-	 * 动态传递给路由器的方法
      *
      * @var string[]
      */
@@ -60,7 +62,6 @@ class RouteRegistrar
 
     /**
      * The attributes that can be set through this class.
-	 * 可以通过该类设置的属性
      *
      * @var string[]
      */
@@ -79,7 +80,6 @@ class RouteRegistrar
 
     /**
      * The attributes that are aliased.
-	 * 使用别名的属性
      *
      * @var array
      */
@@ -91,7 +91,6 @@ class RouteRegistrar
 
     /**
      * Create a new route registrar instance.
-	 * 创建一个新的路由注册器实例
      *
      * @param  \Illuminate\Routing\Router  $router
      * @return void
@@ -103,7 +102,6 @@ class RouteRegistrar
 
     /**
      * Set the value for a given attribute.
-	 * 设置给定属性的值
      *
      * @param  string  $key
      * @param  mixed  $value
@@ -138,7 +136,6 @@ class RouteRegistrar
 
     /**
      * Route a resource to a controller.
-	 * 将资源路由到控制器
      *
      * @param  string  $name
      * @param  string  $controller
@@ -152,7 +149,6 @@ class RouteRegistrar
 
     /**
      * Route an API resource to a controller.
-	 * 将API资源路由到控制器
      *
      * @param  string  $name
      * @param  string  $controller
@@ -165,20 +161,46 @@ class RouteRegistrar
     }
 
     /**
-     * Create a route group with shared attributes.
-	 * 创建具有共享属性的路由组
+     * Route a singleton resource to a controller.
      *
-     * @param  \Closure|string  $callback
-     * @return void
+     * @param  string  $name
+     * @param  string  $controller
+     * @param  array  $options
+     * @return \Illuminate\Routing\PendingSingletonResourceRegistration
+     */
+    public function singleton($name, $controller, array $options = [])
+    {
+        return $this->router->singleton($name, $controller, $this->attributes + $options);
+    }
+
+    /**
+     * Route an API singleton resource to a controller.
+     *
+     * @param  string  $name
+     * @param  string  $controller
+     * @param  array  $options
+     * @return \Illuminate\Routing\PendingSingletonResourceRegistration
+     */
+    public function apiSingleton($name, $controller, array $options = [])
+    {
+        return $this->router->apiSingleton($name, $controller, $this->attributes + $options);
+    }
+
+    /**
+     * Create a route group with shared attributes.
+     *
+     * @param  \Closure|array|string  $callback
+     * @return $this
      */
     public function group($callback)
     {
         $this->router->group($this->attributes, $callback);
+
+        return $this;
     }
 
     /**
      * Register a new route with the given verbs.
-	 * 用给定的动词注册一条新路线
      *
      * @param  array|string  $methods
      * @param  string  $uri
@@ -192,7 +214,6 @@ class RouteRegistrar
 
     /**
      * Register a new route with the router.
-	 * 向路由器注册一条新路由
      *
      * @param  string  $method
      * @param  string  $uri
@@ -210,7 +231,6 @@ class RouteRegistrar
 
     /**
      * Compile the action into an array including the attributes.
-	 * 将动作编译成包含属性的数组
      *
      * @param  \Closure|array|string|null  $action
      * @return array

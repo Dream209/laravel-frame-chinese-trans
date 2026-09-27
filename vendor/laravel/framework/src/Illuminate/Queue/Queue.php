@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，队列，队列抽象类
- */
 
 namespace Illuminate\Queue;
 
@@ -21,7 +18,6 @@ abstract class Queue
 
     /**
      * The IoC container instance.
-	 * IoC容器实例
      *
      * @var \Illuminate\Container\Container
      */
@@ -29,7 +25,6 @@ abstract class Queue
 
     /**
      * The connection name for the queue.
-	 * 队列的连接名称
      *
      * @var string
      */
@@ -37,7 +32,6 @@ abstract class Queue
 
     /**
      * Indicates that jobs should be dispatched after all database transactions have committed.
-	 * 指示应在所有数据库事务提交后分派作业
      *
      * @return $this
      */
@@ -45,7 +39,6 @@ abstract class Queue
 
     /**
      * The create payload callbacks.
-	 * 创建有效负载回调
      *
      * @var callable[]
      */
@@ -53,7 +46,6 @@ abstract class Queue
 
     /**
      * Push a new job onto the queue.
-	 * 将新作业推送到队列中
      *
      * @param  string  $queue
      * @param  string  $job
@@ -66,8 +58,7 @@ abstract class Queue
     }
 
     /**
-     * Push a new job onto the queue after a delay.
-	 * 在延迟后将新作业推入队列
+     * Push a new job onto a specific queue after (n) seconds.
      *
      * @param  string  $queue
      * @param  \DateTimeInterface|\DateInterval|int  $delay
@@ -82,7 +73,6 @@ abstract class Queue
 
     /**
      * Push an array of jobs onto the queue.
-	 * 将一组作业推入队列
      *
      * @param  array  $jobs
      * @param  mixed  $data
@@ -98,7 +88,6 @@ abstract class Queue
 
     /**
      * Create a payload string from the given job and data.
-	 * 根据给定的作业和数据创建有效负载字符串
      *
      * @param  \Closure|string|object  $job
      * @param  string  $queue
@@ -113,11 +102,11 @@ abstract class Queue
             $job = CallQueuedClosure::create($job);
         }
 
-        $payload = json_encode($this->createPayloadArray($job, $queue, $data), \JSON_UNESCAPED_UNICODE);
+        $payload = json_encode($value = $this->createPayloadArray($job, $queue, $data), \JSON_UNESCAPED_UNICODE);
 
-        if (JSON_ERROR_NONE !== json_last_error()) {
+        if (json_last_error() !== JSON_ERROR_NONE) {
             throw new InvalidPayloadException(
-                'Unable to JSON encode payload. Error code: '.json_last_error()
+                'Unable to JSON encode payload. Error code: '.json_last_error(), $value
             );
         }
 
@@ -126,7 +115,6 @@ abstract class Queue
 
     /**
      * Create a payload array from the given job and data.
-	 * 根据给定的作业和数据创建有效负载数组
      *
      * @param  string|object  $job
      * @param  string  $queue
@@ -142,7 +130,6 @@ abstract class Queue
 
     /**
      * Create a payload for an object-based queue handler.
-	 * 为基于对象的队列处理程序创建有效负载
      *
      * @param  object  $job
      * @param  string  $queue
@@ -180,7 +167,6 @@ abstract class Queue
 
     /**
      * Get the display name for the given job.
-	 * 得到给定作业的显示名称
      *
      * @param  object  $job
      * @return string
@@ -193,7 +179,6 @@ abstract class Queue
 
     /**
      * Get the backoff for an object-based queue handler.
-	 * 得到基于对象的队列处理程序的后退
      *
      * @param  mixed  $job
      * @return mixed
@@ -217,7 +202,6 @@ abstract class Queue
 
     /**
      * Get the expiration timestamp for an object-based queue handler.
-	 * 得到基于对象的队列处理程序的过期时间戳
      *
      * @param  mixed  $job
      * @return mixed
@@ -236,7 +220,6 @@ abstract class Queue
 
     /**
      * Determine if the job should be encrypted.
-	 * 确定是否应该加密作业
      *
      * @param  object  $job
      * @return bool
@@ -252,7 +235,6 @@ abstract class Queue
 
     /**
      * Create a typical, string based queue payload array.
-	 * 创建一个典型的、基于字符串的队列有效负载数组。
      *
      * @param  string  $job
      * @param  string  $queue
@@ -276,7 +258,6 @@ abstract class Queue
 
     /**
      * Register a callback to be executed when creating job payloads.
-	 * 注册一个回调，以便在创建作业有效负载时执行。
      *
      * @param  callable|null  $callback
      * @return void
@@ -292,7 +273,6 @@ abstract class Queue
 
     /**
      * Create the given payload using any registered payload hooks.
-	 * 使用任何已注册的有效负载钩子创建给定的有效负载
      *
      * @param  string  $queue
      * @param  array  $payload
@@ -302,9 +282,7 @@ abstract class Queue
     {
         if (! empty(static::$createPayloadCallbacks)) {
             foreach (static::$createPayloadCallbacks as $callback) {
-                $payload = array_merge($payload, call_user_func(
-                    $callback, $this->getConnectionName(), $queue, $payload
-                ));
+                $payload = array_merge($payload, $callback($this->getConnectionName(), $queue, $payload));
             }
         }
 
@@ -313,7 +291,6 @@ abstract class Queue
 
     /**
      * Enqueue a job using the given callback.
-	 * 使用给定的回调为作业排队
      *
      * @param  \Closure|string|object  $job
      * @param  string  $payload
@@ -342,14 +319,13 @@ abstract class Queue
 
     /**
      * Determine if the job should be dispatched after all database transactions have committed.
-	 * 确定是否应该在所有数据库事务提交后分派作业
      *
      * @param  \Closure|string|object  $job
      * @return bool
      */
     protected function shouldDispatchAfterCommit($job)
     {
-        if (is_object($job) && isset($job->afterCommit)) {
+        if (! $job instanceof Closure && is_object($job) && isset($job->afterCommit)) {
             return $job->afterCommit;
         }
 
@@ -362,7 +338,6 @@ abstract class Queue
 
     /**
      * Raise the job queued event.
-	 * 引发作业排队事件
      *
      * @param  string|int|null  $jobId
      * @param  \Closure|string|object  $job
@@ -377,7 +352,6 @@ abstract class Queue
 
     /**
      * Get the connection name for the queue.
-	 * 得到队列的连接名称
      *
      * @return string
      */
@@ -388,7 +362,6 @@ abstract class Queue
 
     /**
      * Set the connection name for the queue.
-	 * 设置队列的连接名称
      *
      * @param  string  $name
      * @return $this
@@ -402,7 +375,6 @@ abstract class Queue
 
     /**
      * Get the container instance being used by the connection.
-	 * 得到连接正在使用的容器实例
      *
      * @return \Illuminate\Container\Container
      */
@@ -413,7 +385,6 @@ abstract class Queue
 
     /**
      * Set the IoC container instance.
-	 * 设置IoC容器实例
      *
      * @param  \Illuminate\Container\Container  $container
      * @return void

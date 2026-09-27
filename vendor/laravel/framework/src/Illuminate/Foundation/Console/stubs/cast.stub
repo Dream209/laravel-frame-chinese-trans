@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，投射
- */
 
 namespace {{ namespace }};
 
@@ -11,7 +8,6 @@ class {{ class }} implements CastsAttributes
 {
     /**
      * Cast the given value.
-	 * 强制转换给定的值
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
      * @param  string  $key
@@ -26,7 +22,6 @@ class {{ class }} implements CastsAttributes
 
     /**
      * Prepare the given value for storage.
-	 * 为存储准备给定的值
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
      * @param  string  $key

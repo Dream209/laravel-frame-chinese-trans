@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，适配器，单元测试，模拟PHP单元集成维护Post条件
- */
 
 /**
  * Mockery (https://docs.mockery.io/)

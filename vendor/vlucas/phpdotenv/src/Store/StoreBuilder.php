@@ -1,7 +1,4 @@
 <?php
-/**
- * Dotenv，存储，存储建造者
- */
 
 declare(strict_types=1);
 
@@ -13,13 +10,11 @@ final class StoreBuilder
 {
     /**
      * The of default name.
-	 * 默认名称
      */
     private const DEFAULT_NAME = '.env';
 
     /**
      * The paths to search within.
-	 * 寻找内在的路径
      *
      * @var string[]
      */
@@ -27,7 +22,6 @@ final class StoreBuilder
 
     /**
      * The file names to search for.
-	 * 要搜索的文件名
      *
      * @var string[]
      */
@@ -35,7 +29,6 @@ final class StoreBuilder
 
     /**
      * Should file loading short circuit?
-	 * 文件加载应该短路吗
      *
      * @var bool
      */
@@ -43,7 +36,6 @@ final class StoreBuilder
 
     /**
      * The file encoding.
-	 * 文件编码
      *
      * @var string|null
      */
@@ -51,7 +43,6 @@ final class StoreBuilder
 
     /**
      * Create a new store builder instance.
-	 * 创建一个新的存储构建器实例
      *
      * @param string[]    $paths
      * @param string[]    $names
@@ -70,7 +61,6 @@ final class StoreBuilder
 
     /**
      * Create a new store builder instance with no names.
-	 * 创建一个没有名称的新存储构建器实例
      *
      * @return \Dotenv\Store\StoreBuilder
      */
@@ -81,7 +71,6 @@ final class StoreBuilder
 
     /**
      * Create a new store builder instance with the default name.
-	 * 使用默认名称创建新的存储构建器实例。
      *
      * @return \Dotenv\Store\StoreBuilder
      */
@@ -92,7 +81,6 @@ final class StoreBuilder
 
     /**
      * Creates a store builder with the given path added.
-	 * 创建添加了给定路径的存储构建器
      *
      * @param string $path
      *
@@ -105,7 +93,6 @@ final class StoreBuilder
 
     /**
      * Creates a store builder with the given name added.
-	 * 创建添加了给定名称的存储构建器
      *
      * @param string $name
      *
@@ -118,7 +105,6 @@ final class StoreBuilder
 
     /**
      * Creates a store builder with short circuit mode enabled.
-	 * 创建带有短路模式的存储器
      *
      * @return \Dotenv\Store\StoreBuilder
      */
@@ -129,7 +115,6 @@ final class StoreBuilder
 
     /**
      * Creates a store builder with the specified file encoding.
-	 * 使用指定的文件编码创建存储构建器
      *
      * @param string|null $fileEncoding
      *
@@ -142,7 +127,6 @@ final class StoreBuilder
 
     /**
      * Creates a new store instance.
-	 * 创建一个新的存储实例
      *
      * @return \Dotenv\Store\StoreInterface
      */

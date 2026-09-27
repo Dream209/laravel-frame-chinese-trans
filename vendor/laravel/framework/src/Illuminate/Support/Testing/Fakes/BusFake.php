@@ -1,11 +1,9 @@
 <?php
-/**
- * Illuminate，支持，测试，假装，假总线
- */
 
 namespace Illuminate\Support\Testing\Fakes;
 
 use Closure;
+use Illuminate\Bus\BatchRepository;
 use Illuminate\Bus\PendingBatch;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Support\Arr;
@@ -19,7 +17,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * The original Bus dispatcher implementation.
-	 * 原始总线调度程序实现
      *
      * @var \Illuminate\Contracts\Bus\QueueingDispatcher
      */
@@ -27,15 +24,27 @@ class BusFake implements QueueingDispatcher
 
     /**
      * The job types that should be intercepted instead of dispatched.
-	 * 应该拦截而不是分派的作业类型
      *
      * @var array
      */
-    protected $jobsToFake;
+    protected $jobsToFake = [];
+
+    /**
+     * The job types that should be dispatched instead of faked.
+     *
+     * @var array
+     */
+    protected $jobsToDispatch = [];
+
+    /**
+     * The fake repository to track batched jobs.
+     *
+     * @var \Illuminate\Bus\BatchRepository
+     */
+    protected $batchRepository;
 
     /**
      * The commands that have been dispatched.
-	 * 已调度的命令
      *
      * @var array
      */
@@ -43,7 +52,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * The commands that have been dispatched synchronously.
-	 * 已同步调度的命令
      *
      * @var array
      */
@@ -51,7 +59,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * The commands that have been dispatched after the response has been sent.
-	 * 在响应发送后已分派的命令
      *
      * @var array
      */
@@ -59,7 +66,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * The batches that have been dispatched.
-	 * 已发送的批次
      *
      * @var array
      */
@@ -67,22 +73,34 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Create a new bus fake instance.
-	 * 创建一个新的总线伪实例
      *
      * @param  \Illuminate\Contracts\Bus\QueueingDispatcher  $dispatcher
      * @param  array|string  $jobsToFake
+     * @param  \Illuminate\Bus\BatchRepository|null  $batchRepository
      * @return void
      */
-    public function __construct(QueueingDispatcher $dispatcher, $jobsToFake = [])
+    public function __construct(QueueingDispatcher $dispatcher, $jobsToFake = [], BatchRepository $batchRepository = null)
     {
         $this->dispatcher = $dispatcher;
-
         $this->jobsToFake = Arr::wrap($jobsToFake);
+        $this->batchRepository = $batchRepository ?: new BatchRepositoryFake;
+    }
+
+    /**
+     * Specify the jobs that should be dispatched instead of faked.
+     *
+     * @param  array|string  $jobsToDispatch
+     * @return void
+     */
+    public function except($jobsToDispatch)
+    {
+        $this->jobsToDispatch = array_merge($this->jobsToDispatch, Arr::wrap($jobsToDispatch));
+
+        return $this;
     }
 
     /**
      * Assert if a job was dispatched based on a truth-test callback.
-	 * 断言作业是否基于真值测试回调进行分派
      *
      * @param  string|\Closure  $command
      * @param  callable|int|null  $callback
@@ -108,17 +126,22 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was pushed a number of times.
-	 * 判断一个作业是否被推送了多次
      *
-     * @param  string  $command
+     * @param  string|\Closure  $command
      * @param  int  $times
      * @return void
      */
     public function assertDispatchedTimes($command, $times = 1)
     {
-        $count = $this->dispatched($command)->count() +
-                 $this->dispatchedAfterResponse($command)->count() +
-                 $this->dispatchedSync($command)->count();
+        $callback = null;
+
+        if ($command instanceof Closure) {
+            [$command, $callback] = [$this->firstClosureParameterType($command), $command];
+        }
+
+        $count = $this->dispatched($command, $callback)->count() +
+                 $this->dispatchedAfterResponse($command, $callback)->count() +
+                 $this->dispatchedSync($command, $callback)->count();
 
         PHPUnit::assertSame(
             $times, $count,
@@ -128,7 +151,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if a job was dispatched based on a truth-test callback.
-	 * 确定是否根据true-test回调分派了作业
      *
      * @param  string|\Closure  $command
      * @param  callable|null  $callback
@@ -150,7 +172,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert that no jobs were dispatched.
-	 * 断言没有分派作业
      *
      * @return void
      */
@@ -161,7 +182,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was explicitly dispatched synchronously based on a truth-test callback.
-	 * 断言作业是否基于真值测试回调显式地同步调度
      *
      * @param  string|\Closure  $command
      * @param  callable|int|null  $callback
@@ -185,15 +205,20 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was pushed synchronously a number of times.
-	 * 判断一个作业是否被同步推送了多次
      *
-     * @param  string  $command
+     * @param  string|\Closure  $command
      * @param  int  $times
      * @return void
      */
     public function assertDispatchedSyncTimes($command, $times = 1)
     {
-        $count = $this->dispatchedSync($command)->count();
+        $callback = null;
+
+        if ($command instanceof Closure) {
+            [$command, $callback] = [$this->firstClosureParameterType($command), $command];
+        }
+
+        $count = $this->dispatchedSync($command, $callback)->count();
 
         PHPUnit::assertSame(
             $times, $count,
@@ -203,7 +228,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if a job was dispatched based on a truth-test callback.
-	 * 确定是否根据true -test回调分派了作业
      *
      * @param  string|\Closure  $command
      * @param  callable|null  $callback
@@ -223,7 +247,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was dispatched after the response was sent based on a truth-test callback.
-	 * 根据truth-test回调发送响应后，判断是否分派了作业
      *
      * @param  string|\Closure  $command
      * @param  callable|int|null  $callback
@@ -247,15 +270,20 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was pushed after the response was sent a number of times.
-	 * 断言在发送响应多次后是否推送了作业
      *
-     * @param  string  $command
+     * @param  string|\Closure  $command
      * @param  int  $times
      * @return void
      */
     public function assertDispatchedAfterResponseTimes($command, $times = 1)
     {
-        $count = $this->dispatchedAfterResponse($command)->count();
+        $callback = null;
+
+        if ($command instanceof Closure) {
+            [$command, $callback] = [$this->firstClosureParameterType($command), $command];
+        }
+
+        $count = $this->dispatchedAfterResponse($command, $callback)->count();
 
         PHPUnit::assertSame(
             $times, $count,
@@ -265,7 +293,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if a job was dispatched based on a truth-test callback.
-	 * 确定是否根据true -test回调分派了作业
      *
      * @param  string|\Closure  $command
      * @param  callable|null  $callback
@@ -285,7 +312,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a chain of jobs was dispatched.
-	 * 判断是否分派了作业链
      *
      * @param  array  $expectedChain
      * @return void
@@ -327,7 +353,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Reset the chain properties to their default values on the job.
-	 * 在作业中将链属性重置为其默认值
      *
      * @param  mixed  $job
      * @return mixed
@@ -344,7 +369,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was dispatched with an empty chain based on a truth-test callback.
-	 * 判断作业是否使用基于真值测试回调的空链进行分派
      *
      * @param  string|\Closure  $command
      * @param  callable|null  $callback
@@ -366,7 +390,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert if a job was dispatched with chained jobs based on a truth-test callback.
-	 * 判断一个作业是否基于true -test回调被链式作业分配
      *
      * @param  string  $command
      * @param  array  $expectedChain
@@ -375,21 +398,18 @@ class BusFake implements QueueingDispatcher
      */
     protected function assertDispatchedWithChainOfObjects($command, $expectedChain, $callback)
     {
-        $chain = collect($expectedChain)->map(function ($job) {
-            return serialize($job);
-        })->all();
+        $chain = collect($expectedChain)->map(fn ($job) => serialize($job))->all();
 
         PHPUnit::assertTrue(
-            $this->dispatched($command, $callback)->filter(function ($job) use ($chain) {
-                return $job->chained == $chain;
-            })->isNotEmpty(),
+            $this->dispatched($command, $callback)->filter(
+                fn ($job) => $job->chained == $chain
+            )->isNotEmpty(),
             'The expected chain was not dispatched.'
         );
     }
 
     /**
      * Assert if a job was dispatched with chained jobs based on a truth-test callback.
-	 * 判断一个作业是否基于true-test回调被链式作业分配
      *
      * @param  string  $command
      * @param  array  $expectedChain
@@ -399,12 +419,12 @@ class BusFake implements QueueingDispatcher
     protected function assertDispatchedWithChainOfClasses($command, $expectedChain, $callback)
     {
         $matching = $this->dispatched($command, $callback)->map->chained->map(function ($chain) {
-            return collect($chain)->map(function ($job) {
-                return get_class(unserialize($job));
-            });
-        })->filter(function ($chain) use ($expectedChain) {
-            return $chain->all() === $expectedChain;
-        });
+            return collect($chain)->map(
+                fn ($job) => get_class(unserialize($job))
+            );
+        })->filter(
+            fn ($chain) => $chain->all() === $expectedChain
+        );
 
         PHPUnit::assertTrue(
             $matching->isNotEmpty(), 'The expected chain was not dispatched.'
@@ -413,21 +433,17 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if the given chain is entirely composed of objects.
-	 * 确定给定链是否完全由对象组成
      *
      * @param  array  $chain
      * @return bool
      */
     protected function isChainOfObjects($chain)
     {
-        return ! collect($chain)->contains(function ($job) {
-            return ! is_object($job);
-        });
+        return ! collect($chain)->contains(fn ($job) => ! is_object($job));
     }
 
     /**
      * Assert if a batch was dispatched based on a truth-test callback.
-	 * 判断批处理是否基于真值测试回调进行分派
      *
      * @param  callable  $callback
      * @return void
@@ -442,7 +458,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Assert the number of batches that have been dispatched.
-	 * 断言已分派的批的数量
      *
      * @param  int  $count
      * @return void
@@ -455,8 +470,17 @@ class BusFake implements QueueingDispatcher
     }
 
     /**
+     * Assert that no batched jobs were dispatched.
+     *
+     * @return void
+     */
+    public function assertNothingBatched()
+    {
+        PHPUnit::assertEmpty($this->batches, 'Batched jobs were dispatched unexpectedly.');
+    }
+
+    /**
      * Get all of the jobs matching a truth-test callback.
-	 * 获取所有符合真实测试回调的工作
      *
      * @param  string  $command
      * @param  callable|null  $callback
@@ -468,18 +492,13 @@ class BusFake implements QueueingDispatcher
             return collect();
         }
 
-        $callback = $callback ?: function () {
-            return true;
-        };
+        $callback = $callback ?: fn () => true;
 
-        return collect($this->commands[$command])->filter(function ($command) use ($callback) {
-            return $callback($command);
-        });
+        return collect($this->commands[$command])->filter(fn ($command) => $callback($command));
     }
 
     /**
      * Get all of the jobs dispatched synchronously matching a truth-test callback.
-	 * 获取与true-test回调相匹配的同步调度的所有作业
      *
      * @param  string  $command
      * @param  callable|null  $callback
@@ -491,18 +510,13 @@ class BusFake implements QueueingDispatcher
             return collect();
         }
 
-        $callback = $callback ?: function () {
-            return true;
-        };
+        $callback = $callback ?: fn () => true;
 
-        return collect($this->commandsSync[$command])->filter(function ($command) use ($callback) {
-            return $callback($command);
-        });
+        return collect($this->commandsSync[$command])->filter(fn ($command) => $callback($command));
     }
 
     /**
      * Get all of the jobs dispatched after the response was sent matching a truth-test callback.
-	 * 获取响应发送后与true-test回调相匹配的所有作业
      *
      * @param  string  $command
      * @param  callable|null  $callback
@@ -514,18 +528,13 @@ class BusFake implements QueueingDispatcher
             return collect();
         }
 
-        $callback = $callback ?: function () {
-            return true;
-        };
+        $callback = $callback ?: fn () => true;
 
-        return collect($this->commandsAfterResponse[$command])->filter(function ($command) use ($callback) {
-            return $callback($command);
-        });
+        return collect($this->commandsAfterResponse[$command])->filter(fn ($command) => $callback($command));
     }
 
     /**
      * Get all of the pending batches matching a truth-test callback.
-	 * 获取与true-test回调匹配的所有待处理批次
      *
      * @param  callable  $callback
      * @return \Illuminate\Support\Collection
@@ -536,14 +545,11 @@ class BusFake implements QueueingDispatcher
             return collect();
         }
 
-        return collect($this->batches)->filter(function ($batch) use ($callback) {
-            return $callback($batch);
-        });
+        return collect($this->batches)->filter(fn ($batch) => $callback($batch));
     }
 
     /**
      * Determine if there are any stored commands for a given class.
-	 * 确定是否有任何针对给定类的存储命令
      *
      * @param  string  $command
      * @return bool
@@ -555,7 +561,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if there are any stored commands for a given class.
-	 * 确定是否有任何针对给定类的存储命令
      *
      * @param  string  $command
      * @return bool
@@ -567,7 +572,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if there are any stored commands for a given class.
-	 * 确定是否有任何针对给定类的存储命令
      *
      * @param  string  $command
      * @return bool
@@ -579,7 +583,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Dispatch a command to its appropriate handler.
-	 * 将命令分派给相应的处理程序
      *
      * @param  mixed  $command
      * @return mixed
@@ -595,7 +598,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Dispatch a command to its appropriate handler in the current process.
-	 * 将命令分派给当前进程中相应的处理程序
      *
      * Queueable jobs will be dispatched to the "sync" queue.
      *
@@ -614,7 +616,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Dispatch a command to its appropriate handler in the current process.
-	 * 将命令分派给当前进程中相应的处理程序
      *
      * @param  mixed  $command
      * @param  mixed  $handler
@@ -631,7 +632,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Dispatch a command to its appropriate handler behind a queue.
-	 * 将命令分派到队列后面相应的处理程序
      *
      * @param  mixed  $command
      * @return mixed
@@ -647,7 +647,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Dispatch a command to its appropriate handler.
-	 * 将命令分派给相应的处理程序
      *
      * @param  mixed  $command
      * @return mixed
@@ -663,7 +662,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Create a new chain of queueable jobs.
-	 * 创建一个新的可排队作业链
      *
      * @param  \Illuminate\Support\Collection|array  $jobs
      * @return \Illuminate\Foundation\Bus\PendingChain
@@ -677,19 +675,17 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Attempt to find the batch with the given ID.
-	 * 尝试查找具有给定ID的批处理
      *
      * @param  string  $batchId
      * @return \Illuminate\Bus\Batch|null
      */
     public function findBatch(string $batchId)
     {
-        //
+        return $this->batchRepository->find($batchId);
     }
 
     /**
      * Create a new batch of queueable jobs.
-	 * 创建一批新的可排队作业
      *
      * @param  \Illuminate\Support\Collection|array  $jobs
      * @return \Illuminate\Bus\PendingBatch
@@ -700,8 +696,18 @@ class BusFake implements QueueingDispatcher
     }
 
     /**
+     * Dispatch an empty job batch for testing.
+     *
+     * @param  string  $name
+     * @return \Illuminate\Bus\Batch
+     */
+    public function dispatchFakeBatch($name = '')
+    {
+        return $this->batch([])->name($name)->dispatch();
+    }
+
+    /**
      * Record the fake pending batch dispatch.
-	 * 记录假的待处理批发货
      *
      * @param  \Illuminate\Bus\PendingBatch  $pendingBatch
      * @return \Illuminate\Bus\Batch
@@ -710,18 +716,21 @@ class BusFake implements QueueingDispatcher
     {
         $this->batches[] = $pendingBatch;
 
-        return (new BatchRepositoryFake)->store($pendingBatch);
+        return $this->batchRepository->store($pendingBatch);
     }
 
     /**
      * Determine if a command should be faked or actually dispatched.
-	 * 确定是伪造命令还是实际分派命令
      *
      * @param  mixed  $command
      * @return bool
      */
     protected function shouldFakeJob($command)
     {
+        if ($this->shouldDispatchCommand($command)) {
+            return false;
+        }
+
         if (empty($this->jobsToFake)) {
             return true;
         }
@@ -735,8 +744,23 @@ class BusFake implements QueueingDispatcher
     }
 
     /**
+     * Determine if a command should be dispatched or not.
+     *
+     * @param  mixed  $command
+     * @return bool
+     */
+    protected function shouldDispatchCommand($command)
+    {
+        return collect($this->jobsToDispatch)
+            ->filter(function ($job) use ($command) {
+                return $job instanceof Closure
+                    ? $job($command)
+                    : $job === get_class($command);
+            })->isNotEmpty();
+    }
+
+    /**
      * Set the pipes commands should be piped through before dispatching.
-	 * 设置调度前需要通过管道的命令
      *
      * @param  array  $pipes
      * @return $this
@@ -750,7 +774,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Determine if the given command has a handler.
-	 * 确定给定命令是否有处理程序
      *
      * @param  mixed  $command
      * @return bool
@@ -762,7 +785,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Retrieve the handler for a command.
-	 * 检索命令的处理程序
      *
      * @param  mixed  $command
      * @return mixed
@@ -774,7 +796,6 @@ class BusFake implements QueueingDispatcher
 
     /**
      * Map a command to a handler.
-	 * 将命令映射到处理程序
      *
      * @param  array  $map
      * @return $this

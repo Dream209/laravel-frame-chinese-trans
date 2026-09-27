@@ -1,27 +1,37 @@
 <?php
-/**
- * Illuminate，基础，控制台，make:observer 观察者制造命令
- */
 
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\GeneratorCommand;
 use InvalidArgumentException;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'make:observer')]
 class ObserverMakeCommand extends GeneratorCommand
 {
     /**
      * The console command name.
-	 * 控制台命令名称
      *
      * @var string
      */
     protected $name = 'make:observer';
 
     /**
+     * The name of the console command.
+     *
+     * This name is used to identify the command during lazy loading.
+     *
+     * @var string|null
+     *
+     * @deprecated
+     */
+    protected static $defaultName = 'make:observer';
+
+    /**
      * The console command description.
-	 * 控制台命令描述
      *
      * @var string
      */
@@ -29,7 +39,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * The type of class being generated.
-	 * 生成的类的类型
      *
      * @var string
      */
@@ -37,7 +46,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Build the class with the given name.
-	 * 用给定的名称构建类
      *
      * @param  string  $name
      * @return string
@@ -53,7 +61,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Replace the model for the given stub.
-	 * 替换给定存根的模型
      *
      * @param  string  $stub
      * @param  string  $model
@@ -82,7 +89,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Get the fully-qualified model class name.
-	 * 获取完全限定的模型类名
      *
      * @param  string  $model
      * @return string
@@ -100,7 +106,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Get the stub file for the generator.
-	 * 获取生成器的存根文件
      *
      * @return string
      */
@@ -113,7 +118,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Resolve the fully-qualified path to the stub.
-	 * 解析到存根的全限定路径
      *
      * @param  string  $stub
      * @return string
@@ -127,7 +131,6 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Get the default namespace for the class.
-	 * 获取类的默认命名空间
      *
      * @param  string  $rootNamespace
      * @return string
@@ -139,14 +142,38 @@ class ObserverMakeCommand extends GeneratorCommand
 
     /**
      * Get the console command arguments.
-	 * 获取控制台命令参数
      *
      * @return array
      */
     protected function getOptions()
     {
         return [
-            ['model', 'm', InputOption::VALUE_OPTIONAL, 'The model that the observer applies to.'],
+            ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the observer already exists'],
+            ['model', 'm', InputOption::VALUE_OPTIONAL, 'The model that the observer applies to'],
         ];
+    }
+
+    /**
+     * Interact further with the user if they were prompted for missing arguments.
+     *
+     * @param  \Symfony\Component\Console\Input\InputInterface  $input
+     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
+     * @return void
+     */
+    protected function afterPromptingForMissingArguments(InputInterface $input, OutputInterface $output)
+    {
+        if ($this->isReservedName($this->getNameInput()) || $this->didReceiveOptions($input)) {
+            return;
+        }
+
+        $model = $this->components->askWithCompletion(
+            'What model should this observer apply to?',
+            $this->possibleModels(),
+            'none'
+        );
+
+        if ($model && $model !== 'none') {
+            $input->setOption('model', $model);
+        }
     }
 }

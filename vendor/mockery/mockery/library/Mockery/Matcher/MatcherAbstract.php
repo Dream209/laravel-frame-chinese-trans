@@ -1,7 +1,4 @@
 <?php
-/**
- * Mockery，匹配程序，抽象的匹配器
- */
 
 /**
  * Mockery (https://docs.mockery.io/)
@@ -21,7 +18,6 @@ abstract class MatcherAbstract implements MatcherInterface
 {
     /**
      * The expected value (or part thereof)
-	 * 预期价值(或部分)
      *
      * @template TExpected
      *
@@ -31,7 +27,6 @@ abstract class MatcherAbstract implements MatcherInterface
 
     /**
      * Set the expected value
-	 * 设定预期值
      *
      * @template TExpected
      *

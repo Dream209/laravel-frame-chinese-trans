@@ -1,7 +1,4 @@
 <?php
-/**
- * Illuminate，基础，控制台，存根，模型
- */
 
 namespace {{ namespace }};
 
