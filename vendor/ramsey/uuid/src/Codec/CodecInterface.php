@@ -22,6 +22,7 @@ use Ramsey\Uuid\UuidInterface;
 
 /**
  * A codec encodes and decodes a UUID according to defined rules
+ * 编解码器根据定义的规则对UUID进行编码和解码
  *
  * @psalm-immutable
  */
@@ -29,6 +30,7 @@ interface CodecInterface
 {
     /**
      * Returns a hexadecimal string representation of a UuidInterface
+	 * 返回uidinterface的十六进制字符串表示形式
      *
      * @param UuidInterface $uuid The UUID for which to create a hexadecimal
      *     string representation
@@ -41,6 +43,7 @@ interface CodecInterface
 
     /**
      * Returns a binary string representation of a UuidInterface
+	 * 返回uidinterface的二进制字符串表示形式
      *
      * @param UuidInterface $uuid The UUID for which to create a binary string
      *     representation

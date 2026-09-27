@@ -61,6 +61,7 @@ class FrameCollection implements ArrayAccess, IteratorAggregate, Serializable, C
     {
         // Contain the map within a higher-order callable
         // that enforces type-correctness for the $callable
+		// 将地图封装在更高阶的可调用函数中，以确保 $callable 的类型正确性。
         $this->frames = array_map(function ($frame) use ($callable) {
             $frame = call_user_func($callable, $frame);
 

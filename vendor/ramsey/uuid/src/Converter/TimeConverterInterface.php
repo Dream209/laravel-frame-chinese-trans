@@ -23,6 +23,7 @@ use Ramsey\Uuid\Type\Time;
 /**
  * A time converter converts timestamps into representations that may be used
  * in UUIDs
+ * 时间转换器将时间戳转换为可用于UUID的表示形式
  *
  * @psalm-immutable
  */
@@ -48,6 +49,7 @@ interface TimeConverterInterface
 
     /**
      * Converts a timestamp extracted from a UUID to a Unix timestamp
+	 * 将从UUID提取的时间戳转换为Unix时间戳
      *
      * @param Hexadecimal $uuidTimestamp A hexadecimal representation of a UUID
      *     timestamp; a UUID timestamp is a count of 100-nanosecond intervals

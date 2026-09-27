@@ -466,7 +466,7 @@ class CronExpression
 
     /**
      * Get the next or previous run date of the expression relative to a date.
-	 * 将表达式的下一个或之前运行的日期与日期相关。
+	 * 将表达式的下一个或之前运行的日期与日期相关
      *
      * @param string|\DateTimeInterface|null $currentTime Relative calculation date
      * @param int $nth Number of matches to skip before returning

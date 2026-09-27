@@ -887,6 +887,7 @@ class Generator
 
     /**
      * Returns a random number between 0 and 9
+	 * 处理一周中每一天的值
      */
     public function randomDigit(): int
     {
@@ -895,6 +896,7 @@ class Generator
 
     /**
      * Generates a random digit, which cannot be $except
+	 * 生成一个随机数字，该数字不能是$except。
      */
     public function randomDigitNot($except): int
     {
@@ -903,6 +905,7 @@ class Generator
 
     /**
      * Returns a random number between 1 and 9
+	 * 返回1到9之间的随机数
      */
     public function randomDigitNotZero(): int
     {

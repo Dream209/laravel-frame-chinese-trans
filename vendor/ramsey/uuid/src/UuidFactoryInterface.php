@@ -26,11 +26,13 @@ use Ramsey\Uuid\Validator\ValidatorInterface;
 /**
  * UuidFactoryInterface defines common functionality all `UuidFactory` instances
  * must implement
+ * UuidFactoryInterface 定义了所有 `UuidFactory` 实例必须实现的通用功能
  */
 interface UuidFactoryInterface
 {
     /**
      * Returns the validator to use for the factory
+	 * 返回要用于工厂的验证器
      *
      * @psalm-mutation-free
      */

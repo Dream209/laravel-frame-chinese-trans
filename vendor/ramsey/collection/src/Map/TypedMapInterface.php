@@ -20,6 +20,7 @@ namespace Ramsey\Collection\Map;
 /**
  * A `TypedMapInterface` represents a map of elements where key and value are
  * typed.
+ * `TypedMapInterface` 表示一个键和值都具有类型约束的元素映射。
  *
  * @template T
  * @extends MapInterface<T>
@@ -28,6 +29,7 @@ interface TypedMapInterface extends MapInterface
 {
     /**
      * Return the type used on the key.
+	 * 返回键上使用的类型
      */
     public function getKeyType(): string;
 

@@ -106,6 +106,7 @@ interface QueueInterface extends ArrayInterface
     /**
      * Ensures that this queue contains the specified element (optional
      * operation).
+	 * 确保此队列包含指定的元素（可选操作）。
      *
      * Returns `true` if this queue changed as a result of the call. (Returns
      * `false` if this queue does not permit duplicates and already contains the
@@ -154,6 +155,7 @@ interface QueueInterface extends ArrayInterface
     /**
      * Inserts the specified element into this queue if it is possible to do so
      * immediately without violating capacity restrictions.
+	 * 如果可以立即插入指定元素而不违反容量限制，则将其插入此队列。
      *
      * When using a capacity-restricted queue, this method is generally
      * preferable to `add()`, which can fail to insert an element only by

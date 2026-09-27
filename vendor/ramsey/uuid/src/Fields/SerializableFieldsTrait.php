@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，字段，可序列化字段特性
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -22,6 +25,7 @@ use function strlen;
 
 /**
  * Provides common serialization functionality to fields
+ * 为字段提供通用的序列化功能
  *
  * @psalm-immutable
  */
@@ -34,11 +38,13 @@ trait SerializableFieldsTrait
 
     /**
      * Returns the bytes that comprise the fields
+	 * 返回组成字段的字节
      */
     abstract public function getBytes(): string;
 
     /**
      * Returns a string representation of object
+	 * 返回对象的字符串表示形式
      */
     public function serialize(): string
     {

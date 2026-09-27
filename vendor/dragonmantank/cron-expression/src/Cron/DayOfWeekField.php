@@ -133,6 +133,7 @@ class DayOfWeekField extends AbstractField
         }
 
         // Handle day of the week values
+		// 处理一周中一天的值
         if (false !== strpos($value, '-')) {
             $parts = explode('-', $value);
             if ('7' === $parts[0]) {

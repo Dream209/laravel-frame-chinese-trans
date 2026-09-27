@@ -1,4 +1,9 @@
 <?php declare(strict_types=1);
+
+/**
+ * SebastianBergmann，对象的枚举器，枚举器
+ */
+
 /*
  * This file is part of sebastian/object-enumerator.
  *
@@ -19,12 +24,14 @@ use SebastianBergmann\RecursionContext\Context;
 /**
  * Traverses array structures and object graphs
  * to enumerate all referenced objects.
+ * 遍历数组结构和对象图，以枚举所有被引用的对象。
  */
 class Enumerator
 {
     /**
      * Returns an array of all objects referenced either
      * directly or indirectly by a variable.
+	 * 返回一个包含所有由变量直接或间接引用的对象的数组
      *
      * @param array|object $variable
      *

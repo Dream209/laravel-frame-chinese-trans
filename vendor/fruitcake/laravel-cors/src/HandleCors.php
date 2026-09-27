@@ -38,6 +38,7 @@ class HandleCors
     public function handle($request, Closure $next)
     {
         // Check if we're dealing with CORS and if we should handle it
+		// 检查一下我们是否在处理CORS以及我们是否应该处理它
         if (! $this->shouldRun($request)) {
             return $next($request);
         }

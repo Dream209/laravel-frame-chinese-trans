@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，数字，通用数字转换程序
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -21,6 +24,7 @@ use Ramsey\Uuid\Type\Integer as IntegerObject;
 /**
  * GenericNumberConverter uses the provided calculator to convert decimal
  * numbers to and from hexadecimal values
+ * 通用数字转换器使用提供的计算器将十进制数与十六进制值进行相互转换。
  *
  * @psalm-immutable
  */

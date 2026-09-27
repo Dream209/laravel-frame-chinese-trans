@@ -25,6 +25,7 @@ namespace Ramsey\Collection;
  * The behavior of a set is not specified if the value of an object is changed
  * in a manner that affects equals comparisons while the object is an element in
  * the set.
+ * 如果将可变对象用作集合元素，必须非常小心。
  *
  * Example usage:
  *
@@ -55,6 +56,7 @@ class Set extends AbstractSet
     /**
      * Constructs a set object of the specified type, optionally with the
      * specified data.
+	 * 创建指定类型的集合对象，可选地包含指定的数据。
      *
      * @param string $setType The type (FQCN) associated with this set.
      * @param array<array-key, T> $data The initial items to store in the set.

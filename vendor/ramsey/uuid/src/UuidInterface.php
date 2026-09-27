@@ -27,6 +27,7 @@ use Serializable;
 /**
  * A UUID is a universally unique identifier adhering to an agreed-upon
  * representation format and standard for generation
+ * UUID 是一种通用唯一标识符，遵循约定的表示格式和生成标准。
  *
  * @psalm-immutable
  */

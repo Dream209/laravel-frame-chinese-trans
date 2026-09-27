@@ -1,13 +1,13 @@
 <?php
 /**
- * Dotenv，存储，存储建造者
+ * Dotenv，存储，存储构建者
  */
 
 declare(strict_types=1);
 
 namespace Dotenv\Store;
 
-use Dotenv\Store\File\Paths;
+use Dotenv\Store\File\Paths;	2
 
 final class StoreBuilder
 {

@@ -26,6 +26,7 @@ abstract class Swift
     /**
      * Registers an initializer callable that will be called the first time
      * a SwiftMailer class is autoloaded.
+	 * 注册一个初始化器函数，该函数将在首次加载 SwiftMailer 类时被调用。
      *
      * This enables you to tweak the default configuration in a lazy way.
      *

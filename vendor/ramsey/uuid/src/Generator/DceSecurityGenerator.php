@@ -1,6 +1,6 @@
 <?php
 /**
- * Ramsey，Uuid，生成器，Dce安全生成器
+ * Ramsey，Uuid，生成器，Dce 安全生成器
  */
 
 /**
@@ -37,6 +37,7 @@ use const STR_PAD_LEFT;
 /**
  * DceSecurityGenerator generates strings of binary data based on a local
  * domain, local identifier, node ID, clock sequence, and the current time
+ * DceSecurityGenerator 根据本地域名、本地标识符、节点ID、时钟序列和当前时间生成二进制数据字符串。
  */
 class DceSecurityGenerator implements DceSecurityGeneratorInterface
 {
@@ -48,6 +49,7 @@ class DceSecurityGenerator implements DceSecurityGeneratorInterface
 
     /**
      * Upper bounds for the clock sequence in DCE Security UUIDs.
+	 * DCE安全uuid中时钟序列的上界
      */
     private const CLOCK_SEQ_HIGH = 63;
 

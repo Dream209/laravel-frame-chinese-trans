@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，时间，通知时间转换程序
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -29,6 +32,7 @@ use const STR_PAD_LEFT;
 /**
  * GenericTimeConverter uses the provided calculator to calculate and convert
  * time values
+ * GenericTimeConverter 使用提供的计算器来计算和转换时间值
  *
  * @psalm-immutable
  */
@@ -37,6 +41,7 @@ class GenericTimeConverter implements TimeConverterInterface
     /**
      * The number of 100-nanosecond intervals from the Gregorian calendar epoch
      * to the Unix epoch.
+	 * 从公历纪元到Unix纪元之间的100纳秒间隔数量。
      */
     private const GREGORIAN_TO_UNIX_INTERVALS = '122192928000000000';
 

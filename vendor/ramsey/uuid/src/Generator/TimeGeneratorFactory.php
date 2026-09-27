@@ -25,6 +25,7 @@ use Ramsey\Uuid\Provider\TimeProviderInterface;
 /**
  * TimeGeneratorFactory retrieves a default time generator, based on the
  * environment
+ * TimeGeneratorFactory 根据环境获取默认的时间生成器
  */
 class TimeGeneratorFactory
 {
@@ -55,6 +56,7 @@ class TimeGeneratorFactory
 
     /**
      * Returns a default time generator, based on the current environment
+	 * 返回基于当前环境的默认时间生成器
      */
     public function getGenerator(): TimeGeneratorInterface
     {

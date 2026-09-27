@@ -20,11 +20,13 @@ namespace Ramsey\Uuid\Generator;
 
 /**
  * A random generator generates strings of random binary data
+ * 随机生成器生成随机二进制数据字符串
  */
 interface RandomGeneratorInterface
 {
     /**
      * Generates a string of randomized binary data
+	 * 生成一串随机二进制数据
      *
      * @param int $length The number of bytes of random binary data to generate
      *

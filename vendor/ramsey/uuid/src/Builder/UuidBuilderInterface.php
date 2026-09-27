@@ -22,7 +22,7 @@ use Ramsey\Uuid\UuidInterface;
 
 /**
  * A UUID builder builds instances of UuidInterface
- * uuuid builder构建UuidInterface的实例
+ * uuuid builder 构建UuidInterface的实例
  *
  * @psalm-immutable
  */

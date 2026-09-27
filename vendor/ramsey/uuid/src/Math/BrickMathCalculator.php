@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，数学，Brick 数学计算器
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -26,6 +29,7 @@ use Ramsey\Uuid\Type\NumberInterface;
 
 /**
  * A calculator using the brick/math library for arbitrary-precision arithmetic
+ * 使用brick/math库进行任意精度运算的计算器
  *
  * @psalm-immutable
  */

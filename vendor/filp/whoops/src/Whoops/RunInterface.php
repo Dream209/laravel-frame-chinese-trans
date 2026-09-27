@@ -106,6 +106,7 @@ interface RunInterface
      * Should Whoops send HTTP error code to the browser if possible?
      * Whoops will by default send HTTP code 500, but you may wish to
      * use 502, 503, or another 5xx family code.
+	 * 如果可能的话，Whoops应该向浏览器发送HTTP错误码吗？
      *
      * @param bool|int $code
      * @return int|false
@@ -125,6 +126,7 @@ interface RunInterface
     /**
      * Should Whoops push output directly to the client?
      * If this is false, output will be returned by handleException
+	 * Whoops应该直接向客户端推送输出吗？
      *
      * @param  bool|int $send
      * @return bool

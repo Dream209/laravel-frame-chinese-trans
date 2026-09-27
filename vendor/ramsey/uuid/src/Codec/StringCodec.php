@@ -33,6 +33,7 @@ use function substr;
 
 /**
  * StringCodec encodes and decodes RFC 4122 UUIDs
+ * StringCodec对RFC 4122 uid进行编码和解码
  *
  * @link http://tools.ietf.org/html/rfc4122
  *
@@ -47,6 +48,7 @@ class StringCodec implements CodecInterface
 
     /**
      * Constructs a StringCodec
+	 * 构造一个StringCodec
      *
      * @param UuidBuilderInterface $builder The builder to use when encoding UUIDs
      */
@@ -106,6 +108,7 @@ class StringCodec implements CodecInterface
 
     /**
      * Returns the UUID builder
+	 * 返回UUID生成器
      */
     protected function getBuilder(): UuidBuilderInterface
     {

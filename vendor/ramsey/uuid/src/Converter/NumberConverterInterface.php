@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，数字转换程序接口
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -17,6 +20,7 @@ namespace Ramsey\Uuid\Converter;
 /**
  * A number converter converts UUIDs from hexadecimal characters into
  * representations of integers and vice versa
+ * 数字转换器可将十六进制字符形式的UUID转换为整数表示，反之亦然。
  *
  * @psalm-immutable
  */
@@ -25,6 +29,7 @@ interface NumberConverterInterface
     /**
      * Converts a hexadecimal number into an string integer representation of
      * the number
+	 * 将十六进制数转换为该数字的字符串整数表示。
      *
      * The integer representation returned is a string representation of the
      * integer, to accommodate unsigned integers greater than PHP_INT_MAX.
@@ -42,6 +47,7 @@ interface NumberConverterInterface
     /**
      * Converts a string integer representation into a hexadecimal string
      * representation of the number
+	 * 将字符串形式的整数转换为该数字的十六进制字符串表示
      *
      * @param string $number A string integer representation to convert; this
      *     must be a numeric string to accommodate unsigned integers greater

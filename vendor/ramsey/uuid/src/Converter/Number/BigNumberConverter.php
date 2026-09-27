@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，数字，大数字转换程序
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -20,6 +23,7 @@ use Ramsey\Uuid\Math\BrickMathCalculator;
 /**
  * Previously used to integrate moontoast/math as a bignum arithmetic library,
  * BigNumberConverter is deprecated in favor of GenericNumberConverter
+ * 此前用于将 moontoast/math 作为大数算术库进行集成，BigNumberConverter 已被弃用，取而代之的是 GenericNumberConverter。
  *
  * @deprecated Transition to {@see GenericNumberConverter}.
  *

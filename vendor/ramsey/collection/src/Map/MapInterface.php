@@ -24,6 +24,7 @@ use Ramsey\Collection\ArrayInterface;
  * 将键映射到值的对象。
  *
  * A map cannot contain duplicate keys; each key can map to at most one value.
+ * map不能包含重复的键；每个键最多只能映射到一个值。
  *
  * @template T
  * @extends ArrayInterface<T>

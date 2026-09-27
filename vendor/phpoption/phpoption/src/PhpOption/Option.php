@@ -285,6 +285,7 @@ abstract class Option implements IteratorAggregate
      * This is similar to map() below except that the return value has no meaning;
      * the passed callable is simply executed if the option is non-empty, and
      * ignored if the option is empty.
+	 * 这类似于下面的map()，除了返回值没有意义；
      *
      * In all cases, the return value of the callable is discarded.
      *
@@ -307,6 +308,7 @@ abstract class Option implements IteratorAggregate
 
     /**
      * This is similar to map() except that the return value of the callable has no meaning.
+	 * 这类似于map()，只是可调用对象的返回值没有意义。
      *
      * The passed callable is simply executed if the option is non-empty, and ignored if the
      * option is empty. This method is preferred for callables with side-effects, while map()

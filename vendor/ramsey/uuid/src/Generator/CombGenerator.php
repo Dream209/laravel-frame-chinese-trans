@@ -1,6 +1,6 @@
 <?php
 /**
- * Ramsey，Uuid，生成器，梳状波生成器
+ * Ramsey，Uuid，生成器，Comb 生成器
  */
 
 /**

@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，Guid，Guid 构建器
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -24,6 +27,7 @@ use Throwable;
 
 /**
  * GuidBuilder builds instances of Guid
+ * GuidBuilder构建Guid的实例
  *
  * @see Guid
  *
@@ -57,6 +61,7 @@ class GuidBuilder implements UuidBuilderInterface
 
     /**
      * Builds and returns a Guid
+	 * 构建并返回Guid
      *
      * @param CodecInterface $codec The codec to use for building this Guid instance
      * @param string $bytes The byte string from which to construct a UUID

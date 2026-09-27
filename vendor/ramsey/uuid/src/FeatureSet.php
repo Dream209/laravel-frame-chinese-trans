@@ -64,6 +64,7 @@ use const PHP_INT_SIZE;
  *
  * A feature set is used by UuidFactory to determine the available features and
  * capabilities of the environment.
+ * 特征集由 UuidFactory 用于确定环境可用的功能和能力。
  */
 class FeatureSet
 {
@@ -192,6 +193,7 @@ class FeatureSet
 
     /**
      * Returns the calculator configured for this environment
+	 * 返回为此环境配置的计算器
      */
     public function getCalculator(): CalculatorInterface
     {
@@ -200,6 +202,7 @@ class FeatureSet
 
     /**
      * Returns the codec configured for this environment
+	 * 返回为此环境配置的编解码器
      */
     public function getCodec(): CodecInterface
     {

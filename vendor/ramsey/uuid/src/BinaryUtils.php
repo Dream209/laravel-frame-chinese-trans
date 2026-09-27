@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，二进制工具包
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -16,11 +19,13 @@ namespace Ramsey\Uuid;
 
 /**
  * Provides binary math utilities
+ * 提供二进制数学实用程序
  */
 class BinaryUtils
 {
     /**
      * Applies the RFC 4122 variant field to the 16-bit clock sequence
+	 * 将RFC 4122变体字段应用于16位时钟序列
      *
      * @link http://tools.ietf.org/html/rfc4122#section-4.1.1 RFC 4122, § 4.1.1: Variant
      *

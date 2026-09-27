@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Utility class for Github actions.
- * Github操作的实用类。
+ * Github 操作的实用类。
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  */

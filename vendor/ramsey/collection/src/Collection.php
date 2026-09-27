@@ -22,6 +22,7 @@ namespace Ramsey\Collection;
  * 集合表示一组对象。
  *
  * Each object in the collection is of a specific, defined type.
+ * 集合中的每个对象都具有特定的已定义类型。
  *
  * This is a direct implementation of `CollectionInterface`, provided for
  * the sake of convenience.
@@ -91,6 +92,7 @@ class Collection extends AbstractCollection
     /**
      * Constructs a collection object of the specified type, optionally with the
      * specified data.
+	 * 创建指定类型的集合对象，可选地包含指定的数据。
      *
      * @param string $collectionType The type (FQCN) associated with this
      *     collection.

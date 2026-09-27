@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，Guid，字段
+ */
 
 /**
  * This file is part of the ramsey/uuid library
@@ -37,6 +40,7 @@ use const STR_PAD_LEFT;
 
 /**
  * GUIDs are comprised of a set of named fields, according to RFC 4122
+ * 根据RFC 4122， guid由一组命名字段组成。
  *
  * @see Guid
  *

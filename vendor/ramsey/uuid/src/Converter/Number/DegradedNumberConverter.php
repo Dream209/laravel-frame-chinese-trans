@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，数字，低级的数字转换程序
+ */
 
 /**
  * This file is part of the ramsey/uuid library

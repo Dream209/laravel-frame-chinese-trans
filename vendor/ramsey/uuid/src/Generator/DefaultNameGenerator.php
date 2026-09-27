@@ -27,6 +27,7 @@ use function hash;
 /**
  * DefaultNameGenerator generates strings of binary data based on a namespace,
  * name, and hashing algorithm
+ * DefaultNameGenerator 根据命名空间、名称和哈希算法生成二进制数据字符串。
  */
 class DefaultNameGenerator implements NameGeneratorInterface
 {

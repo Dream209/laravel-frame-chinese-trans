@@ -1,4 +1,7 @@
 <?php
+/**
+ * Ramsey，Uuid，转换程序，时间，退化的时间转换程序
+ */
 
 /**
  * This file is part of the ramsey/uuid library

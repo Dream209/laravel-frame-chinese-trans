@@ -21,6 +21,7 @@ use Ramsey\Collection\Tool\TypeTrait;
 
 /**
  * A `TypedMap` represents a map of elements where key and value are typed.
+ * TypedMap表示键和值被键入的元素的映射。
  *
  * Each element is identified by a key with defined type and a value of defined
  * type. The keys of the map must be unique. The values on the map can be
@@ -93,6 +94,7 @@ class TypedMap extends AbstractTypedMap
 
     /**
      * The data type of keys stored in this collection.
+	 * 存储在此集合中的键的数据类型
      *
      * A map key's type is immutable once it is set. For this reason, this
      * property is set private.
@@ -101,6 +103,7 @@ class TypedMap extends AbstractTypedMap
 
     /**
      * The data type of values stored in this collection.
+	 * 存储在此集合中的值的数据类型。
      *
      * A map value's type is immutable once it is set. For this reason, this
      * property is set private.
@@ -110,6 +113,7 @@ class TypedMap extends AbstractTypedMap
     /**
      * Constructs a map object of the specified key and value types,
      * optionally with the specified data.
+	 * 创建一个指定键和值类型的映射对象，可选择性地包含指定的数据。
      *
      * @param string $keyType The data type of the map's keys.
      * @param string $valueType The data type of the map's values.
